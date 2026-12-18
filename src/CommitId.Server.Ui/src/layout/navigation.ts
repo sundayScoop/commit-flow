@@ -1,0 +1,39 @@
+// The side menu's links, and which one is the current page. No React in here.
+import { normalizePath } from '../routing/route.ts'
+import type { StaticRoutePath } from '../routing/href.ts'
+
+/** A menu link. Its href must be a page in routes.tsx (checked when compiling). */
+export type NavLink = { label: string; href: StaticRoutePath }
+
+/** A link, or a labelled group of links. */
+export type NavEntry = NavLink | { group: string; links: NavLink[] }
+
+/** The menu, top to bottom. */
+export const SITE_NAV: readonly NavEntry[] = [
+  { label: 'Home', href: '/home' },
+  // Shown to every user for now: nothing checks admin roles yet. (TideCloak still refuses what an account
+  // isn't allowed to do, and each section says so.)
+  {
+    group: 'Admin',
+    links: [
+      { label: 'Dashboard', href: '/admin-dashboard' },
+      { label: 'Audit Log', href: '/audit-log' }, // placeholder page for now
+    ],
+  },
+  { label: 'Docs', href: '/docs' },
+  { label: 'Update', href: '/update' }, // placeholder page for now
+]
+
+/**
+ * The href of the menu link for where the browser is: the link for this page, or else for the page it sits
+ * under (a repo's Manage Access page, /admin-dashboard/manage-access/<repo>, is under Dashboard). Null on a
+ * page outside the menu.
+ */
+export function currentNavHref(path: string): string | null {
+  const here = normalizePath(path)
+  const hrefs = SITE_NAV.flatMap(entry => ('group' in entry ? entry.links : [entry])).map(link => link.href)
+  // The longest that fits, so a link nested under another still wins on its own page.
+  return hrefs
+    .filter(href => here === href || here.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0] ?? null
+}

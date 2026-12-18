@@ -1,0 +1,128 @@
+# How the UI code is organised
+
+Each layer depends only on the layers above it in this list.
+
+| Folder | What goes there | Rule |
+| --- | --- | --- |
+| `api/` | The HTTP client, paging types, and one module per server resource (`api/tidecloak/users.ts`, `roles.ts`, ...). | No React except the `use*Client` hooks. Functions take the client as their first argument. |
+| `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useAction`, `useForm`, `useLocationHash`. | No feature-specific code. |
+| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `PopoverButton`/`PopoverForm`, `DataTable`, `TextField`, `SelectField`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
+| `routing/` | Matching the URL to a page (`Router.tsx`, `route.ts`) and `href()` for links. | Generic: the pages are listed in `routes.tsx`, and `App.tsx` hands the router the side menu. `href()` reads only the type of `routes.tsx`, to check links. |
+| `layout/` | The frame around signed-in pages: the side menu (`SiteLayout.tsx`) and its links (`navigation.ts`). | |
+| `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
+| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminAction`, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
+| `admin/<section>/` | One folder per admin dashboard tab: its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
+| `admin/manage-access/` | The Manage Access page, one folder per tab (`users/`, `roles/`, `policies/`), laid out like a dashboard section. `policies/create/` is the Create Policy page: a React Flow (`@xyflow/react`) diagram of the policy's flow. | Same as above. The flow's rules (what connects to what) are in `policies/policyFlow.ts`, apart from React Flow. Policies are kept in the browser's localStorage until they have a server (`policies/policiesApi.ts`). |
+
+`routes.tsx` (every page) sits at the top of `src/`, next to `App.tsx`.
+
+## Recipes
+
+### A new page
+
+1. Build it, e.g. `pages/ReportsPage.tsx` (or in a feature folder, as `admin/AdminDashboard.tsx` is).
+2. Add it to `ROUTES` in `routes.tsx`:
+   `route({ path: '/reports', render: () => <ReportsPage /> })`.
+   It needs a signed-in user and sits beside the side menu unless you say otherwise (`access: 'public'`,
+   `layout: 'none'`). A `:name` segment is a parameter, handed to `render` decoded:
+   `route({ path: '/repos/:repoName', render: ({ repoName }) => ... })`.
+3. To show it in the side menu, add `{ label: 'Reports', href: '/reports' }` to `SITE_NAV` in `layout/navigation.ts`.
+   A page under it (`/reports/...`) highlights that link too.
+
+Link to any page with `href()` from `routing/href.ts`: `href('/repos/:repoName', { repoName })`. It only accepts
+paths in `routes.tsx` and insists on their parameters, so a broken link is a compile error. Every page is a
+full load, so links are plain `<a href>`.
+
+A placeholder until the page is built: `render: () => <ComingSoonPage title="Reports" />`.
+
+### A new tab
+
+On the admin dashboard: build `admin/<section>/<Section>Section.tsx`, and add it to `ADMIN_SECTIONS` in
+`admin/sections.ts`. On Manage Access: add it to `TABS` in `ManageAccessPage.tsx`; it is given `{ repoName }`.
+
+Either way the tab, its heading and its URL (`/admin-dashboard#<id>`) come for free (`components/SectionTabs.tsx`).
+Leave `Component` out to show just the heading. A `Badge` (e.g. a count) shows on the tab; `placement: 'end'`
+sets it apart at the right, as Approvals is. For a new tabbed page, use `<SectionTabs>` the same way.
+
+To link to a tab, use a plain link: `adminSectionHref('users')` (in `admin/sectionHref.ts`) or `href(...) + '#id'`.
+On the page itself it switches tab in place.
+
+### A searchable list
+
+```tsx
+const repos = useAdminSearch(searchRepos)          // any (admin, query, page) => Promise<Page<T>>
+<SearchBar label="Search repos" onSearch={repos.search} busy={repos.loading} />
+<SearchResults search={repos} empty={...} action="list repos" forbidden={missingRoleMessage('list repos', 'view-realm')}>
+  {items => <DataTable rows={items} rowKey={r => r.id} columns={COLUMNS} actions={row => ...} />}
+</SearchResults>
+```
+
+`SearchResults` handles loading, paging, errors and the empty message. To add a column, add an entry to the
+table's `columns` (`{ header, cell: row => ... }`); for a row button, return it from `actions`. Users have a
+ready-made table: `admin/users/UserTable.tsx`, with `extraColumns` for more.
+
+### A toolbar button that opens a form ("Add X")
+
+Put a `PopoverButton` in the `.toolbar`, next to the search bar. Its child, shown while open, is the form:
+
+```tsx
+<PopoverButton label="Add Repo"><AddRepoForm onAdded={reloadIfApplied} /></PopoverButton>
+```
+
+The form itself (see `admin/repos/AddRepoForm.tsx`, or `admin/users/AddUserForm.tsx` for several fields):
+
+```tsx
+const create = useAdminAction(createRepo, { onDone: onAdded })   // createRepo(admin, name)
+const form = useForm({ name: '' }, ({ name }) => ({ name: validateRepoName(name.trim()) }))
+
+async function add() {
+  const fields = form.validated()                 // shows the errors; null if there are any
+  if (fields && (await create.run(fields.name.trim()))?.status === 'done') form.reset()
+}
+
+<PopoverForm label="Add repo" onSubmit={() => void add()} result={<WriteOutcomeMessage state={create.state} ... />}>
+  <TextField label="Repository name" {...form.field('name')} />
+  <SubmitButton busy={create.running} busyLabel="Adding...">Add</SubmitButton>
+</PopoverForm>
+```
+
+Escape, focus, the id the button points at, double-submit protection and the result section are all handled.
+For a popover that isn't one form (e.g. a search with an Add per result), use `PopoverPanel`.
+
+### A button that changes something
+
+- After asking first (delete, remove access, ...): `ConfirmWriteButton` (see `admin/users/DeleteUserButton.tsx`).
+  It shows the question in a modal, runs the change, and says how it went.
+- Straight away: `useAdminAction(fn)` gives `run`, `running` and `state`. Show the result with
+  `WriteOutcomeMessage`. See the "Would you like to add x?" offer in `admin/repos/ReposSection.tsx`.
+
+`useAction` (in `hooks/`) is the same without TideCloak, for any async action.
+
+### Calling a server
+
+Always go through the shared client: `useTideCloakAdmin()` for TideCloak's admin API (or `useAdminSearch` /
+`useAdminAction`, which pass it in), and `useHttpClient('')` for CommitId.Server. Never call `fetch` directly.
+Access tokens are DPoP-bound, and only TideCloak's `fetch`, which the client wraps, can send them; see the top of
+`api/httpClient.ts` for why.
+
+Put each endpoint in an `api/` module as a function taking the client first, `(admin, ...) => Promise<...>`, so it
+plugs straight into `useAdminSearch` and `useAdminAction`. Meaning specific to a feature (like
+`admin/repos/reposApi.ts` turning realm roles into repos) goes in that feature's `*Api.ts`. Use `encodedPath` for
+any id or name in a path.
+
+With TideCloak governance (IGA) on, an admin write may come back as 202: recorded as a change request, applied
+later. Return `writeOutcome(await admin.send(...))` (in `api/tidecloak/changeRequests.ts`). `WriteOutcomeMessage`
+then says "waiting for approval", with a link to the Approvals tab. Reload a list only when the outcome is
+`'applied'`: a pending change isn't in it yet.
+
+For a 403, say what the account can't do and which role it needs: `missingRoleMessage('add repos', 'manage-realm')`.
+
+### Showing a new kind of change on the Approvals tab
+
+`admin/approvals/approval.ts` decides which pending change requests the tab shows (repo changes and user
+accounts) and what each is about. Add the new kind there, and its wording in `ApprovalsSection.tsx`.
+
+## Styles
+
+All styles are in `styles/app.css`, grouped by component, and built only from the tokens in
+`styles/tide-tokens.css`.

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Builds the React app first whenever this project builds. Not a code reference: no assembly to link. -->
+    <ProjectReference Include="..\CommitId.Server.Ui\CommitId.Server.Ui.esproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Tide.Asgard.AspNetCore.Authentication" Version="0.1.2" />
+  </ItemGroup>
+
+</Project>

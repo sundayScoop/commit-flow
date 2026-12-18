@@ -1,0 +1,42 @@
+{
+  "clientId": "commitid-http-ui",
+  "name": "Commit ID web UI",
+  "description": "Public client the CommitId.Server.Ui React app logs in with (tidecloak-js, PKCE, DPoP-bound tokens). The app is hosted by CommitId.Server, so its origins are the server's.",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "fullScopeAllowed": true,
+  "rootUrl": "http://localhost:5092",
+  "baseUrl": "/",
+  "redirectUris": [
+    "http://localhost:5092/*",
+    "https://localhost:7173/*"
+  ],
+  "webOrigins": [
+    "http://localhost:5092",
+    "https://localhost:7173"
+  ],
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "dpop.bound.access.tokens": "true",
+    "post.logout.redirect.uris": "http://localhost:5092/*##https://localhost:7173/*"
+  },
+  "protocolMappers": [
+    {
+      "name": "commitid-http-server-audience",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "consentRequired": false,
+      "config": {
+        "included.client.audience": "commitid-http-server",
+        "access.token.claim": "true",
+        "id.token.claim": "false",
+        "introspection.token.claim": "true"
+      }
+    }
+  ]
+}

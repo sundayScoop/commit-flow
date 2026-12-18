@@ -1,0 +1,31 @@
+using Tide.Asgard.AspNetCore.Authentication;
+using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.AddAsgard(opts =>
+    {
+        if (builder.Environment.IsDevelopment())
+        {
+            // Local TideCloak runs over plain http; everywhere else the metadata must come over https.
+            opts.RequireHttpsMetadata = false;
+        }
+    })
+    .RequireTokenBinding(opts =>
+    {
+        opts.SupportBindings = Binding.DPoP;
+    });
+
+builder.Services.AddProblemDetails(); // required by UseExceptionHandler
+
+var app = builder.Build();
+
+app.UseExceptionHandler(); // required by Asgard, which reports its errors through it
+app.UseTide_over_DPoP(builder.Configuration, "idcommit-http-ui"); 
+
+// Host the React app (CommitId.Server.Ui), whose build output arrives here as static web assets.
+app.UseDefaultFiles();                   // "/" serves index.html
+app.MapStaticAssets();                   // the built files: index.html, assets/*, silent-check-sso.html, tidecloak.json
+app.MapFallbackToFile("/index.html");    // any other page path (e.g. /login, opened by `commitid auth login`) loads the app
+
+app.Run();

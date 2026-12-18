@@ -1,0 +1,92 @@
+import { useMemo, useState } from 'react'
+import {
+  addEdge,
+  useEdgesState,
+  useNodesState,
+  useReactFlow,
+  type Connection,
+  type Edge,
+  type OnConnectEnd,
+} from '@xyflow/react'
+import { checkLink, findProblems, type LinkCheck, type Step } from '../policyFlow.ts'
+import { linkOf, newStepNode, toPolicyFlow, type StepNode } from './flowGraph.ts'
+
+/** What usePolicyFlowEditor returns: hand it to PolicyFlowCanvas. */
+export type PolicyFlowEditor = ReturnType<typeof usePolicyFlowEditor>
+
+/**
+ * The state of a policy flow being drawn: its steps and links (as React Flow nodes and edges), the domain flow they
+ * make, and what's still wrong with it. Links are checked against the rules in policyFlow.ts as they are drawn, so
+ * the diagram never holds one the rules refuse.
+ *
+ * Uses useReactFlow, so call it inside a <ReactFlowProvider>.
+ */
+export function usePolicyFlowEditor() {
+  const [nodes, setNodes, onNodesChange] = useNodesState<StepNode>([])
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
+  // Why the last link the admin drew was refused, until they draw or add something else.
+  const [refusedLink, setRefusedLink] = useState<string | null>(null)
+  const { fitView } = useReactFlow<StepNode, Edge>()
+
+  const flow = useMemo(() => toPolicyFlow(nodes, edges), [nodes, edges])
+  const problems = useMemo(() => findProblems(flow), [flow])
+
+  function check(connection: Connection | Edge): LinkCheck {
+    const link = linkOf(connection)
+    return link ? checkLink(flow, link) : { ok: false, reason: "Connect a step's output (right) to another step's input (left)." }
+  }
+
+  return {
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    /** The flow as policyFlow.ts sees it. */
+    flow,
+    /** What stops it being a complete policy; empty when it's ready. */
+    problems,
+    hasRequest: flow.steps.some(step => step.kind === 'request'),
+    refusedLink,
+
+    /** Adds a step, selected, below the others in its column, and brings the whole flow into view. */
+    addStep(step: Step) {
+      const id = crypto.randomUUID()
+      setNodes(current => [
+        ...current.map(node => (node.selected ? { ...node, selected: false } : node)),
+        { ...newStepNode(id, step, current), selected: true },
+      ])
+      setRefusedLink(null)
+      // Waits for the new node to be measured, so it is in view too. (A bare number would be pixels.)
+      void fitView({ padding: '10%', maxZoom: 1, duration: 200 })
+    },
+
+    /** For React Flow's isValidConnection: whether the rules allow a link, checked while it is being drawn. */
+    isValidConnection: (connection: Connection | Edge) => check(connection).ok,
+
+    /** For React Flow's onConnect: adds a link the rules allow. */
+    onConnect(connection: Connection) {
+      const result = check(connection)
+      if (result.ok) setEdges(current => addEdge(connection, current))
+      setRefusedLink(result.ok ? null : result.reason)
+    },
+
+    /** For React Flow's onConnectEnd: says why, when a link was dropped on an input the rules refuse. */
+    onConnectEnd: ((_event, state) => {
+      const { isValid, fromHandle, toHandle } = state
+      if (isValid !== false || !fromHandle || !toHandle) return
+      if (fromHandle.type === toHandle.type) {
+        setRefusedLink("Connect a step's output (right) to another step's input (left).")
+        return
+      }
+      // Drawn either way round: from an output to an input, or back from an input to an output.
+      const [source, target] = fromHandle.type === 'source' ? [fromHandle, toHandle] : [toHandle, fromHandle]
+      const result = check({
+        source: source.nodeId,
+        sourceHandle: source.id ?? null,
+        target: target.nodeId,
+        targetHandle: target.id ?? null,
+      })
+      if (!result.ok) setRefusedLink(result.reason)
+    }) satisfies OnConnectEnd,
+  }
+}

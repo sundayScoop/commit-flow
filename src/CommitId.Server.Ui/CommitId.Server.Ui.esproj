@@ -1,0 +1,12 @@
+<!-- MSBuild wrapper for the React app, so it builds with CommitId.Server and is hosted by it.
+     On build it runs `npm install` and `npm run build` (the JavaScript SDK's defaults). -->
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7784132">
+
+  <PropertyGroup>
+    <!-- Vite's output. The JavaScript SDK hands these files to CommitId.Server as static web assets at the site root:
+         DebugAssetsDirectory for `dotnet run` / build, BuildOutputFolder for `dotnet publish` (copied to wwwroot). -->
+    <DebugAssetsDirectory>$(MSBuildProjectDirectory)\dist</DebugAssetsDirectory>
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
+  </PropertyGroup>
+
+</Project>

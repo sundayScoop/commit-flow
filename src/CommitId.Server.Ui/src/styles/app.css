@@ -1,0 +1,698 @@
+/* App styles, built on the Tide style guide. Only what the pages use; values come from tide-tokens.css. */
+
+/* ---------- Base (guide sections 4 and 7.2) ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--tide-surface-page);
+  color: var(--tide-text-body);
+  font: var(--tide-weight-regular) var(--tide-text-regular) / var(--tide-leading-body) var(--tide-font-sans);
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--tide-font-heading);
+  font-weight: var(--tide-weight-regular);
+  color: var(--tide-text-strong);
+}
+
+h1 {
+  font-size: var(--tide-text-h1);
+  letter-spacing: var(--tide-tracking-h1);
+  line-height: var(--tide-leading-display);
+}
+
+p { margin: 0 0 var(--tide-space-4); max-width: 70ch; }
+
+a {
+  color: var(--tide-text-link);
+  font-family: var(--tide-font-heading);
+  text-decoration: underline;
+  transition: opacity 200ms ease;
+}
+a:hover, a:focus-visible { opacity: 0.8; }
+
+:focus-visible { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
+
+/* ---------- Buttons (guide section 7.1) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  padding: 0 var(--tide-space-6);
+  border: 1px solid transparent;
+  border-radius: var(--tide-radius-sharp);
+  font: var(--tide-weight-medium) var(--tide-text-small) / 1 var(--tide-font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.btn:hover, .btn:focus-visible { opacity: 1; }
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+/* Unavailable but still focusable (e.g. a form's submit button while it saves), so focus stays put. */
+.btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+
+.btn-primary { background: var(--tide-teal-800); color: var(--tide-white); border-color: var(--tide-teal-800); }
+.btn-primary:hover { background: var(--tide-teal-850); }
+
+.btn-white { background: var(--tide-white); color: var(--tide-black); border-color: var(--tide-white); }
+.btn-white:hover { background: rgba(255, 255, 255, 0.8); }
+
+/* ---------- Landing page: dark product hero (guide section 3.1, "How Tide Works") ---------- */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tide-space-12);
+  padding: var(--tide-space-20) var(--tide-container-pad);
+  text-align: center;
+  color: var(--tide-text-on-dark);
+  background:
+    radial-gradient(120% 90% at 78% 8%, rgba(84, 182, 185, 0.10) 0%, rgba(84, 182, 185, 0) 55%),
+    linear-gradient(180deg, var(--tide-teal-850) 0%, var(--tide-teal-900) 100%);
+}
+.hero h1 { color: var(--tide-text-on-dark); }
+/* The teal-800 focus ring disappears on dark teal; soft cyan passes on it. */
+.hero :focus-visible { outline-color: var(--tide-teal-200); }
+
+/* Links on dark: soft cyan (7.37:1 on teal-800), not the orange content link. */
+.hero-link { color: var(--tide-teal-200); font-size: var(--tide-text-medium); }
+
+/* ---------- Site layout: side menu beside the page (layout/SiteLayout.tsx) ---------- */
+.site-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.site-content:focus { outline: none; } /* focused only by the skip link; the ring would frame the whole page */
+
+/* Hidden until focused from the keyboard. */
+.skip-link {
+  position: absolute;
+  top: var(--tide-space-2);
+  left: var(--tide-space-2);
+  z-index: 100;
+  padding: var(--tide-space-2) var(--tide-space-4);
+  background: var(--tide-white);
+  color: var(--tide-teal-800);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* Dark teal, as the landing page: the same brand surface. Stays in view while the page scrolls. */
+.side-nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--tide-space-8) var(--tide-space-4);
+  color: var(--tide-text-on-dark);
+  background: linear-gradient(180deg, var(--tide-teal-850) 0%, var(--tide-teal-900) 100%);
+}
+.side-nav :focus-visible { outline-color: var(--tide-teal-200); } /* the teal ring disappears on dark teal */
+.side-nav-top { display: flex; align-items: center; justify-content: space-between; }
+.side-nav-brand {
+  padding: 0 var(--tide-space-3);
+  color: var(--tide-text-on-dark);
+  font: var(--tide-weight-medium) var(--tide-text-h6) / 1.2 var(--tide-font-heading);
+  letter-spacing: var(--tide-tracking-h6);
+  text-decoration: none;
+}
+.side-nav-menu-button { display: none; } /* narrow screens only */
+.side-nav-menu { display: flex; flex-direction: column; flex: 1; margin-top: var(--tide-space-10); }
+
+.side-nav-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--tide-space-1); }
+.side-nav-list .side-nav-list { margin-bottom: var(--tide-space-4); }
+.side-nav-group {
+  display: block;
+  margin: var(--tide-space-4) 0 var(--tide-space-2);
+  padding: 0 var(--tide-space-3);
+  font-size: var(--tide-text-tiny);
+  font-weight: var(--tide-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tide-text-on-dark-muted);
+}
+/* A link, or a button made to look like one (Log out). */
+.side-nav-link {
+  display: block;
+  width: 100%;
+  padding: var(--tide-space-2) var(--tide-space-3);
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--tide-radius-sm);
+  background: none;
+  color: var(--tide-text-on-dark-muted);
+  font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.side-nav-link:hover { color: var(--tide-text-on-dark); background: rgba(255, 255, 255, 0.06); opacity: 1; }
+.side-nav-link[aria-current="page"] {
+  color: var(--tide-text-on-dark);
+  background: rgba(255, 255, 255, 0.1);
+  border-left-color: var(--tide-teal-200);
+}
+/* Pinned to the foot of the menu. */
+.side-nav-account {
+  margin-top: auto;
+  padding-top: var(--tide-space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Plain pages (placeholders, the CLI login page) ---------- */
+/* Fills the width beside the menu; text, forms and search bars cap their own widths. */
+.page {
+  padding: var(--tide-space-20) var(--tide-container-pad);
+}
+.page h1 {
+  font-size: var(--tide-text-h3);
+  letter-spacing: var(--tide-tracking-h3);
+  margin-bottom: var(--tide-space-6);
+}
+.page .error { color: var(--tide-danger); }
+
+/* Outline button for secondary actions. */
+.btn-secondary { background: var(--tide-white); color: var(--tide-teal-800); border-color: var(--tide-teal-800); }
+.btn-secondary:hover { background: var(--tide-teal-50); }
+
+/* For the button that confirms something destructive, e.g. "Delete user". */
+.btn-danger { background: var(--tide-danger); color: var(--tide-white); border-color: var(--tide-danger); }
+.btn-danger:hover { background: color-mix(in srgb, var(--tide-danger) 85%, black); }
+
+/* Compact button, e.g. for actions inside a table row. */
+.btn-small { height: 32px; padding: 0 var(--tide-space-3); font-size: var(--tide-text-tiny); }
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Tabs (components/Tabs.tsx) ---------- */
+.tabs {
+  display: flex;
+  gap: var(--tide-space-2);
+  /* The line under the tabs is a shadow, not a border, so the selected tab's underline sits on it
+     without a negative margin (which made the scrolling strip overflow vertically). */
+  box-shadow: inset 0 -1px 0 var(--tide-border);
+  margin-bottom: var(--tide-space-8);
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Room above the tabs for a .tab-badge to stick up into, which the overflow would otherwise clip. The
+     negative margin takes it back, so the strip sits where it would without it. */
+  padding-top: var(--tide-space-3);
+  margin-top: calc(-1 * var(--tide-space-3));
+}
+.tab {
+  position: relative; /* for .tab-badge */
+  padding: var(--tide-space-3) var(--tide-space-4);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--tide-text-muted);
+  font: var(--tide-weight-medium) var(--tide-text-regular) / 1.2 var(--tide-font-heading);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease;
+}
+.tab:hover { color: var(--tide-text-strong); }
+.tab[aria-selected="true"] { color: var(--tide-text-brand); border-bottom-color: var(--tide-teal-800); }
+/* A tab set apart from the sections (placement: 'end'): pushed to the far right, on a light teal tint. */
+.tab-end {
+  margin-left: auto;
+  border-radius: var(--tide-radius-md) var(--tide-radius-md) 0 0;
+  /* The tint would hide the strip's line, so the background redraws it in the tab's bottom pixel.
+     border-box is needed: by default a background is laid out inside the 2px bottom border, which put the
+     line 2px above the strip's. (An inset shadow has the same problem.) */
+  background: linear-gradient(to top, var(--tide-border) 1px, var(--tide-surface-tint) 1px) border-box;
+}
+
+/* A count pinned to a tab's top right corner, e.g. pending approvals: centred on the tab's top edge, and kept
+   inside its right edge, since the strip scrolls sideways and would clip (or scroll to) anything past it. The
+   strip's top padding is the room it sticks up into (see .tabs). */
+.tab-badge {
+  position: absolute;
+  top: 0;
+  right: var(--tide-space-1);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--tide-white); /* a ring, to part it from the tab's tint */
+  font: var(--tide-weight-semibold) 11px / 1 var(--tide-font-sans);
+  color: var(--tide-white);
+  background: var(--tide-brand);
+}
+/* How urgent the count is, for badges that say (e.g. admin/approvals/ApprovalsBadge.tsx). */
+.tab-badge-low { background: var(--tide-success); }
+.tab-badge-medium { background: var(--tide-orange-500); }
+.tab-badge-high { background: var(--tide-danger); }
+
+/* Heading at the top of each admin dashboard section (admin/AdminDashboard.tsx). */
+.section-title {
+  margin-bottom: var(--tide-space-6);
+  font-size: var(--tide-text-h6);
+  letter-spacing: var(--tide-tracking-h6);
+  line-height: var(--tide-leading-heading);
+}
+
+/* ---------- Forms (guide section 8; components/TextField.tsx) ---------- */
+.field { display: flex; flex-direction: column; gap: var(--tide-space-2); }
+.field label {
+  font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
+  color: var(--tide-text-strong);
+}
+.field input, .field select {
+  /* Fills the field, and lets it shrink: left to itself an input won't go below its built-in ~20 characters,
+     which pushed a search bar's button off a phone screen. */
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--tide-space-4);
+  border: 1px solid var(--tide-input-border);
+  border-radius: var(--tide-radius-sharp);
+  font: inherit;
+  color: var(--tide-text-body);
+  background: var(--tide-white);
+}
+.field select { cursor: pointer; }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--tide-danger); }
+.field-error { margin: 0; font-size: var(--tide-text-small); color: var(--tide-danger); }
+
+/* A label over something that isn't an input, e.g. a row of choices; styled as a field's label. */
+.field-label {
+  font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
+  color: var(--tide-text-strong);
+}
+/* Buttons side by side, wrapping when there's no room. */
+.button-row { display: flex; flex-wrap: wrap; gap: var(--tide-space-2); }
+
+/* An input with something on its row, e.g. a button (TextField's `trailing`). */
+.field-row { display: flex; gap: var(--tide-space-2); }
+.field-row input { flex: 1; min-width: 0; }
+
+/* Status and error lines (components/ApiErrorMessage.tsx, SearchResults.tsx and forms). */
+.message { margin: 0 0 var(--tide-space-4); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
+.message.error { color: var(--tide-danger); }
+.message strong { color: var(--tide-text-strong); font-weight: var(--tide-weight-semibold); }
+/* A change sent for approval (admin/shared/PendingApprovalMessage.tsx): the message, its link under it. */
+.pending-approval {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tide-space-3);
+  margin-bottom: var(--tide-space-4);
+}
+.pending-approval .message { margin: 0; }
+.popover .pending-approval { margin-bottom: 0; } /* the popover's own gap spaces it */
+/* Several messages in a column, spaced by the gap alone. */
+.message-stack { display: flex; flex-direction: column; gap: var(--tide-space-3); }
+.message-stack .message, .message-stack .pending-approval { margin: 0; }
+
+/* A button at the end of a message, e.g. "Would you like to add x? [Add]". */
+.message-action { margin-left: var(--tide-space-3); vertical-align: middle; }
+
+/* ---------- Search bar (components/SearchBar.tsx) ---------- */
+.search-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tide-space-3);
+  max-width: 640px;
+  margin-bottom: var(--tide-space-6);
+}
+/* min-width: 0 lets the field shrink below the input's natural width, so the button stays inside a narrow box. */
+.search-form .field { flex: 1; min-width: 0; }
+.search-form .btn { height: 48px; } /* level with the input */
+
+/* ---------- Toolbar: a search bar with actions beside it ---------- */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tide-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--tide-space-6);
+}
+/* Shares the row while there's room for 320px of it; any narrower and the actions wrap below it. Only the
+   toolbar's own search bar (>): one inside a popover is in a column, where 320px would become its height. */
+.toolbar > .search-form { flex: 1 1 320px; min-width: 0; margin-bottom: 0; }
+/* Level with the search input, a PopoverButton's included. */
+.toolbar > .btn, .toolbar > .popover-anchor > .btn { height: 48px; }
+
+/* Popover (components/Popover.tsx): a small box that drops down under its button, from the button's left edge, or
+   from its right edge (data-align="end") when PopoverButton finds the box would otherwise run off the screen. */
+.popover-anchor { position: relative; }
+.popover-anchor[data-align="end"] > .popover { left: auto; right: 0; }
+.popover {
+  position: absolute;
+  top: calc(100% + var(--tide-space-2));
+  left: 0;
+  z-index: 10;
+  width: min(340px, calc(100vw - 2 * var(--tide-container-pad-mobile)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--tide-space-4);
+  padding: var(--tide-space-4);
+  background: var(--tide-white);
+  border: 1px solid var(--tide-border);
+  box-shadow: var(--tide-shadow-card);
+}
+/* Compact: smaller than the page's 48px controls. */
+.popover .field input, .popover .field select, .popover .btn { height: 40px; }
+/* How the form's last submit went, set off below it; any action button keeps its own width. Hidden while it has
+   nothing to say (PopoverForm always renders it). */
+.popover-result:empty { display: none; }
+.popover-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tide-space-3);
+  padding-top: var(--tide-space-4);
+  border-top: 1px solid var(--tide-border);
+}
+.popover .message { margin: 0; }
+/* A search inside a popover (e.g. Add User): the popover's gap spaces it, not the search bar's own margin. */
+.popover .search-form { margin-bottom: 0; }
+.popover .btn-small { height: 32px; }
+
+/* ---------- Search results (components/SearchResults.tsx, Pager.tsx, LoadingBar.tsx) ---------- */
+/* The loading bar sits over the results' top edge, so it takes no space and nothing jumps when it comes and goes. */
+.search-results { position: relative; }
+.search-results > .loading-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
+/* The previous page, still up while the next one loads. */
+.search-results-stale { opacity: 0.5; pointer-events: none; transition: opacity 200ms ease; }
+
+.pager { display: flex; align-items: center; gap: var(--tide-space-4); }
+.pager .btn { height: 40px; }
+.pager-page { font-size: var(--tide-text-small); color: var(--tide-text-muted); }
+
+/* Loading bar: a segment sliding across a faint track. */
+.loading-bar { height: 3px; overflow: hidden; background: var(--tide-teal-100); }
+.loading-bar-fill {
+  width: 40%;
+  height: 100%;
+  background: var(--tide-teal-800);
+  animation: loading-bar-slide 1.2s ease-in-out infinite;
+}
+@keyframes loading-bar-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+/* ---------- Tables ---------- */
+.table { width: 100%; border-collapse: collapse; font-size: var(--tide-text-small); margin-bottom: var(--tide-space-4); }
+.table th, .table td { padding: var(--tide-space-3) var(--tide-space-4); text-align: left; border-bottom: 1px solid var(--tide-line-200); }
+.table th { font-weight: var(--tide-weight-semibold); color: var(--tide-text-strong); background: var(--tide-surface-subtle); white-space: nowrap; }
+.table tbody tr:hover { background: var(--tide-teal-50); }
+/* A column of row buttons: as narrow as its content, at the right end. */
+.table .table-actions { width: 1%; white-space: nowrap; text-align: right; }
+.table td.table-actions { padding-top: var(--tide-space-2); padding-bottom: var(--tide-space-2); }
+
+/* A row's main text, with a small link-style button under it (e.g. "Details"). */
+.row-title { display: block; }
+
+/* A row opened up: its details sit in the next row, spanning the table, joined to it without a line between. */
+.table tr.row-expanded td { border-bottom-color: transparent; }
+.table tr.row-details td { padding-top: 0; }
+.table tbody tr.row-details:hover { background: none; }
+
+/* A change request's raw content, in its details row (admin/approvals). Long values wrap rather than widen the
+   table, so opening it never moves the columns. */
+.change-details {
+  max-height: 320px;
+  overflow: auto;
+  margin: 0;
+  padding: var(--tide-space-3) var(--tide-space-4);
+  font-family: var(--tide-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--tide-surface-subtle);
+  border: 1px solid var(--tide-line-200);
+}
+
+/* A small name in a pill, e.g. a repository in a table cell. */
+.tag {
+  display: inline-block;
+  margin: 2px var(--tide-space-1) 2px 0;
+  padding: 2px var(--tide-space-2);
+  border-radius: 999px;
+  font-family: var(--tide-font-mono);
+  font-size: 12px;
+  color: var(--tide-text-brand);
+  background: var(--tide-surface-tint);
+}
+
+/* A button that looks like a link, for minor in-row actions. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--tide-text-tiny);
+  color: var(--tide-text-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-button:focus-visible { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
+
+/* A toolbar holding a line of text, with a small button at its right end (admin/approvals). */
+.toolbar-summary { align-items: center; margin-bottom: var(--tide-space-4); }
+.toolbar-summary .message { margin: 0; }
+.toolbar-summary > .btn { margin-left: auto; }
+.toolbar > .btn-small { height: 32px; } /* nothing to line up with, unlike a button beside a search input */
+
+/* ---------- Modal (components/Modal.tsx) ---------- */
+.modal {
+  width: min(560px, calc(100vw - 2 * var(--tide-space-4)));
+  max-height: calc(100vh - 2 * var(--tide-space-8));
+  padding: 0; /* on .modal-content instead, so a click on the <dialog> itself means the backdrop */
+  border: 0;
+  border-radius: var(--tide-radius-xl);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  color: var(--tide-text-body);
+  background: var(--tide-white);
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.4); }
+.modal-content { display: flex; flex-direction: column; gap: var(--tide-space-4); padding: var(--tide-space-6); }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tide-space-4); }
+.modal-title { font-size: var(--tide-text-h6); letter-spacing: var(--tide-tracking-h6); line-height: 1.3; color: var(--tide-text-strong); }
+.modal-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -4px -8px 0 0; /* the × lines up with the content's edge, not its box */
+  border: 0;
+  border-radius: var(--tide-radius-sm);
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--tide-text-muted);
+  cursor: pointer;
+}
+.modal-close:hover { color: var(--tide-text-strong); background: var(--tide-surface-subtle); }
+.modal .message { margin: 0; }
+.modal .field-row .btn { height: 48px; } /* level with the input */
+/* The modal's buttons, at the bottom right, the main one last. */
+.modal-actions { display: flex; justify-content: flex-end; gap: var(--tide-space-2); flex-wrap: wrap; }
+
+/* ---------- Create policy page (admin/manage-access/policies/create) ---------- */
+/* A small link above a page's heading, back to where it was opened from. */
+.back-link { display: inline-block; margin-bottom: var(--tide-space-4); font-size: var(--tide-text-small); }
+
+/* The policy's name, with Create beside it, and how the last try went. */
+.policy-form { display: flex; flex-direction: column; gap: var(--tide-space-3); max-width: 640px; margin-bottom: var(--tide-space-6); }
+.policy-form .field-row .btn { height: 48px; } /* level with the input */
+.policy-form .message { margin: 0; }
+
+/* The diagram, with the Add a step form and the checks in a column beside it (one above the other when narrow). */
+.flow-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--tide-space-6);
+  align-items: start;
+}
+.flow-canvas-area { display: flex; flex-direction: column; gap: var(--tide-space-3); }
+.flow-canvas-area .message { margin: 0; }
+
+.flow-canvas {
+  position: relative; /* for .flow-canvas-empty */
+  height: 560px;
+  border: 1px solid var(--tide-border);
+  /* React Flow's look, from the tokens. Its own styles sit in a CSS layer, so these win over them. */
+  --xy-background-color: var(--tide-surface-subtle);
+  --xy-background-pattern-color: var(--tide-grey-300);
+  --xy-edge-stroke: var(--tide-teal-500);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--tide-teal-800);
+  --xy-connectionline-stroke: var(--tide-teal-500);
+  --xy-connectionline-stroke-width: 1.5;
+  --xy-handle-background-color: var(--tide-white);
+  --xy-handle-border-color: var(--tide-teal-800);
+}
+/* Bigger than React Flow's 6px, so they're easy to grab. */
+.flow-canvas .react-flow__handle { width: 12px; height: 12px; border-width: 2px; }
+/* While a link is drawn, the input under the pointer says whether the rules allow it. */
+.flow-canvas .react-flow__handle.connectingto { background: var(--tide-danger); border-color: var(--tide-danger); }
+.flow-canvas .react-flow__handle.connectingto.valid { background: var(--tide-success); border-color: var(--tide-success); }
+
+/* Over an empty diagram: how flows work. Clicks go through to the diagram. */
+.flow-canvas-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tide-space-8);
+  text-align: center;
+  font-size: var(--tide-text-small);
+  color: var(--tide-text-muted);
+  pointer-events: none;
+}
+.flow-canvas-empty p { max-width: 52ch; margin-bottom: var(--tide-space-2); }
+.flow-canvas-empty strong { color: var(--tide-text-strong); font-weight: var(--tide-weight-semibold); }
+
+/* A step (StepNode.tsx). Its kind shows as the colour of its top edge. */
+.flow-step {
+  --flow-step-accent: var(--tide-teal-500);
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tide-space-1);
+  padding: var(--tide-space-3) var(--tide-space-4);
+  background: var(--tide-white);
+  border: 1px solid var(--tide-border);
+  border-top: 4px solid var(--flow-step-accent);
+  border-radius: var(--tide-radius-md);
+  box-shadow: var(--tide-shadow-card);
+  font-size: var(--tide-text-small);
+  color: var(--tide-text-body);
+}
+.flow-step.is-selected { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
+.flow-step-request { --flow-step-accent: var(--tide-teal-400); }
+.flow-step-approval { --flow-step-accent: var(--tide-gold-400); }
+.flow-step-execute { --flow-step-accent: var(--tide-teal-800); }
+.flow-step-action { --flow-step-accent: var(--tide-orange-600); }
+
+.flow-step-kind {
+  font: var(--tide-weight-semibold) var(--tide-text-tiny) / 1.2 var(--tide-font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tide-text-muted);
+}
+.flow-step-detail { font-weight: var(--tide-weight-medium); color: var(--tide-text-strong); }
+.flow-step .tag { margin: 0; }
+
+/* Named inputs down the left edge (an Execute step's), each row holding its handle on the node's edge. */
+.flow-step-inputs {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tide-space-1);
+  margin: var(--tide-space-2) calc(-1 * var(--tide-space-4)) 0;
+  padding: var(--tide-space-2) 0 0;
+  border-top: 1px solid var(--tide-line-200);
+  list-style: none;
+}
+.flow-step-input {
+  position: relative; /* the handle sits on this row's left end */
+  padding: 2px var(--tide-space-4);
+  font-size: var(--tide-text-tiny);
+  color: var(--tide-text-strong);
+}
+.flow-step-optional { color: var(--tide-text-muted); }
+
+/* An AND / OR gate: a small dark pill, set apart from the steps people make. */
+.flow-step-gate {
+  width: auto;
+  min-width: 72px;
+  align-items: center;
+  padding: var(--tide-space-2) var(--tide-space-4);
+  border: 0;
+  border-radius: var(--tide-radius-pill);
+  background: var(--tide-teal-800);
+  color: var(--tide-white);
+}
+.flow-step-operator { font: var(--tide-weight-semibold) var(--tide-text-small) / 1.2 var(--tide-font-sans); letter-spacing: 0.08em; }
+
+/* The column beside the diagram. */
+.flow-sidebar { display: flex; flex-direction: column; gap: var(--tide-space-4); }
+.flow-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tide-space-4);
+  padding: var(--tide-space-4);
+  border: 1px solid var(--tide-border);
+  background: var(--tide-white);
+}
+.flow-panel-title { font-size: var(--tide-text-medium); line-height: var(--tide-leading-heading); }
+.flow-panel .field select, .flow-panel .btn { height: 40px; }
+.flow-panel .message { margin: 0; }
+
+.flow-checks { background: var(--tide-surface-subtle); border-color: var(--tide-line-200); }
+.flow-checks-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tide-space-2);
+  margin: 0;
+  padding-left: var(--tide-space-5);
+  font-size: var(--tide-text-small);
+}
+.flow-checks .flow-checks-ok { color: var(--tide-success); }
+
+/* ---------- Responsive (guide sections 4.3 and 5.3; media queries take literal values) ---------- */
+@media (max-width: 1024px) {
+  h1 { font-size: var(--tide-text-h2); }
+  /* The diagram takes the full width, the Add a step form and checks under it. */
+  .flow-editor { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  /* The side menu becomes a bar across the top; its Menu button shows and hides the links. */
+  /* auto then 1fr: the page takes the spare height, not the bar. */
+  .site-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .side-nav { position: static; height: auto; padding: var(--tide-space-3) var(--tide-space-4); }
+  .side-nav-brand { padding: 0; }
+  .side-nav-menu-button {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 var(--tide-space-4);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--tide-radius-sm);
+    background: none;
+    color: var(--tide-text-on-dark);
+    font: var(--tide-weight-medium) var(--tide-text-small) / 1 var(--tide-font-sans);
+    cursor: pointer;
+  }
+  .side-nav-menu { margin-top: var(--tide-space-4); }
+  .side-nav:not(.is-open) .side-nav-menu { display: none; }
+
+  h1 { font-size: 44px; letter-spacing: -0.44px; }
+  .page h1 { font-size: 32px; letter-spacing: -0.32px; }
+  .hero, .page { padding-left: var(--tide-container-pad-mobile); padding-right: var(--tide-container-pad-mobile); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  /* No sliding: a steady full-width bar still says "loading". */
+  .loading-bar-fill { width: 100%; animation: none; opacity: 0.6; }
+}

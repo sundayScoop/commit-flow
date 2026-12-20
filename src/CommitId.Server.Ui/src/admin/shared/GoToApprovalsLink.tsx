@@ -1,9 +1,8 @@
 import type { MouseEvent } from 'react'
-import { adminSectionHref } from '../sectionHref.ts'
+import { href } from '../../routing/href.ts'
 
-// "Go to Approvals", for a message about a change waiting for approval. A plain link: on the dashboard it switches
-// tab in place (SectionTabs follows the URL hash), anywhere else it opens the dashboard there, and it also opens
-// in a new tab.
+// "Go to Approvals", for a message about a change waiting for approval. A plain link to the Approvals page; a
+// normal click also runs onFollow (e.g. to close the modal it's in), and it opens in a new tab as usual.
 export default function GoToApprovalsLink({ onFollow }: {
   /** A plain click, about to follow the link, e.g. to close the modal it's in. Not called for a new tab or window. */
   onFollow?: (e: MouseEvent<HTMLAnchorElement>) => void
@@ -14,7 +13,7 @@ export default function GoToApprovalsLink({ onFollow }: {
   }
 
   return (
-    <a className="btn btn-secondary btn-small" href={adminSectionHref('approvals')} onClick={onClick}>
+    <a className="btn btn-secondary btn-small" href={href('/admin-dashboard/approvals')} onClick={onClick}>
       Go to Approvals
     </a>
   )

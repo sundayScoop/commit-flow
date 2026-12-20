@@ -1,11 +1,23 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import { useTideCloak } from '@tidecloak/react'
 import { href } from '../routing/href.ts'
 import { SITE_NAV, currentNavHref, type NavLink } from './navigation.ts'
 
+/** A badge to show on a menu link, by its href: a component, rendered inside the link. */
+export type MenuBadges = Partial<Record<NavLink['href'], ComponentType>>
+
+type SiteLayoutProps = {
+  children: ReactNode
+  /**
+   * Badges on menu links, e.g. the pending-approvals count on Approvals. Wired where the menu is composed
+   * (App.tsx), not in navigation.ts, so the menu itself stays free of features.
+   */
+  menuBadges?: MenuBadges
+}
+
 // Every page but the landing page: the side menu, and the page beside it. On a narrow screen the menu becomes a
 // bar across the top, opened with its Menu button.
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProps) {
   const current = currentNavHref(window.location.pathname)
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
@@ -37,12 +49,12 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                   <span className="side-nav-group" id={`nav-group-${entry.group}`}>{entry.group}</span>
                   <ul className="side-nav-list" aria-labelledby={`nav-group-${entry.group}`}>
                     {entry.links.map(link => (
-                      <NavItem key={link.href} link={link} current={current} onFollow={closeMenu} />
+                      <NavItem key={link.href} link={link} badges={menuBadges} current={current} onFollow={closeMenu} />
                     ))}
                   </ul>
                 </li>
               ) : (
-                <NavItem key={entry.href} link={entry} current={current} onFollow={closeMenu} />
+                <NavItem key={entry.href} link={entry} badges={menuBadges} current={current} onFollow={closeMenu} />
               ),
             )}
           </ul>
@@ -59,11 +71,18 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 }
 
 // onFollow closes the narrow-screen menu: a link to a tab on this same page doesn't reload it.
-function NavItem({ link, current, onFollow }: { link: NavLink; current: string | null; onFollow: () => void }) {
+function NavItem({ link, badges, current, onFollow }: {
+  link: NavLink
+  badges: MenuBadges
+  current: string | null
+  onFollow: () => void
+}) {
+  const Badge = badges[link.href]
   return (
     <li>
       <a className="side-nav-link" href={link.href} aria-current={link.href === current ? 'page' : undefined} onClick={onFollow}>
         {link.label}
+        {Badge && <Badge />}
       </a>
     </li>
   )

@@ -1,7 +1,7 @@
 import type { NewPolicy } from './policy.ts'
 
-// The policies that come with a role when it is added (see addRepoRoles in roles/repoRolesApi.ts), by role name.
-// No React and no network in here.
+// The policies that come with a role when it is added (see createRepoRoles in
+// roles/repoRolesApi.ts), by role name. No React and no network in here.
 
 const DEFAULT_POLICIES: ReadonlyMap<string, NewPolicy> = new Map<string, NewPolicy>([
   // A developer asks to sign a git commit and signs it, with no approval. Release tags aren't covered.

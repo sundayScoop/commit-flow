@@ -1,6 +1,10 @@
-import AdminDashboard from './admin/AdminDashboard.tsx'
+import ApprovalsPage from './admin/approvals/ApprovalsPage.tsx'
 import ManageAccessPage from './admin/manage-access/ManageAccessPage.tsx'
-import CreatePolicyPage from './admin/manage-access/policies/create/CreatePolicyPage.tsx'
+import PoliciesPage from './admin/policies/PoliciesPage.tsx'
+import CreatePolicyPage from './admin/policies/create/CreatePolicyPage.tsx'
+import GitReposPage from './admin/repos/GitReposPage.tsx'
+import RolesPage from './admin/roles/RolesPage.tsx'
+import UsersPage from './admin/users/UsersPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
 import HomePage from './pages/HomePage.tsx'
 import LandingPage from './pages/LandingPage.tsx'
@@ -19,14 +23,15 @@ export const ROUTES = [
   route({ path: '/login', access: 'public', layout: 'none', render: () => <LoginPage /> }),
 
   route({ path: '/home', render: () => <HomePage /> }),
-  route({ path: '/admin-dashboard', render: () => <AdminDashboard /> }),
+  route({ path: '/admin-dashboard/repos', render: () => <GitReposPage /> }),
+  route({ path: '/admin-dashboard/users', render: () => <UsersPage /> }),
+  route({ path: '/admin-dashboard/approvals', render: () => <ApprovalsPage /> }),
+  route({ path: '/admin-dashboard/roles', render: () => <RolesPage /> }),
+  route({ path: '/admin-dashboard/policies', render: () => <PoliciesPage /> }),
+  route({ path: '/admin-dashboard/policies/new', render: () => <CreatePolicyPage /> }),
   route({
     path: '/admin-dashboard/manage-access/:repoName',
     render: ({ repoName }) => <ManageAccessPage repoName={repoName} />,
-  }),
-  route({
-    path: '/admin-dashboard/manage-access/:repoName/policies/new',
-    render: ({ repoName }) => <CreatePolicyPage repoName={repoName} />,
   }),
   route({ path: '/audit-log', render: () => <ComingSoonPage title="Audit Log" /> }),
   route({ path: '/docs', render: () => <ComingSoonPage title="Docs" /> }),

@@ -1,11 +1,9 @@
 import { useId, type FormEvent } from 'react'
-import ApiErrorMessage from '../../../../components/ApiErrorMessage.tsx'
-import SelectField, { type SelectOption } from '../../../../components/SelectField.tsx'
-import type { PagedSearch } from '../../../../hooks/usePagedSearch.ts'
-import { useForm } from '../../../../hooks/useForm.ts'
-import type { RepoRole } from '../../../repos/repo.ts'
-import { missingRoleMessage } from '../../../shared/missingRoleMessage.ts'
-import { manageAccessHref } from '../../manageAccessHref.ts'
+import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
+import SelectField, { type SelectOption } from '../../../components/SelectField.tsx'
+import type { PagedSearch } from '../../../hooks/usePagedSearch.ts'
+import { useForm } from '../../../hooks/useForm.ts'
+import { missingRoleMessage } from '../../shared/missingRoleMessage.ts'
 import {
   needsRole,
   POLICY_ACTION_IDS,
@@ -20,12 +18,11 @@ import type { Policy } from '../policy.ts'
 import { EMPTY_NEW_STEP, newStepErrors, stepFromFields } from './newStep.ts'
 
 type AddStepFormProps = {
-  repoName: string
-  /** The repo's roles, which steps made by a role are picked from. */
-  roles: PagedSearch<RepoRole>
+  /** The roles, which steps made by a role are picked from. */
+  roles: PagedSearch<string>
   /** The flow has its request, so another can't be added. */
   hasRequest: boolean
-  /** The repo's other policies: a role that requests through one can't make this one's request. */
+  /** The other policies: a role that requests through one can't make this one's request. */
   policies: readonly Policy[]
   onAdd: (step: Step) => void
 }
@@ -35,7 +32,7 @@ const ACTION_OPTIONS: readonly SelectOption<PolicyAction>[] = POLICY_ACTION_IDS.
 
 // Beside the diagram: pick a kind of step, and whatever it needs (the role that makes it, or which action), and add
 // it. Stays filled in with the same kind afterwards, as steps often come in runs (several approvals).
-export default function AddStepForm({ repoName, roles, hasRequest, policies, onAdd }: AddStepFormProps) {
+export default function AddStepForm({ roles, hasRequest, policies, onAdd }: AddStepFormProps) {
   const form = useForm(EMPTY_NEW_STEP, fields => newStepErrors(fields, { hasRequest, policies }))
   const headingId = useId()
   const { kind } = form.fields
@@ -55,7 +52,7 @@ export default function AddStepForm({ repoName, roles, hasRequest, policies, onA
       <h3 id={headingId} className="flow-panel-title">Add a step</h3>
       <SelectField label="Step" options={KIND_OPTIONS} {...form.field('kind')} />
       {needsRole(kind) && (
-        <RoleField label={STEP_KINDS[kind].roleLabel ?? 'Role'} repoName={repoName} roles={roles} {...form.field('role')} />
+        <RoleField label={STEP_KINDS[kind].roleLabel ?? 'Role'} roles={roles} {...form.field('role')} />
       )}
       {kind === 'action' && <SelectField label="Action" options={ACTION_OPTIONS} {...form.field('action')} />}
       <button className="btn btn-primary" type="submit">Add step</button>
@@ -65,30 +62,25 @@ export default function AddStepForm({ repoName, roles, hasRequest, policies, onA
 
 type RoleFieldProps = {
   label: string
-  repoName: string
-  roles: PagedSearch<RepoRole>
+  roles: PagedSearch<string>
   value: string
   onChange: (role: string) => void
   error: string | null
 }
 
-// A dropdown of the repo's roles, or why there isn't one: still loading, the list failed, or the repo has none.
-function RoleField({ label, repoName, roles, value, onChange, error }: RoleFieldProps) {
+// A dropdown of the role names, or why there isn't one: still loading, the list failed, or there are none.
+function RoleField({ label, roles, value, onChange, error }: RoleFieldProps) {
   const { state, shown } = roles
   if (state.status === 'failed') {
-    return <ApiErrorMessage error={state.error} action="list the repo's roles" forbidden={missingRoleMessage('list roles', 'view-realm')} />
+    return <ApiErrorMessage error={state.error} action="list roles" forbidden={missingRoleMessage('list roles', 'view-realm')} />
   }
   if (!shown) {
     return <SelectField label={label} value="" options={[{ value: '', label: 'Loading roles...' }]} onChange={() => {}} disabled />
   }
   if (shown.page.items.length === 0) {
-    return (
-      <p className="message">
-        {repoName} has no roles yet. <a href={manageAccessHref(repoName, 'roles')}>Add roles</a> to pick who makes this step.
-      </p>
-    )
+    return <p className="message">There are no roles yet.</p>
   }
 
-  const options = [{ value: '', label: 'Choose a role' }, ...shown.page.items.map(role => ({ value: role.name, label: role.name }))]
+  const options = [{ value: '', label: 'Choose a role' }, ...shown.page.items.map(name => ({ value: name, label: name }))]
   return <SelectField label={label} options={options} value={value} onChange={onChange} error={error} />
 }

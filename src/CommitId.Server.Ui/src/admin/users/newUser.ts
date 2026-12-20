@@ -1,14 +1,6 @@
 // The Add User form's rules, independent of any screen: what it accepts, and what it sends TideCloak.
 import type { NewTideCloakUser } from '../../api/tidecloak/users.ts'
-import type { SelectOption } from '../../components/SelectField.tsx'
 import type { FieldErrors } from '../../hooks/useForm.ts'
-
-export type UserStatus = 'enabled' | 'disabled'
-
-export const USER_STATUS_OPTIONS: readonly SelectOption<UserStatus>[] = [
-  { value: 'enabled', label: 'Enabled' },
-  { value: 'disabled', label: 'Disabled' },
-]
 
 /** The form's fields, as typed. */
 export type NewUserFields = {
@@ -17,10 +9,9 @@ export type NewUserFields = {
   username: string
   /** Optional. */
   email: string
-  status: UserStatus
 }
 
-export const EMPTY_NEW_USER: NewUserFields = { name: '', username: '', email: '', status: 'enabled' }
+export const EMPTY_NEW_USER: NewUserFields = { name: '', username: '', email: '' }
 
 // Deliberately loose: TideCloak has the final say. This only catches typing slips before a round trip.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -37,7 +28,8 @@ export function validateNewUser(fields: NewUserFields): FieldErrors<NewUserField
 
 /**
  * The user to create. TideCloak keeps a first and a last name, so the name is split at its first space:
- * "Mary Ann Smith" becomes first name "Mary", last name "Ann Smith". Empty fields are left out.
+ * "Mary Ann Smith" becomes first name "Mary", last name "Ann Smith". Empty fields are left out. Every user is
+ * created enabled.
  */
 export function toNewTideCloakUser(fields: NewUserFields): NewTideCloakUser {
   const [firstName = '', ...rest] = fields.name.trim().split(/\s+/)
@@ -48,6 +40,6 @@ export function toNewTideCloakUser(fields: NewUserFields): NewTideCloakUser {
     ...(firstName && { firstName }),
     ...(lastName && { lastName }),
     ...(email && { email }),
-    enabled: fields.status === 'enabled',
+    enabled: true,
   }
 }

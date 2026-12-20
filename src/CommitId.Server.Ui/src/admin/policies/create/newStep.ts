@@ -1,4 +1,4 @@
-import type { FieldErrors } from '../../../../hooks/useForm.ts'
+import type { FieldErrors } from '../../../hooks/useForm.ts'
 import { policyRequestedBy, requesterTakenMessage, type Policy } from '../policy.ts'
 import { needsRole, type PolicyAction, type Step, type StepKind } from '../policyFlow.ts'
 
@@ -15,7 +15,7 @@ export type NewStepFields = {
 
 export const EMPTY_NEW_STEP: NewStepFields = { kind: 'request', role: '', action: 'sign-commit' }
 
-/** Where the step would go: whether the flow has its request, and the repo's other policies. */
+/** Where the step would go: whether the flow has its request, and the other policies. */
 export type NewStepContext = { hasRequest: boolean; policies: readonly Policy[] }
 
 /** Why the fields don't make a step that can be added, field by field. */

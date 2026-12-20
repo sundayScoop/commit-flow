@@ -1,7 +1,7 @@
-import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
-import { listText } from '../../../components/listText.ts'
-import { missingRoleMessage } from '../../shared/missingRoleMessage.ts'
-import PendingApprovalMessage from '../../shared/PendingApprovalMessage.tsx'
+import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
+import { listText } from '../../components/listText.ts'
+import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
+import PendingApprovalMessage from '../shared/PendingApprovalMessage.tsx'
 import type { CreateRoleResult, DefaultPolicyResult } from './repoRolesApi.ts'
 
 // How creating roles went, grouped by outcome: "Added developer and qa.", "qa already exists.", ... and then how

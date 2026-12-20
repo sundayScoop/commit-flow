@@ -1,5 +1,5 @@
-// How many changes are waiting for approval (see approval.ts): one value for the whole app, so the tab's badge
-// and the Approvals section agree. Whichever loads the pending list last sets it. No React in here; read it in
+// How many changes are waiting for approval (see approval.ts): one value for the whole app, so the menu's badge
+// and the Approvals page agree. Whichever loads the pending list last sets it. No React in here; read it in
 // a component with usePendingCount().
 
 /** null until known, and when it can't be found out (e.g. the account can't see change requests). */

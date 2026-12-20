@@ -1,4 +1,4 @@
-import { useContext, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { PopoverContext } from './popoverContext.ts'
 
 // A button that drops a small box down under itself (e.g. "Add Repo" and its form), and the box itself:
@@ -11,7 +11,8 @@ import { PopoverContext } from './popoverContext.ts'
 //   </div>
 //
 // The box drops down from the button's left edge, or from its right edge when that would run off the screen.
-// Escape closes it, and focus goes back to the button.
+// Escape closes it, and focus goes back to the button. A press outside the box closes it too, leaving focus
+// wherever the press landed.
 
 /** Which edge of the button the box lines up with. */
 type Align = 'start' | 'end'
@@ -27,6 +28,7 @@ export function PopoverButton({ label, children }: PopoverButtonProps) {
   const [open, setOpen] = useState(false)
   const [align, setAlign] = useState<Align>('start')
   const button = useRef<HTMLButtonElement>(null)
+  const anchor = useRef<HTMLDivElement>(null)
   const id = useId()
 
   // Before the box is painted: open it from the button's left edge if it fits on screen that way, else from the right.
@@ -37,6 +39,17 @@ export function PopoverButton({ label, children }: PopoverButtonProps) {
     setAlign(fitsFromLeft ? 'start' : 'end')
   }, [open, id])
 
+  // A press outside the anchor closes the box, like Escape does — but without taking focus back: the press was
+  // meant for wherever it landed. The button is inside the anchor, so clicking it still toggles the box.
+  useEffect(() => {
+    if (!open) return
+    function onPointerDown(event: PointerEvent) {
+      if (anchor.current && !anchor.current.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [open])
+
   function close() {
     setOpen(false)
     button.current?.focus() // back where the user opened it from
@@ -44,7 +57,7 @@ export function PopoverButton({ label, children }: PopoverButtonProps) {
 
   // The anchor holds the button and the box, so the box is placed against the button (see .popover-anchor).
   return (
-    <div className="popover-anchor" data-align={align}>
+    <div ref={anchor} className="popover-anchor" data-align={align}>
       <button
         ref={button}
         className="btn btn-secondary"

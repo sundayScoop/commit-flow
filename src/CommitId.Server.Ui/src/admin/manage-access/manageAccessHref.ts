@@ -5,7 +5,7 @@ import type { ManageAccessTabId } from './ManageAccessPage.tsx'
 // the page from them would make an import cycle.
 
 /**
- * The URL of a repo's Manage Access page, opened at `tab` if given, e.g. /admin-dashboard/manage-access/a#policies.
+ * The URL of a repo's Manage Access page, opened at `tab` if given, e.g. /admin-dashboard/manage-access/a#users.
  * Use it as a plain link: on the page it switches tab in place.
  */
 export function manageAccessHref(repoName: string, tab?: ManageAccessTabId): string {

@@ -16,8 +16,9 @@ const REPO_COLUMNS: readonly Column<Repo>[] = [
   { header: 'Repository', cell: repo => repo.name },
 ]
 
-// Admin section: the repositories, searchable and paged, and adding new ones.
-export default function ReposSection() {
+// The page at /admin-dashboard/repos, from the side menu: the repositories, searchable and paged, and adding
+// new ones. Each one links to its Manage Access page.
+export default function GitReposPage() {
   const repos = useAdminSearch(searchRepos)
 
   // A pending change isn't in the list yet, so only an applied one is worth reloading for.
@@ -26,7 +27,9 @@ export default function ReposSection() {
   }
 
   return (
-    <>
+    <main className="page">
+      <h1>Git Repos</h1>
+
       <div className="toolbar">
         <SearchBar label="Search repos" placeholder="Start of a repo name" onSearch={repos.search} busy={repos.loading} />
         <PopoverButton label="Add Repo">
@@ -59,7 +62,7 @@ export default function ReposSection() {
           />
         )}
       </SearchResults>
-    </>
+    </main>
   )
 }
 

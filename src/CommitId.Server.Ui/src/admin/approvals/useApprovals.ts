@@ -29,7 +29,7 @@ export type Outcome =
 
 const IDLE: RowState = { status: 'idle' }
 
-// State and behaviour of the Approvals tab, kept out of the view so the view only lays it out.
+// State and behaviour of the Approvals page, kept out of the view so the view only lays it out.
 export function useApprovals() {
   const admin = useTideCloakAdmin()
   const sign = useEnclaveSigner()
@@ -41,7 +41,7 @@ export function useApprovals() {
   // A ref, not `rows`: a second click can arrive before the re-render that disables the buttons.
   const busy = useRef(new Set<string>())
 
-  useEffect(() => () => inFlight.current?.abort(), []) // nothing lands after the tab closes
+  useEffect(() => () => inFlight.current?.abort(), []) // nothing lands after the page closes
 
   // Loads as soon as TideCloak has started (signed out, that shows the sign-in prompt).
   const loadOnStart = useEffectEvent(() => reload())
@@ -60,7 +60,7 @@ export function useApprovals() {
       approvals => {
         if (controller.signal.aborted) return
         setList({ approvals, loading: false, error: null })
-        pendingCount.set(approvals.length) // the tab's badge follows at once, e.g. right after an approve
+        pendingCount.set(approvals.length) // the menu's badge follows at once, e.g. right after an approve
       },
       (error: unknown) => {
         if (!controller.signal.aborted) setList(previous => ({ ...previous, loading: false, error }))

@@ -48,7 +48,7 @@ function TideLinkModal({ userId, name, onClose }: { userId: string; name: string
         state.error instanceof UserNotCommittedError
           ? (
             <p className="message error" role="alert">
-              {name} is waiting for approval. Approve their Create User request on the Approvals tab, then try again.
+              {name} is waiting for approval. Approve their Create User request on the Approvals page, then try again.
             </p>
           )
           : (

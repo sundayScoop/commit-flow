@@ -5,12 +5,12 @@ import { getUser, type TideCloakUser } from '../../api/tidecloak/users.ts'
 import { repoOfRealmRole, repoRoleName, type Repo } from '../repos/repo.ts'
 import { isAboutExistingUser, toApproval, type Approval } from './approval.ts'
 
-// Loading the Approvals tab. `admin` is the client from useTideCloakAdmin(). Approving and denying use
+// Loading the Approvals page. `admin` is the client from useTideCloakAdmin(). Approving and denying use
 // approveChangeRequest / denyChangeRequest from api/tidecloak/changeRequests.ts directly.
 
 
 /**
- * The pending change requests the tab shows (repo changes and user accounts), oldest first. TideCloak returns every
+ * The pending change requests the page shows (repo changes and user accounts), oldest first. TideCloak returns every
  * pending request; the others are dropped here and never reach the screen (see approval.ts).
  */
 export async function listApprovals(admin: HttpClient, signal?: AbortSignal): Promise<Approval[]> {
@@ -23,7 +23,7 @@ export async function listApprovals(admin: HttpClient, signal?: AbortSignal): Pr
     .sort((a, b) => time(a) - time(b))
 }
 
-/** How many pending change requests the tab shows. Lighter than the list: no user lookups. */
+/** How many pending change requests the page shows. Lighter than the list: no user lookups. */
 export async function countApprovals(admin: HttpClient, signal?: AbortSignal): Promise<number> {
   return (await findApprovals(admin, signal)).length
 }
@@ -49,7 +49,7 @@ async function getRepoRolesById(admin: HttpClient, signal?: AbortSignal): Promis
   return byId
 }
 
-// The users with these ids, each fetched once. One that can't be fetched is left out: the tab shows its id.
+// The users with these ids, each fetched once. One that can't be fetched is left out: the page shows its id.
 async function getUsers(admin: HttpClient, ids: (string | undefined)[], signal?: AbortSignal): Promise<Map<string, TideCloakUser>> {
   const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))]
   const found = await Promise.all(unique.map(id => getUser(admin, id, signal).catch(() => null)))

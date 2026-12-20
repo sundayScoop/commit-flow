@@ -139,14 +139,15 @@ a:hover, a:focus-visible { opacity: 0.8; }
   text-transform: uppercase;
   color: var(--tide-text-on-dark-muted);
 }
-/* A link, or a button made to look like one (Log out). */
+/* A link, or a button made to look like one (Log out). Flex, so a badge can sit at its right end. */
 .side-nav-link {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
   padding: var(--tide-space-2) var(--tide-space-3);
   border: 0;
   border-left: 3px solid transparent;
-  border-radius: var(--tide-radius-sm);
+  border-radius: var(--tide-radius-sharp);
   background: none;
   color: var(--tide-text-on-dark-muted);
   font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
@@ -161,6 +162,25 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: rgba(255, 255, 255, 0.1);
   border-left-color: var(--tide-teal-200);
 }
+/* A count at the right end of a menu link, e.g. pending approvals: the link is flex, so margin-left: auto
+   pushes it across. */
+.side-nav-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font: var(--tide-weight-semibold) 11px / 1 var(--tide-font-sans);
+  color: var(--tide-white);
+  background: var(--tide-brand);
+}
+/* How urgent the count is, for badges that say so (e.g. admin/approvals/ApprovalsBadge.tsx). */
+.side-nav-badge-low { background: var(--tide-success); }
+.side-nav-badge-medium { background: var(--tide-orange-500); }
+.side-nav-badge-high { background: var(--tide-danger); }
 /* Pinned to the foot of the menu. */
 .side-nav-account {
   margin-top: auto;
@@ -233,7 +253,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* A tab set apart from the sections (placement: 'end'): pushed to the far right, on a light teal tint. */
 .tab-end {
   margin-left: auto;
-  border-radius: var(--tide-radius-md) var(--tide-radius-md) 0 0;
+  border-radius: var(--tide-radius-sharp);
   /* The tint would hide the strip's line, so the background redraws it in the tab's bottom pixel.
      border-box is needed: by default a background is laid out inside the 2px bottom border, which put the
      line 2px above the strip's. (An inset shadow has the same problem.) */
@@ -260,12 +280,12 @@ a:hover, a:focus-visible { opacity: 0.8; }
   color: var(--tide-white);
   background: var(--tide-brand);
 }
-/* How urgent the count is, for badges that say (e.g. admin/approvals/ApprovalsBadge.tsx). */
+/* How urgent the count is, for tab badges that say so. */
 .tab-badge-low { background: var(--tide-success); }
 .tab-badge-medium { background: var(--tide-orange-500); }
 .tab-badge-high { background: var(--tide-danger); }
 
-/* Heading at the top of each admin dashboard section (admin/AdminDashboard.tsx). */
+/* Heading for a section that has no content of its own yet (components/SectionTabs.tsx). */
 .section-title {
   margin-bottom: var(--tide-space-6);
   font-size: var(--tide-text-h6);
@@ -512,7 +532,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* The modal's buttons, at the bottom right, the main one last. */
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--tide-space-2); flex-wrap: wrap; }
 
-/* ---------- Create policy page (admin/manage-access/policies/create) ---------- */
+/* ---------- Create policy page (admin/policies/create) ---------- */
 /* A small link above a page's heading, back to where it was opened from. */
 .back-link { display: inline-block; margin-bottom: var(--tide-space-4); font-size: var(--tide-text-small); }
 

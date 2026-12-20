@@ -7,7 +7,7 @@ import Tabs from './Tabs.tsx'
 export type Section<Props extends object = object> = {
   /** Stable id: the URL hash that opens it (/page#id), and part of element ids. Keep it unchanged once shipped. */
   id: string
-  /** Tab label, also the section's heading. */
+  /** Tab label. The tab is the section's heading; a section without a Component shows the label as its heading. */
   label: string
   /** The section's content. Leave it out to show only the heading, e.g. for a section not built yet. */
   Component?: ComponentType<Props>
@@ -29,9 +29,7 @@ type SectionTabsProps<Props extends object> = {
   props: Props
 }
 
-// A page's sections as tabs, one per entry in `sections`, each under its own heading. The open tab lives in the URL
-// hash (/admin-dashboard#users), so it survives a reload and can be linked to: a plain <a href="#users">, or
-// "/admin-dashboard#users" from the page itself, switches tab in place.
+
 export default function SectionTabs<Props extends object>({ label, sections, props }: SectionTabsProps<Props>) {
   const hash = useLocationHash()
   const selectedId = sections.some(section => section.id === hash) ? hash : sections[0].id
@@ -52,12 +50,7 @@ export default function SectionTabs<Props extends object>({ label, sections, pro
     label: sectionLabel,
     placement,
     badge: Badge && <Badge {...props} />,
-    content: (
-      <>
-        <h2 className="section-title">{sectionLabel}</h2>
-        {Component && <Component {...props} />}
-      </>
-    ),
+    content: Component ? <Component {...props} /> : <h2 className="section-title">{sectionLabel}</h2>,
   }))
 
   return <Tabs label={label} items={items} selectedId={selectedId} onSelect={replaceLocationHash} />

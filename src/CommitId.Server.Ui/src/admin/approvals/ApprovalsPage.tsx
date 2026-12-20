@@ -9,14 +9,17 @@ import { isUserChange, userDetailsLabel, type Approval } from './approval.ts'
 import { unpackJson } from './unpackJson.ts'
 import { useApprovals, type Outcome, type RowState } from './useApprovals.ts'
 
-// Admin section: changes waiting for approval, to approve or deny: changes to repositories and repo access, and
-// user accounts being created or deleted. Nothing else pending in TideCloak is shown here (see approval.ts).
-export default function ApprovalsSection() {
+// The page at /admin-dashboard/approvals, from the side menu: changes waiting for approval, to approve or deny:
+// changes to repositories and repo access, and user accounts being created or deleted. Nothing else pending in
+// TideCloak is shown here (see approval.ts).
+export default function ApprovalsPage() {
   const approvals = useApprovals()
   const { list } = approvals
 
   return (
-    <>
+    <main className="page">
+      <h1>Approvals</h1>
+
       <div className="toolbar toolbar-summary">
         {list.approvals && list.approvals.length > 0 && (
           <p className="message">{waitingCount(list.approvals.length)} waiting for approval</p>
@@ -48,7 +51,7 @@ export default function ApprovalsSection() {
           </div>
         )}
       </div>
-    </>
+    </main>
   )
 }
 

@@ -2,14 +2,12 @@ import type { PolicyFlow } from './policyFlow.ts'
 
 // What a policy is in this app, independent of any screen. No React and no network in here.
 //
-// A policy belongs to the role that makes its request: when someone holding that role asks for an action, the
-// policy's flow is what has to happen. So a role requests through one policy at most in a repo, or it would be
-// unclear which applies.
+// A policy is repo-agnostic, and belongs to the role that makes its request: when someone holding that role asks
+// for an action, the policy's flow is what has to happen. So a role requests through one policy at most, or it
+// would be unclear which applies.
 
 export type Policy = {
   id: string
-  /** The repository it belongs to. */
-  repoName: string
   /** The name people see and type. */
   name: string
   flow: PolicyFlow
@@ -29,7 +27,7 @@ export function requesterOf(flow: PolicyFlow): string | null {
   return null
 }
 
-/** The policy among `policies` (one repo's) that `role` requests through, if any. */
+/** The policy among `policies` that `role` requests through, if any. */
 export function policyRequestedBy(policies: readonly Policy[], role: string): Policy | undefined {
   return policies.find(policy => requesterOf(policy.flow) === role)
 }

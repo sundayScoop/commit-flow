@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
-import ApiErrorMessage from '../../../../components/ApiErrorMessage.tsx'
-import SubmitButton from '../../../../components/SubmitButton.tsx'
-import TextField from '../../../../components/TextField.tsx'
-import { useAction } from '../../../../hooks/useAction.ts'
-import { useForm } from '../../../../hooks/useForm.ts'
-import { usePagedSearch } from '../../../../hooks/usePagedSearch.ts'
-import { useAdminSearch } from '../../../shared/useAdminSearch.ts'
-import { manageAccessHref } from '../../manageAccessHref.ts'
-import { searchRepoRoles } from '../../roles/repoRolesApi.ts'
+import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
+import SubmitButton from '../../../components/SubmitButton.tsx'
+import TextField from '../../../components/TextField.tsx'
+import { useAction } from '../../../hooks/useAction.ts'
+import { useForm } from '../../../hooks/useForm.ts'
+import { usePagedSearch } from '../../../hooks/usePagedSearch.ts'
+import { href } from '../../../routing/href.ts'
+import { searchRepoRoleNames } from '../../roles/repoRolesApi.ts'
+import { useAdminSearch } from '../../shared/useAdminSearch.ts'
 import { createPolicy, searchPolicies } from '../policiesApi.ts'
 import { validatePolicyName, type NewPolicy, type Policy } from '../policy.ts'
 import AddStepForm from './AddStepForm.tsx'
@@ -16,37 +16,38 @@ import FlowChecks from './FlowChecks.tsx'
 import PolicyFlowCanvas from './PolicyFlowCanvas.tsx'
 import { usePolicyFlowEditor } from './usePolicyFlowEditor.ts'
 
-// The page at /admin-dashboard/manage-access/<repo>/policies/new, opened from the Policies tab: name a policy, and
-// draw the flow that must happen before its action is carried out.
-export default function CreatePolicyPage({ repoName }: { repoName: string }) {
+// The page at /admin-dashboard/policies/new, opened from the Policies page's Add Policy button: name a policy,
+// and draw the flow that must happen before its action is carried out. Policies are repo-agnostic, so the roles
+// steps pick from are every repo's role names (searchRepoRoleNames).
+export default function CreatePolicyPage() {
   return (
     <main className="page">
-      <a className="back-link" href={manageAccessHref(repoName, 'policies')}>Back to {repoName}'s policies</a>
-      <h1>Create policy for "{repoName}" repo</h1>
+      <a className="back-link" href={href('/admin-dashboard/policies')}>Back to Policies</a>
+      <h1>Create policy</h1>
       {/* The editor brings each new step into view, which takes React Flow's viewport, kept by its provider. */}
       <ReactFlowProvider>
-        <CreatePolicyForm repoName={repoName} />
+        <CreatePolicyForm />
       </ReactFlowProvider>
     </main>
   )
 }
 
-// Most roles the role dropdown offers, and most policies looked at. A repo has a handful of each.
+// Most roles the role dropdown offers, and most policies looked at. A handful of each.
 const ROLE_LIMIT = 200
 const POLICY_LIMIT = 200
 const NO_POLICIES: readonly Policy[] = []
 
-function CreatePolicyForm({ repoName }: { repoName: string }) {
+function CreatePolicyForm() {
   const editor = usePolicyFlowEditor()
-  const roles = useAdminSearch((admin, query, page) => searchRepoRoles(admin, repoName, query, page), { pageSize: ROLE_LIMIT })
+  const roles = useAdminSearch(searchRepoRoleNames, { pageSize: ROLE_LIMIT })
   // So the request isn't given to a role that requests through another policy. Only a heads-up: createPolicy
   // refuses such a policy anyway, so if these don't load, creating says why instead.
-  const policies = usePagedSearch((query, page) => searchPolicies(repoName, query, page), { pageSize: POLICY_LIMIT, loadInitially: true })
+  const policies = usePagedSearch((query, page) => searchPolicies(query, page), { pageSize: POLICY_LIMIT, loadInitially: true })
   const form = useForm({ name: '' }, ({ name }) => ({ name: validatePolicyName(name.trim()) }))
   // Shows that the checks stop it, once the admin has tried to create it.
   const [triedToCreate, setTriedToCreate] = useState(false)
-  const create = useAction((policy: NewPolicy) => createPolicy(repoName, policy), {
-    onDone: () => window.location.assign(manageAccessHref(repoName, 'policies')),
+  const create = useAction((policy: NewPolicy) => createPolicy(policy), {
+    onDone: () => window.location.assign(href('/admin-dashboard/policies')),
   })
 
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -79,7 +80,6 @@ function CreatePolicyForm({ repoName }: { repoName: string }) {
         <PolicyFlowCanvas editor={editor} />
         <aside className="flow-sidebar" aria-label="Flow steps and checks">
           <AddStepForm
-            repoName={repoName}
             roles={roles}
             hasRequest={editor.hasRequest}
             policies={policies.shown?.page.items ?? NO_POLICIES}

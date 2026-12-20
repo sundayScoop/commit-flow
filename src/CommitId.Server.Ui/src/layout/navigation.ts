@@ -12,12 +12,16 @@ export type NavEntry = NavLink | { group: string; links: NavLink[] }
 export const SITE_NAV: readonly NavEntry[] = [
   { label: 'Home', href: '/home' },
   // Shown to every user for now: nothing checks admin roles yet. (TideCloak still refuses what an account
-  // isn't allowed to do, and each section says so.)
+  // isn't allowed to do, and each page says so.)
   {
     group: 'Admin',
     links: [
-      { label: 'Dashboard', href: '/admin-dashboard' },
-      { label: 'Audit Log', href: '/audit-log' }, // placeholder page for now
+      { label: 'Git Repos', href: '/admin-dashboard/repos' },
+      { label: 'Users', href: '/admin-dashboard/users' },
+      // Approvals carries the pending-change count in the menu: its badge is wired in App.tsx's MENU_BADGES.
+      { label: 'Approvals', href: '/admin-dashboard/approvals' },
+      { label: 'Roles', href: '/admin-dashboard/roles' },
+      { label: 'Policies', href: '/admin-dashboard/policies' },
     ],
   },
   { label: 'Docs', href: '/docs' },
@@ -25,9 +29,8 @@ export const SITE_NAV: readonly NavEntry[] = [
 ]
 
 /**
- * The href of the menu link for where the browser is: the link for this page, or else for the page it sits
- * under (a repo's Manage Access page, /admin-dashboard/manage-access/<repo>, is under Dashboard). Null on a
- * page outside the menu.
+ * The href of the menu link for where the browser is: the link for this page, or else the longest link this
+ * page's path sits under. Null on a page outside the menu.
  */
 export function currentNavHref(path: string): string | null {
   const here = normalizePath(path)

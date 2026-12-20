@@ -1,11 +1,11 @@
-// Which change requests the Approvals tab shows, independent of any screen. No React and no network in here.
+// Which change requests the Approvals page shows, independent of any screen. No React and no network in here.
 //
 // Two kinds, and nothing else waiting in TideCloak (other roles, clients, realm settings, ...):
 // - repo: realm roles named "repo:<name>" (see repos/repo.ts) being created or changed, and users being given
 //   or losing one;
 // - user-account: a user account being created or deleted.
 //
-// TideCloak can't filter its list that way (it filters by status only), so the tab fetches every pending
+// TideCloak can't filter its list that way (it filters by status only), so the page fetches every pending
 // request and keeps these. How a request's `rows` spell out the change isn't documented; what's been seen is
 // database rows (a new role's ID, NAME, REALM_ID, ...) with the full representation as JSON in REP_JSON. So
 // this looks through all of it: for a repo role by name, or by id for requests that refer to existing roles by
@@ -16,7 +16,7 @@ import type { TideCloakUser } from '../../api/tidecloak/users.ts'
 import { repoOfRealmRole, type Repo } from '../repos/repo.ts'
 import { unpackJson } from './unpackJson.ts'
 
-/** A change request the Approvals tab shows. */
+/** A change request the Approvals page shows. */
 export type Approval = RepoApproval | UserAccountApproval
 
 /** A change to repositories: a repo role created or changed, or a user given or losing one. */
@@ -49,13 +49,13 @@ export type UserDetails = {
 /** The repository roles that exist, by role id. */
 export type RepoRolesById = ReadonlyMap<string, Repo>
 
-// Realm roles themselves, and users' role mappings. Repo changes on anything else aren't this tab's.
+// Realm roles themselves, and users' role mappings. Repo changes on anything else aren't this page's.
 const REPO_ENTITY_TYPES: ReadonlySet<string> = new Set(['ROLE', 'USER'])
 
 // Creating and deleting user accounts. DELETE_USER is a guess at the name, by analogy with CREATE_USER.
 const USER_ACCOUNT_ACTIONS: ReadonlySet<string> = new Set(['CREATE_USER', 'DELETE_USER'])
 
-/** The request as the tab shows it, or null when the tab leaves it out. */
+/** The request as the page shows it, or null when the page leaves it out. */
 export function toApproval(changeRequest: ChangeRequest, repoRolesById: RepoRolesById): Approval | null {
   if (USER_ACCOUNT_ACTIONS.has(changeRequest.actionType)) {
     return { kind: 'user-account', changeRequest, details: userDetailsIn(unpackJson(changeRequest.rows)) }

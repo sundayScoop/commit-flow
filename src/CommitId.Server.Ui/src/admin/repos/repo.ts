@@ -7,7 +7,7 @@
 // "repo:commit-id:developer". Neither name can contain ':' (see NAME_CHARS), so the separator is unambiguous:
 // "repo:a:developer" is always the developer role of repo "a", never a repository called "a:developer".
 
-const REPO_ROLE_PREFIX = 'repo:'
+export const REPO_ROLE_PREFIX = 'repo:'
 const SEPARATOR = ':'
 
 export type Repo = {
@@ -39,7 +39,7 @@ export type RepoRole = {
 
 /**
  * The roles every repository is offered with one press of a button. developer comes with a policy
- * (manage-access/policies/defaultPolicies.ts).
+ * (policies/defaultPolicies.ts).
  */
 export const DEFAULT_REPO_ROLES: readonly string[] = ['developer', 'qa']
 

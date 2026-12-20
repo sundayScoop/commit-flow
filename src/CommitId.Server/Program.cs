@@ -21,7 +21,7 @@ builder.Services.AddProblemDetails(); // required by UseExceptionHandler
 var app = builder.Build();
 
 app.UseExceptionHandler(); // required by Asgard, which reports its errors through it
-app.UseTide_over_DPoP(builder.Configuration, "idcommit-http-ui"); 
+app.UseTide_over_DPoP(builder.Configuration, "commitid-http-ui"); 
 
 // Host the React app (CommitId.Server.Ui), whose build output arrives here as static web assets.
 app.UseDefaultFiles();                   // "/" serves index.html

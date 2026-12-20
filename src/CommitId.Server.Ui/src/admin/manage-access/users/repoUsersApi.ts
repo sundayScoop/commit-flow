@@ -15,7 +15,7 @@ const MEMBER_PAGE_SIZE = 100
 
 /**
  * Users with access to the repo whose username, first name, last name or email contains `query`
- * (case-insensitive), as the dashboard's user search matches; an empty query lists them all.
+ * (case-insensitive), as the Users page's search matches; an empty query lists them all.
  *
  * TideCloak can list a role's users but not search them, so this fetches every one and filters here.
  */
@@ -29,7 +29,7 @@ export async function searchRepoUsers(
   return { items: matches.slice(first, first + max), hasMore: matches.length > first + max }
 }
 
-/** Users matching `query` (searched as on the dashboard), each marked with whether they already have access. */
+/** Users matching `query` (searched as on the Users page), each marked with whether they already have access. */
 export async function searchUsersToAdd(
   admin: HttpClient,
   repoName: string,

@@ -9,8 +9,8 @@ const POLL_INTERVAL_MS = 10_000
 /**
  * How many changes are waiting for approval (see approval.ts), checked now and every 10 seconds while someone
  * is signed in; null until known. Each check starts 10 seconds after the last one ended, so slow answers never
- * pile up, and checks are skipped while the browser tab is hidden. Use it in one place (the tab badge): every
- * caller polls.
+ * pile up, and checks are skipped while the browser tab is hidden. Use it in one place (the side menu's
+ * Approvals badge): every caller polls.
  */
 export function usePendingCount(): number | null {
   const admin = useTideCloakAdmin()

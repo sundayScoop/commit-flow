@@ -4,13 +4,13 @@ import type { NewPolicy } from './policy.ts'
 // roles/rolesApi.ts), by role name. No React and no network in here.
 
 const DEFAULT_POLICIES: ReadonlyMap<string, NewPolicy> = new Map<string, NewPolicy>([
-  // A developer asks to sign a git commit and signs it, with no approval. Release tags aren't covered.
+  // A developer asks to sign a git commit, and it is signed with no approval. Release tags aren't covered.
   ['developer', {
     name: 'Default developer policy',
     flow: {
       steps: [
         { id: 'request', kind: 'request', role: 'developer', action: 'sign-commit' },
-        { id: 'execute', kind: 'execute', role: 'developer' },
+        { id: 'execute', kind: 'execute' },
       ],
       links: [{ from: 'request', to: 'execute', input: 'request' }],
     },

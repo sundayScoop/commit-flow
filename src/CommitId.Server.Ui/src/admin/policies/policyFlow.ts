@@ -9,8 +9,7 @@
 //
 // Exactly one request starts the flow: someone holding a role asks for an action. An Execute step, which ends the
 // flow, needs the request, and may also need approval: one Approval step, or several combined by AND / OR gates
-// (which may feed each other). Request, Approval and Execute steps are each made by someone holding a given role in
-// the repo.
+// (which may feed each other). Request and Approval steps are each made by someone holding a given role in the repo.
 //
 // STEP_INPUTS holds the rules for what connects to what; checkLink applies them to one new link, and findProblems
 // checks a whole flow. To add a kind of step: add it to STEP_KIND_IDS, STEP_KINDS and STEP_INPUTS, and to Step.
@@ -19,7 +18,7 @@ export const STEP_KIND_IDS = ['request', 'approval', 'and', 'or', 'execute'] as 
 export type StepKind = (typeof STEP_KIND_IDS)[number]
 
 /** The kinds of step made by someone holding a role. */
-export type RoleStepKind = 'request' | 'approval' | 'execute'
+export type RoleStepKind = 'request' | 'approval'
 
 export const POLICY_ACTION_IDS = ['sign-commit', 'sign-release-tag'] as const
 export type PolicyAction = (typeof POLICY_ACTION_IDS)[number]
@@ -30,8 +29,8 @@ export type PolicyAction = (typeof POLICY_ACTION_IDS)[number]
  */
 export type Step =
   | { kind: 'request'; role: string; action: PolicyAction }
-  | { kind: 'approval' | 'execute'; role: string }
-  | { kind: 'and' | 'or' }
+  | { kind: 'approval'; role: string }
+  | { kind: 'and' | 'or' | 'execute' }
 
 export type FlowStep = Step & { id: string }
 
@@ -53,7 +52,7 @@ export const STEP_KINDS: Record<StepKind, StepKindInfo> = {
   approval: { label: 'Approval', roleLabel: 'Who must approve?', leadsTo: 'a gate or an Execute step' },
   and: { label: 'AND gate', leadsTo: 'another gate or an Execute step' },
   or: { label: 'OR gate', leadsTo: 'another gate or an Execute step' },
-  execute: { label: 'Execute', roleLabel: 'Who can execute?' },
+  execute: { label: 'Execute' },
 }
 
 export const POLICY_ACTIONS: Record<PolicyAction, string> = {
@@ -70,7 +69,7 @@ export function hasOutput(kind: StepKind): boolean {
 }
 
 /** An AND or OR gate: it combines approvals, and no one makes it. */
-export function isGate(kind: StepKind): boolean {
+export function isGate(kind: StepKind): kind is 'and' | 'or' {
   return kind === 'and' || kind === 'or'
 }
 
@@ -136,10 +135,10 @@ export function stepName(step: Step): string {
   switch (step.kind) {
     case 'request':
     case 'approval':
-    case 'execute':
       return `${STEP_KINDS[step.kind].label} by ${step.role}`
     case 'and':
     case 'or':
+    case 'execute':
       return STEP_KINDS[step.kind].label
   }
 }

@@ -5,8 +5,8 @@ import type { StepNode as StepNodeType } from './flowGraph.ts'
 import StepMark from './StepMark.tsx'
 
 // One step in the diagram, whatever its kind: its mark and name as on its card in Add a step (StepMark), then who makes
-// it. Its handles come from the rules: an input handle on the left for each of STEP_INPUTS[kind], named when there is
-// more than one, and an output handle on the right unless it ends the flow.
+// it (no one makes an Execute step). Its handles come from the rules: an input handle on the left for each of
+// STEP_INPUTS[kind], named when there is more than one, and an output handle on the right unless it ends the flow.
 export default function StepNode({ data: { step }, selected }: NodeProps<StepNodeType>) {
   const inputs = STEP_INPUTS[step.kind]
   const gate = isGate(step.kind)
@@ -58,7 +58,6 @@ function StepDetail({ step }: { step: Step }) {
         </span>
       )
     case 'approval':
-    case 'execute':
       return <span className="tag">{step.role}</span>
     default:
       return null

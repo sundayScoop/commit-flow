@@ -1,4 +1,4 @@
-import { encodedPath, type HttpClient, type HttpResponse } from '../httpClient.ts'
+import { encodedPath, HttpError, serverMessage, type HttpClient, type HttpResponse } from '../httpClient.ts'
 
 // With IGA (governance) on, TideCloak doesn't apply a privileged admin write straight away: it records it as a
 // change request and answers 202. The change applies only once enough admins have approved it, so a read just
@@ -13,6 +13,15 @@ export type WriteOutcome = 'applied' | 'pending-approval'
 
 export function writeOutcome(response: HttpResponse<unknown>): WriteOutcome {
   return response.status === 202 ? 'pending-approval' : 'applied'
+}
+
+/**
+ * Did TideCloak refuse the write because a change request it would clash with is still waiting for approval? It
+ * answers 409 PENDING_CHANGE_REQUEST_CONFLICT, e.g. when a user is given a role while another role for that user
+ * awaits approval. The write can go ahead once that request has been approved or denied.
+ */
+export function isBlockedByPendingChangeRequest(error: unknown): boolean {
+  return error instanceof HttpError && error.status === 409 && serverMessage(error.body)?.trim() === 'PENDING_CHANGE_REQUEST_CONFLICT'
 }
 
 /** APPROVED means approved and applied, not "ready to apply". CANCELLED comes from switching IGA off. */
@@ -44,11 +53,27 @@ export type ChangeRequest = {
   blockedReason?: string
 }
 
+/** A change request TideCloak wants signed in the Tide enclave before it records this admin's approval. */
+export type UnsignedApproval = {
+  changeRequestId: string
+  /** As TideCloak handed it out, base64. */
+  requestModel: string
+}
+
 /**
- * Signs a change request in the Tide enclave (a popup where the admin approves it): takes the base64 request
- * model TideCloak handed out, returns the signed request, base64. Rejects if the admin declines.
+ * Signs change requests in the Tide enclave: one window, where the admin reviews and signs each of them. Returns
+ * the signed requests (base64) by change request id; one the admin didn't sign is missing. Rejects if the window
+ * itself fails.
  */
-export type EnclaveSigner = (changeRequestId: string, requestModel: string) => Promise<string>
+export type EnclaveSigner = (approvals: UnsignedApproval[]) => Promise<ReadonlyMap<string, string>>
+
+/** The admin didn't sign the change request in the Tide window: they declined it or closed the window. */
+export class EnclaveDeclinedError extends Error {
+  constructor() {
+    super('The approval was declined in the Tide window.')
+    this.name = 'EnclaveDeclinedError'
+  }
+}
 
 /** Where a change request stands after this admin's approval. */
 export type ApprovalResult = {
@@ -57,6 +82,11 @@ export type ApprovalResult = {
   approvals?: number
   threshold?: number
 }
+
+/** How approving one of several change requests went: its result, or why it wasn't approved. */
+export type ApprovalAttempt =
+  | { changeRequestId: string; result: ApprovalResult }
+  | { changeRequestId: string; error: unknown }
 
 /** The change request is no longer pending (approved, denied or cancelled meanwhile), so it was left alone. */
 export class ChangeRequestNotPendingError extends Error {
@@ -86,17 +116,78 @@ type ApproveReply =
   | { mode: 'needs-approval'; requestModel: string }
 
 /**
- * Approves a change request as the signed-in admin. TideCloak picks the ceremony: with one admin (or without
- * Tide) the first call records the approval; with several it hands back a request to sign, which `sign` takes to
- * the enclave, and the signed request is sent back. Either way, the change applies by itself once enough admins
- * have approved.
+ * Approves a change request as the signed-in admin: approveChangeRequests() for one. Rejects with the reason it
+ * wasn't approved, e.g. EnclaveDeclinedError.
  */
 export async function approveChangeRequest(admin: HttpClient, id: string, sign: EnclaveSigner): Promise<ApprovalResult> {
-  const path = encodedPath`/iga/change-requests/${id}/approve`
-  let reply = await admin.post<ApproveReply>(path, {})
-  if (reply.mode === 'needs-approval') {
-    reply = await admin.post<ApproveReply>(path, { requestModel: await sign(id, reply.requestModel) })
+  const [attempt] = await approveChangeRequests(admin, [id], sign)
+  if ('error' in attempt) throw attempt.error
+  return attempt.result
+}
+
+/**
+ * Approves change requests as the signed-in admin, one after another in the order given: pass them oldest first,
+ * so one that depends on another comes after it. TideCloak picks the ceremony for each. With one admin (or without
+ * Tide) the first call records the approval. With several it hands back a request to sign: those are all signed
+ * in one Tide window (`sign`), then each is sent back. Either way a change applies by itself once enough admins
+ * have approved it.
+ *
+ * Never rejects: each request gets its own result or error, in the order given, and one failing doesn't stop
+ * the rest.
+ */
+export async function approveChangeRequests(
+  admin: HttpClient,
+  ids: readonly string[],
+  sign: EnclaveSigner,
+): Promise<ApprovalAttempt[]> {
+  const attempts = new Map<string, ApprovalAttempt>()
+  const toSign: UnsignedApproval[] = []
+
+  for (const id of ids) {
+    try {
+      const reply = await admin.post<ApproveReply>(approvePath(id), {})
+      if (reply.mode === 'needs-approval') toSign.push({ changeRequestId: id, requestModel: reply.requestModel })
+      else attempts.set(id, { changeRequestId: id, result: recordedResult(reply) })
+    } catch (error) {
+      attempts.set(id, { changeRequestId: id, error })
+    }
   }
+
+  for (const attempt of await sendSigned(admin, toSign, sign)) attempts.set(attempt.changeRequestId, attempt)
+  return ids.flatMap(id => attempts.get(id) ?? [])
+}
+
+// The second half of approving with several admins: has the admin sign these in one Tide window, then sends each
+// signed request back.
+async function sendSigned(admin: HttpClient, toSign: UnsignedApproval[], sign: EnclaveSigner): Promise<ApprovalAttempt[]> {
+  if (toSign.length === 0) return []
+
+  let signed: ReadonlyMap<string, string>
+  try {
+    signed = await sign(toSign)
+  } catch (error) {
+    return toSign.map(({ changeRequestId }) => ({ changeRequestId, error }))
+  }
+
+  const attempts: ApprovalAttempt[] = []
+  for (const { changeRequestId } of toSign) {
+    const requestModel = signed.get(changeRequestId)
+    try {
+      if (requestModel === undefined) throw new EnclaveDeclinedError()
+      const reply = await admin.post<ApproveReply>(approvePath(changeRequestId), { requestModel })
+      attempts.push({ changeRequestId, result: recordedResult(reply) })
+    } catch (error) {
+      attempts.push({ changeRequestId, error })
+    }
+  }
+  return attempts
+}
+
+function approvePath(id: string): string {
+  return encodedPath`/iga/change-requests/${id}/approve`
+}
+
+function recordedResult(reply: ApproveReply): ApprovalResult {
   if (reply.mode !== 'recorded') throw new Error(`TideCloak did not record the approval (reply mode "${reply.mode}").`)
   return { committed: reply.committed === true, approvals: reply.authCount, threshold: reply.threshold }
 }

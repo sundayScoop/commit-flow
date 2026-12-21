@@ -9,17 +9,20 @@ import { useAdminAction } from '../shared/useAdminAction.ts'
 import { useAdminSearch } from '../shared/useAdminSearch.ts'
 import AddRepoForm from './AddRepoForm.tsx'
 import CreateRepoMessage from './CreateRepoMessage.tsx'
-import { validateRepoName, type Repo } from './repo.ts'
-import { createRepo, searchRepos } from './reposApi.ts'
+import { validateRepoName } from './repo.ts'
+import { createRepo, searchReposWithSummaries, type RepoWithSummary } from './reposApi.ts'
+import { policiesText, rolesText } from './repoSummary.ts'
 
-const REPO_COLUMNS: readonly Column<Repo>[] = [
+const REPO_COLUMNS: readonly Column<RepoWithSummary>[] = [
   { header: 'Repository', cell: repo => repo.name },
+  { header: 'Roles', cell: repo => rolesText(repo.summary.roles) },
+  { header: 'Policies', cell: repo => policiesText(repo.summary.policies) },
 ]
 
 // The page at /admin-dashboard/repos, from the side menu: the repositories, searchable and paged, and adding
-// new ones. Each one links to its Manage Access page.
+// new ones. Each one shows its roles and policies, and links to its Manage Access page.
 export default function GitReposPage() {
-  const repos = useAdminSearch(searchRepos)
+  const repos = useAdminSearch(searchReposWithSummaries)
 
   // A pending change isn't in the list yet, so only an applied one is worth reloading for.
   function reloadIfApplied(outcome: WriteOutcome) {
@@ -47,7 +50,7 @@ export default function GitReposPage() {
         {items => (
           <DataTable
             rows={items}
-            rowKey={repo => repo.roleName}
+            rowKey={repo => repo.realmRoleName}
             columns={REPO_COLUMNS}
             actions={repo => (
               // A link styled as a button: it opens another page.

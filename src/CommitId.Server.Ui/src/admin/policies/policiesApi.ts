@@ -1,41 +1,48 @@
-import type { Page, PageRequest } from '../../api/paging.ts'
-import { policyRequestedBy, requesterOf, requesterTakenMessage, validatePolicyName, type NewPolicy, type Policy } from './policy.ts'
+import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
+import {
+  policyFor,
+  requestOf,
+  requestTakenMessage,
+  validatePolicyName,
+  type NewPolicy,
+  type Policy,
+  type PolicyRequest,
+} from './policy.ts'
 import { findProblems } from './policyFlow.ts'
 
 // PLACEHOLDER: until policies have a server, they are kept in this browser's localStorage, so each browser has its
 // own. The functions are shaped like a real API module's (async, paged, refusing what the rules refuse), so moving
 // to a server means rewriting this file only: give them the client as their first argument (as reposApi.ts does),
-// and pass it in where they are called (PoliciesPage, CreatePolicyPage, createRepoRoles in
-// roles/repoRolesApi.ts).
+// and pass it in where they are called (PolicyList, CreatePolicyPage, createRoles in roles/rolesApi.ts).
 
 const STORAGE_KEY = 'commitid.policies'
 
 /** The policies whose name contains `query` (case-insensitive), by name; an empty query lists them all. */
-export async function searchPolicies(query: string, { first, max }: PageRequest): Promise<Page<Policy>> {
+export async function searchPolicies(query: string, page: PageRequest): Promise<Page<Policy>> {
   const needle = query.toLowerCase()
   const matches = readPolicies()
     .filter(policy => policy.name.toLowerCase().includes(needle))
     .sort((a, b) => a.name.localeCompare(b.name))
-  return { items: matches.slice(first, first + max), hasMore: matches.length > first + max }
+  return pageOf(matches, page)
 }
 
-/** Why createPolicy refused a policy: its requester requests through another policy already. */
-export class RequesterTakenError extends Error {
-  readonly role: string
-  /** The policy the role requests through. */
+/** Why createPolicy refused a policy: its request (that role asking for that action) has a policy already. */
+export class RequestTakenError extends Error {
+  readonly request: PolicyRequest
+  /** The policy the role asks for that action through. */
   readonly policy: Policy
 
-  constructor(role: string, policy: Policy) {
-    super(requesterTakenMessage(role, policy))
-    this.name = 'RequesterTakenError'
-    this.role = role
+  constructor(request: PolicyRequest, policy: Policy) {
+    super(requestTakenMessage(request, policy))
+    this.name = 'RequestTakenError'
+    this.request = request
     this.policy = policy
   }
 }
 
 /**
- * Creates a policy. Rejects one without a name or with an incomplete flow, and with a RequesterTakenError one
- * whose requester has a policy already.
+ * Creates a policy. Rejects one without a name or with an incomplete flow, and with a RequestTakenError one whose
+ * request (its role asking for its action) has a policy already.
  */
 export async function createPolicy(policy: NewPolicy): Promise<Policy> {
   const name = policy.name.trim()
@@ -43,9 +50,9 @@ export async function createPolicy(policy: NewPolicy): Promise<Policy> {
   if (invalid) throw new Error(invalid)
 
   const policies = readPolicies()
-  const requester = requesterOf(policy.flow)
-  const taken = requester && policyRequestedBy(policies, requester)
-  if (taken) throw new RequesterTakenError(requester, taken)
+  const request = requestOf(policy.flow)
+  const taken = request && policyFor(policies, request)
+  if (taken) throw new RequestTakenError(request, taken)
 
   const created: Policy = { id: crypto.randomUUID(), name, flow: policy.flow }
   writePolicies([...policies, created])

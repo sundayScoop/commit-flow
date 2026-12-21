@@ -3,6 +3,8 @@ import TextField from './TextField.tsx'
 
 type SearchBarProps = {
   label: string
+  /** Keep the label for screen readers only (see TextField). */
+  hideLabel?: boolean
   placeholder?: string
   /** Called with the text as typed when the user presses Search or Enter. */
   onSearch: (query: string) => void
@@ -12,7 +14,7 @@ type SearchBarProps = {
 }
 
 // A search field with its button. Searches on submit, not on every keystroke.
-export default function SearchBar({ label, placeholder, onSearch, busy = false, autoFocus }: SearchBarProps) {
+export default function SearchBar({ label, hideLabel, placeholder, onSearch, busy = false, autoFocus }: SearchBarProps) {
   const [query, setQuery] = useState('')
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -24,6 +26,7 @@ export default function SearchBar({ label, placeholder, onSearch, busy = false, 
     <form className="search-form" role="search" onSubmit={onSubmit}>
       <TextField
         label={label}
+        hideLabel={hideLabel}
         name="search"
         type="search"
         autoComplete="off"

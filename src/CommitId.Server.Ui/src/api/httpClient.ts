@@ -158,8 +158,8 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-// The human-readable part of an error body. Keycloak-style servers send {"errorMessage"} or {"error"}.
-function serverMessage(body: unknown): string | undefined {
+/** The human-readable part of an error body. Keycloak-style servers send {"errorMessage"} or {"error"}. */
+export function serverMessage(body: unknown): string | undefined {
   if (typeof body === 'string') return body.slice(0, 200) || undefined
   if (body && typeof body === 'object') {
     const { errorMessage, error } = body as Record<string, unknown>

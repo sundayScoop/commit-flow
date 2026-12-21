@@ -1,25 +1,22 @@
 import { useTideCloak } from '@tidecloak/react'
 import type { EnclaveSigner } from './changeRequests.ts'
 
-/** The admin closed or declined the Tide approval window. */
-export class EnclaveDeclinedError extends Error {
-  constructor() {
-    super('The approval was declined in the Tide window.')
-    this.name = 'EnclaveDeclinedError'
-  }
-}
-
 /**
- * Signs change requests in the Tide enclave as the signed-in admin, for approveChangeRequest(). Opens Tide's
- * approval window, where the admin reviews and signs the request.
+ * Signs change requests in the Tide enclave as the signed-in admin, for approveChangeRequests(). Opens one Tide
+ * approval window for all of them, where the admin reviews each and signs or declines it.
  */
 export function useEnclaveSigner(): EnclaveSigner {
   const { approveTideRequests } = useTideCloak()
 
-  return async (changeRequestId, requestModel) => {
-    const [result] = await approveTideRequests([{ id: changeRequestId, request: fromBase64(requestModel) }])
-    if (result?.approved) return toBase64(result.approved.request)
-    throw new EnclaveDeclinedError()
+  return async approvals => {
+    const results = await approveTideRequests(
+      approvals.map(({ changeRequestId, requestModel }) => ({ id: changeRequestId, request: fromBase64(requestModel) })),
+    )
+    const signed = new Map<string, string>()
+    for (const result of results) {
+      if (result.approved) signed.set(result.id, toBase64(result.approved.request))
+    }
+    return signed
   }
 }
 

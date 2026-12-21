@@ -15,7 +15,7 @@ export type StaticRoutePath = Exclude<RoutePath, `${string}:${string}`>
  *   href('/admin-dashboard/manage-access/:repoName', { repoName })    // '/admin-dashboard/manage-access/a%2Fb'
  *
  * Add a hash yourself: a tabbed page opens at its tab, e.g.
- * `${href('/admin-dashboard/manage-access/:repoName', { repoName })}#users`.
+ * `${href('/admin-dashboard/manage-access/:repoName', { repoName })}#roles`.
  */
 export function href<Path extends RoutePath>(
   path: Path,

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 type ModalProps = {
@@ -16,11 +16,17 @@ type ModalProps = {
 export default function Modal({ title, onClose, children }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // The content mounts once the dialog is open, so a field in it with autoFocus gets the focus: React focuses it as
+  // it mounts, which does nothing inside a closed dialog, and opening one moves focus to its first button (the ×).
+  const [opened, setOpened] = useState(false)
 
-  // No cleanup that closes it: StrictMode runs cleanups on purpose, and closing fires onClose, which would shut
-  // the modal as it opens. Taking the <dialog> out of the page when the caller stops rendering it is what closes it.
-  useEffect(() => {
+  // A layout effect, so the content is in before the first paint. No cleanup that closes it: StrictMode runs
+  // cleanups on purpose, and closing fires onClose, which would shut the modal as it opens. Taking the <dialog> out
+  // of the page when the caller stops rendering it is what closes it.
+  useLayoutEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
+    // oxlint-disable-next-line react/set-state-in-effect -- the second render is the point: the content mounts once the browser has opened the dialog
+    setOpened(true)
   }, [])
 
   // A click on the backdrop lands on the <dialog> itself; clicks inside land on its content.
@@ -37,7 +43,7 @@ export default function Modal({ title, onClose, children }: ModalProps) {
             &times;
           </button>
         </div>
-        {children}
+        {opened && children}
       </div>
     </dialog>,
     document.body,

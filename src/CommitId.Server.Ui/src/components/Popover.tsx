@@ -1,4 +1,5 @@
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useContext, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useOutsidePress } from '../hooks/useOutsidePress.ts'
 import { PopoverContext } from './popoverContext.ts'
 
 // A button that drops a small box down under itself (e.g. "Add Repo" and its form), and the box itself:
@@ -6,7 +7,7 @@ import { PopoverContext } from './popoverContext.ts'
 //   <div className="toolbar">
 //     <SearchBar ... />
 //     <PopoverButton label="Add Repo">
-//       <AddRepoForm />            {/* renders a <PopoverForm>, or a <PopoverPanel> for anything not a form */}
+//       <AddRepoForm />            {/* renders a <PopoverForm> */}
 //     </PopoverButton>
 //   </div>
 //
@@ -41,14 +42,7 @@ export function PopoverButton({ label, children }: PopoverButtonProps) {
 
   // A press outside the anchor closes the box, like Escape does — but without taking focus back: the press was
   // meant for wherever it landed. The button is inside the anchor, so clicking it still toggles the box.
-  useEffect(() => {
-    if (!open) return
-    function onPointerDown(event: PointerEvent) {
-      if (anchor.current && !anchor.current.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [open])
+  useOutsidePress(anchor, open, () => setOpen(false))
 
   function close() {
     setOpen(false)
@@ -98,17 +92,6 @@ export function PopoverForm({ label, children, result, onSubmit }: PopoverBoxPro
       {children}
       <PopoverResult>{result}</PopoverResult>
     </form>
-  )
-}
-
-/** A popover that isn't a single form, e.g. a search with an Add button per result. */
-export function PopoverPanel({ label, children, result }: PopoverBoxProps) {
-  const { id, onKeyDown } = usePopoverBox()
-  return (
-    <div id={id} className="popover" role="group" aria-label={label} onKeyDown={onKeyDown}>
-      {children}
-      <PopoverResult>{result}</PopoverResult>
-    </div>
   )
 }
 

@@ -1,23 +1,25 @@
 import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { useSignedInUserId } from '../../api/tidecloak/useSignedInUserId.ts'
 import { searchUsers } from '../../api/tidecloak/users.ts'
-import { PopoverButton } from '../../components/Popover.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
+import { href } from '../../routing/href.ts'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminSearch } from '../shared/useAdminSearch.ts'
-import AddUserForm from './AddUserForm.tsx'
+import ManageRolesButton from './ManageRolesButton.tsx'
 import DeleteUserButton from './DeleteUserButton.tsx'
 import TideLinkCell from './TideLinkCell.tsx'
 import UserTable, { type UserColumn } from './UserTable.tsx'
 
-// The Users page's own column: whether each user has linked a Tide account, or a link for them to do it.
+// The Users page's own columns: whether each user has linked a Tide account, or a link for them to do it; and
+// giving them roles, which is how a user reaches a repo.
 const USERS_PAGE_COLUMNS: readonly UserColumn[] = [
   { header: 'Tide', cell: user => <TideLinkCell user={user} /> },
+  { header: 'Roles', cell: user => <ManageRolesButton user={user} /> },
 ]
 
 // The page at /admin-dashboard/users, from the side menu: the users in TideCloak, paged, and searchable by name,
-// username or email; adding new ones, and deleting them.
+// username or email; a link to add one (AddUserPage), giving them roles, and deleting them.
 export default function UsersPage() {
   const users = useAdminSearch(searchUsers)
   const signedInUserId = useSignedInUserId()
@@ -33,9 +35,7 @@ export default function UsersPage() {
 
       <div className="toolbar">
         <SearchBar label="Search users" placeholder="Name, username or email" onSearch={users.search} busy={users.loading} />
-        <PopoverButton label="Add User">
-          <AddUserForm onAdded={reloadIfApplied} />
-        </PopoverButton>
+        <a className="btn btn-secondary" href={href('/admin-dashboard/users/new')}>Add User</a>
       </div>
 
       <SearchResults

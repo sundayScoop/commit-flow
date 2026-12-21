@@ -3,31 +3,35 @@
 // A policy says what has to happen before an action (signing a git commit or a release tag) is carried out. Its
 // flow is a set of steps joined by links, each link from one step's output to an input of the next:
 //
-//   Request ───────────────────> Execute ──> Action
+//   Request ───────────────────> Execute
 //   Approval ──┐                    ^
 //   Approval ──┴──> AND / OR ───────┘  (approval is optional)
 //
-// Exactly one request starts the flow. An Execute step needs the request, and may also need approval: one Approval
-// step, or several combined by AND / OR gates (which may feed each other). An action follows an Execute step.
-// Request, Approval and Execute steps are each made by someone holding a given role in the repo.
+// Exactly one request starts the flow: someone holding a role asks for an action. An Execute step, which ends the
+// flow, needs the request, and may also need approval: one Approval step, or several combined by AND / OR gates
+// (which may feed each other). Request, Approval and Execute steps are each made by someone holding a given role in
+// the repo.
 //
 // STEP_INPUTS holds the rules for what connects to what; checkLink applies them to one new link, and findProblems
 // checks a whole flow. To add a kind of step: add it to STEP_KIND_IDS, STEP_KINDS and STEP_INPUTS, and to Step.
 
-export const STEP_KIND_IDS = ['request', 'approval', 'and', 'or', 'execute', 'action'] as const
+export const STEP_KIND_IDS = ['request', 'approval', 'and', 'or', 'execute'] as const
 export type StepKind = (typeof STEP_KIND_IDS)[number]
 
-/** The kinds of step made by someone holding a repo role. */
+/** The kinds of step made by someone holding a role. */
 export type RoleStepKind = 'request' | 'approval' | 'execute'
 
 export const POLICY_ACTION_IDS = ['sign-commit', 'sign-release-tag'] as const
 export type PolicyAction = (typeof POLICY_ACTION_IDS)[number]
 
-/** One step, as the admin set it up. `role` is a role within the repo, e.g. "developer" (see repos/repo.ts). */
+/**
+ * One step, as the admin set it up. `role` is a role's name, e.g. "developer", held within the repo or globally (see
+ * roles/role.ts); a request's `action` is what that role asks to do.
+ */
 export type Step =
-  | { kind: RoleStepKind; role: string }
+  | { kind: 'request'; role: string; action: PolicyAction }
+  | { kind: 'approval' | 'execute'; role: string }
   | { kind: 'and' | 'or' }
-  | { kind: 'action'; action: PolicyAction }
 
 export type FlowStep = Step & { id: string }
 
@@ -38,19 +42,18 @@ export type PolicyFlow = { steps: readonly FlowStep[]; links: readonly FlowLink[
 
 type StepKindInfo = {
   label: string
-  /** Set for a step made by someone holding a repo role: the label for picking it, e.g. "Approved by". */
+  /** Set for a step made by someone holding a role: the label for picking it, e.g. "Who must approve?". */
   roleLabel?: string
-  /** Set for a step with an output (every kind but an action, which ends the flow): what it should lead to. */
+  /** Set for a step with an output (every kind but Execute, which ends the flow): what it should lead to. */
   leadsTo?: string
 }
 
 export const STEP_KINDS: Record<StepKind, StepKindInfo> = {
-  request: { label: 'Request', roleLabel: 'Requested by', leadsTo: 'an Execute step' },
-  approval: { label: 'Approval', roleLabel: 'Approved by', leadsTo: 'a gate or an Execute step' },
+  request: { label: 'Request', roleLabel: 'Who can request?', leadsTo: 'an Execute step' },
+  approval: { label: 'Approval', roleLabel: 'Who must approve?', leadsTo: 'a gate or an Execute step' },
   and: { label: 'AND gate', leadsTo: 'another gate or an Execute step' },
   or: { label: 'OR gate', leadsTo: 'another gate or an Execute step' },
-  execute: { label: 'Execute', roleLabel: 'Executed by', leadsTo: 'an action' },
-  action: { label: 'Action' },
+  execute: { label: 'Execute', roleLabel: 'Who can execute?' },
 }
 
 export const POLICY_ACTIONS: Record<PolicyAction, string> = {
@@ -64,6 +67,11 @@ export function needsRole(kind: StepKind): kind is RoleStepKind {
 
 export function hasOutput(kind: StepKind): boolean {
   return STEP_KINDS[kind].leadsTo !== undefined
+}
+
+/** An AND or OR gate: it combines approvals, and no one makes it. */
+export function isGate(kind: StepKind): boolean {
+  return kind === 'and' || kind === 'or'
 }
 
 /** One input of a kind of step: what may connect to it, and how many links it takes. */
@@ -121,20 +129,9 @@ export const STEP_INPUTS: Record<StepKind, readonly StepInput[]> = {
       rule: "An Execute step's Approval input takes an Approval step or an AND / OR gate.",
     },
   ],
-  action: [
-    {
-      id: 'execute',
-      label: 'Execute',
-      from: ['execute'],
-      min: 1,
-      max: 1,
-      needs: 'an Execute step as input',
-      rule: 'An action takes its input only from an Execute step.',
-    },
-  ],
 }
 
-/** The step in words, e.g. "Approval by qa", "AND gate", "Sign git commit". */
+/** The step in words, e.g. "Approval by qa", "AND gate". */
 export function stepName(step: Step): string {
   switch (step.kind) {
     case 'request':
@@ -144,8 +141,6 @@ export function stepName(step: Step): string {
     case 'and':
     case 'or':
       return STEP_KINDS[step.kind].label
-    case 'action':
-      return POLICY_ACTIONS[step.action]
   }
 }
 
@@ -179,9 +174,6 @@ export function findProblems(flow: PolicyFlow): FlowProblem[] {
   const requests = flow.steps.filter(step => step.kind === 'request').length
   if (requests === 0) problems.push({ message: 'Add a request: every flow starts with exactly one.' })
   if (requests > 1) problems.push({ message: `A flow has exactly one request, and this one has ${requests}.` })
-  if (!flow.steps.some(step => step.kind === 'action')) {
-    problems.push({ message: 'Add an action: it is what the policy allows once the flow is complete.' })
-  }
 
   for (const step of flow.steps) {
     for (const input of STEP_INPUTS[step.kind]) {

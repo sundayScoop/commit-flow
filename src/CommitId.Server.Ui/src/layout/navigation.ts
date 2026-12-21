@@ -18,10 +18,16 @@ export const SITE_NAV: readonly NavEntry[] = [
     links: [
       { label: 'Git Repos', href: '/admin-dashboard/repos' },
       { label: 'Users', href: '/admin-dashboard/users' },
-      // Approvals carries the pending-change count in the menu: its badge is wired in App.tsx's MENU_BADGES.
-      { label: 'Approvals', href: '/admin-dashboard/approvals' },
       { label: 'Roles', href: '/admin-dashboard/roles' },
       { label: 'Policies', href: '/admin-dashboard/policies' },
+    ],
+  },
+  // A section of its own, below Admin. Shown to every user too, for the same reason.
+  {
+    group: 'Governance',
+    links: [
+      // Approvals carries the pending-change count in the menu: its badge is wired in App.tsx's MENU_BADGES.
+      { label: 'Approvals', href: '/admin-dashboard/approvals' },
     ],
   },
   { label: 'Docs', href: '/docs' },

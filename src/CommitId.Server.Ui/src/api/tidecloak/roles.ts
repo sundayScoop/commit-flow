@@ -2,10 +2,9 @@ import { encodedPath, type HttpClient } from '../httpClient.ts'
 import type { Page, PageRequest } from '../paging.ts'
 import { writeOutcome, type WriteOutcome } from './changeRequests.ts'
 import { getPage } from './getPage.ts'
-import type { TideCloakUser } from './users.ts'
 
 // Realm roles in TideCloak's admin API. Each function takes the admin client from useTideCloakAdmin().
-// Reading needs view-realm; creating needs manage-realm (both realm-management roles).
+// Reading needs view-realm; creating and deleting need manage-realm (both realm-management roles).
 
 /** The fields of TideCloak's RoleRepresentation this app reads. */
 export type RealmRole = {
@@ -39,9 +38,12 @@ export function getRealmRole(admin: HttpClient, name: string, signal?: AbortSign
   return admin.get<RealmRole>(encodedPath`/roles/${name}`, { signal })
 }
 
-/** The users holding a realm role directly. TideCloak can page this list but not search it: it takes no `search`. */
-export function listRealmRoleUsers(admin: HttpClient, roleName: string, page: PageRequest): Promise<Page<TideCloakUser>> {
-  return getPage<TideCloakUser>(admin, encodedPath`/roles/${roleName}/users`, { briefRepresentation: true }, page)
+/**
+ * Deletes a realm role, by its exact name: whoever holds it loses it. Needs manage-realm. With governance on, it is
+ * gone only once its change request is committed.
+ */
+export async function deleteRealmRole(admin: HttpClient, name: string): Promise<WriteOutcome> {
+  return writeOutcome(await admin.send('DELETE', encodedPath`/roles/${name}`))
 }
 
 /** Creates a realm role. With governance on, it exists only once its change request is committed. */

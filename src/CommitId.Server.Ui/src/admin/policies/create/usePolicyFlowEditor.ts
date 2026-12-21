@@ -14,6 +14,9 @@ import { linkOf, newStepNode, toPolicyFlow, type StepNode } from './flowGraph.ts
 /** What usePolicyFlowEditor returns: hand it to PolicyFlowCanvas. */
 export type PolicyFlowEditor = ReturnType<typeof usePolicyFlowEditor>
 
+/** Why a link is refused that doesn't run from an output to an input, e.g. one between two outputs. */
+const OUTPUT_TO_INPUT = "Connect a step's output (right) to another step's input (left)."
+
 /**
  * The state of a policy flow being drawn: its steps and links (as React Flow nodes and edges), the domain flow they
  * make, and what's still wrong with it. Links are checked against the rules in policyFlow.ts as they are drawn, so
@@ -33,7 +36,7 @@ export function usePolicyFlowEditor() {
 
   function check(connection: Connection | Edge): LinkCheck {
     const link = linkOf(connection)
-    return link ? checkLink(flow, link) : { ok: false, reason: "Connect a step's output (right) to another step's input (left)." }
+    return link ? checkLink(flow, link) : { ok: false, reason: OUTPUT_TO_INPUT }
   }
 
   return {
@@ -45,7 +48,6 @@ export function usePolicyFlowEditor() {
     flow,
     /** What stops it being a complete policy; empty when it's ready. */
     problems,
-    hasRequest: flow.steps.some(step => step.kind === 'request'),
     refusedLink,
 
     /** Adds a step, selected, below the others in its column, and brings the whole flow into view. */
@@ -56,8 +58,9 @@ export function usePolicyFlowEditor() {
         { ...newStepNode(id, step, current), selected: true },
       ])
       setRefusedLink(null)
-      // Waits for the new node to be measured, so it is in view too. (A bare number would be pixels.)
-      void fitView({ padding: '10%', maxZoom: 1, duration: 200 })
+      // Waits for the new node to be measured, so it is in view too. (A bare number would be pixels.) Never shrunk
+      // below 80%, where the steps' text gets too small to read: a flow too wide for that is centred, to pan across.
+      void fitView({ padding: '10%', minZoom: 0.8, maxZoom: 1, duration: 200 })
     },
 
     /** For React Flow's isValidConnection: whether the rules allow a link, checked while it is being drawn. */
@@ -75,7 +78,7 @@ export function usePolicyFlowEditor() {
       const { isValid, fromHandle, toHandle } = state
       if (isValid !== false || !fromHandle || !toHandle) return
       if (fromHandle.type === toHandle.type) {
-        setRefusedLink("Connect a step's output (right) to another step's input (left).")
+        setRefusedLink(OUTPUT_TO_INPUT)
         return
       }
       // Drawn either way round: from an output to an input, or back from an input to an output.

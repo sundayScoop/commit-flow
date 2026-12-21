@@ -1,17 +1,15 @@
 import type { HttpClient } from '../../api/httpClient.ts'
 import { listPendingChangeRequests } from '../../api/tidecloak/changeRequests.ts'
-import { listRolesMatching } from '../../api/tidecloak/roles.ts'
 import { getUser, type TideCloakUser } from '../../api/tidecloak/users.ts'
-import { repoOfRealmRole, repoRoleName, type Repo } from '../repos/repo.ts'
-import { isAboutExistingUser, toApproval, type Approval } from './approval.ts'
+import { listAppRealmRoles } from '../roles/rolesApi.ts'
+import { isAboutExistingUser, knownRoles, toApproval, type Approval } from './approval.ts'
 
 // Loading the Approvals page. `admin` is the client from useTideCloakAdmin(). Approving and denying use
-// approveChangeRequest / denyChangeRequest from api/tidecloak/changeRequests.ts directly.
-
+// approveChangeRequest(s) and denyChangeRequest from api/tidecloak/changeRequests.ts directly (see useApprovals.ts).
 
 /**
- * The pending change requests the page shows (repo changes and user accounts), oldest first. TideCloak returns every
- * pending request; the others are dropped here and never reach the screen (see approval.ts).
+ * The pending change requests the page shows (repo and global role changes, and user accounts), oldest first.
+ * TideCloak returns every pending request; the others are dropped here and never reach the screen (see approval.ts).
  */
 export async function listApprovals(admin: HttpClient, signal?: AbortSignal): Promise<Approval[]> {
   const approvals = await findApprovals(admin, signal)
@@ -29,24 +27,14 @@ export async function countApprovals(admin: HttpClient, signal?: AbortSignal): P
 }
 
 async function findApprovals(admin: HttpClient, signal?: AbortSignal): Promise<Approval[]> {
-  const [changeRequests, repoRolesById] = await Promise.all([
+  const [changeRequests, roles] = await Promise.all([
     listPendingChangeRequests(admin, signal),
-    getRepoRolesById(admin, signal),
+    listAppRealmRoles(admin, signal),
   ])
+  const known = knownRoles(roles)
   return changeRequests
-    .map(changeRequest => toApproval(changeRequest, repoRolesById))
+    .map(changeRequest => toApproval(changeRequest, known))
     .filter((approval): approval is Approval => approval !== null)
-}
-
-// Every repository role, and every role within a repository, by id: a request may name a role by id rather
-// than by name.
-async function getRepoRolesById(admin: HttpClient, signal?: AbortSignal): Promise<Map<string, Repo>> {
-  const byId = new Map<string, Repo>()
-  for (const role of await listRolesMatching(admin, repoRoleName(''), signal)) {
-    const repo = repoOfRealmRole(role.name)
-    if (repo) byId.set(role.id, repo)
-  }
-  return byId
 }
 
 // The users with these ids, each fetched once. One that can't be fetched is left out: the page shows its id.

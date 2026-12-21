@@ -84,11 +84,11 @@ function ConfirmWriteModal({ title, question, confirmLabel, busyLabel, tone = 'd
         {asking
           ? (
             <>
-              <button className="btn btn-secondary btn-small" type="button" disabled={change.running} onClick={e => closeModal(e.currentTarget)}>
+              <button className="btn btn-secondary" type="button" disabled={change.running} onClick={e => closeModal(e.currentTarget)}>
                 Cancel
               </button>
               <button
-                className={`btn btn-${tone} btn-small`}
+                className={`btn btn-${tone}`}
                 type="button"
                 disabled={change.running}
                 onClick={() => void change.run()}
@@ -102,7 +102,7 @@ function ConfirmWriteModal({ title, question, confirmLabel, busyLabel, tone = 'd
               {state.status === 'done' && state.result === 'pending-approval' && (
                 <GoToApprovalsLink onFollow={e => closeModal(e.currentTarget)} />
               )}
-              <button className="btn btn-primary btn-small" type="button" onClick={e => closeModal(e.currentTarget)}>
+              <button className="btn btn-primary" type="button" onClick={e => closeModal(e.currentTarget)}>
                 Close
               </button>
             </>

@@ -8,32 +8,33 @@ import {
   needsRole,
   POLICY_ACTION_IDS,
   POLICY_ACTIONS,
-  STEP_KIND_IDS,
   STEP_KINDS,
   type PolicyAction,
+  type PolicyFlow,
   type Step,
-  type StepKind,
 } from '../policyFlow.ts'
 import type { Policy } from '../policy.ts'
-import { EMPTY_NEW_STEP, newStepErrors, stepFromFields } from './newStep.ts'
+import { EMPTY_NEW_STEP, newStepErrors, stepFromFields, unavailableReason } from './newStep.ts'
+import StepKindPicker from './StepKindPicker.tsx'
+import { STEP_OPTIONS } from './stepOptions.ts'
 
 type AddStepFormProps = {
   /** The roles, which steps made by a role are picked from. */
   roles: PagedSearch<string>
-  /** The flow has its request, so another can't be added. */
-  hasRequest: boolean
+  /** The flow so far, which decides what can be added next (newStep.ts). */
+  flow: PolicyFlow
   /** The other policies: a role that requests through one can't make this one's request. */
   policies: readonly Policy[]
   onAdd: (step: Step) => void
 }
 
-const KIND_OPTIONS: readonly SelectOption<StepKind>[] = STEP_KIND_IDS.map(kind => ({ value: kind, label: STEP_KINDS[kind].label }))
 const ACTION_OPTIONS: readonly SelectOption<PolicyAction>[] = POLICY_ACTION_IDS.map(action => ({ value: action, label: POLICY_ACTIONS[action] }))
 
-// Beside the diagram: pick a kind of step, and whatever it needs (the role that makes it, or which action), and add
-// it. Stays filled in with the same kind afterwards, as steps often come in runs (several approvals).
-export default function AddStepForm({ roles, hasRequest, policies, onAdd }: AddStepFormProps) {
-  const form = useForm(EMPTY_NEW_STEP, fields => newStepErrors(fields, { hasRequest, policies }))
+// Beside the diagram: pick a kind of step from the cards (StepKindPicker), and whatever it needs (the role that makes
+// it, and for a request the action it asks for), and add it. Stays on the same kind afterwards, as steps often come
+// in runs (several approvals).
+export default function AddStepForm({ roles, flow, policies, onAdd }: AddStepFormProps) {
+  const form = useForm(EMPTY_NEW_STEP, fields => newStepErrors(fields, { flow, policies }))
   const headingId = useId()
   const { kind } = form.fields
 
@@ -49,13 +50,15 @@ export default function AddStepForm({ roles, hasRequest, policies, onAdd }: AddS
 
   return (
     <form className="flow-panel" aria-labelledby={headingId} noValidate onSubmit={add}>
-      <h3 id={headingId} className="flow-panel-title">Add a step</h3>
-      <SelectField label="Step" options={KIND_OPTIONS} {...form.field('kind')} />
-      {needsRole(kind) && (
-        <RoleField label={STEP_KINDS[kind].roleLabel ?? 'Role'} roles={roles} {...form.field('role')} />
-      )}
-      {kind === 'action' && <SelectField label="Action" options={ACTION_OPTIONS} {...form.field('action')} />}
-      <button className="btn btn-primary" type="submit">Add step</button>
+      <h2 id={headingId} className="flow-panel-title">Add a step</h2>
+      <StepKindPicker unavailableReason={each => unavailableReason(each, flow)} {...form.field('kind')} />
+      <div className="step-form-details">
+        {needsRole(kind) && (
+          <RoleField label={STEP_KINDS[kind].roleLabel ?? 'Role'} roles={roles} {...form.field('role')} />
+        )}
+        {kind === 'request' && <SelectField label="Asks to execute" options={ACTION_OPTIONS} {...form.field('action')} />}
+        <button className="btn btn-primary" type="submit">{STEP_OPTIONS[kind].addLabel}</button>
+      </div>
     </form>
   )
 }

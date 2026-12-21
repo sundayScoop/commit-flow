@@ -5,16 +5,16 @@ Each layer depends only on the layers above it in this list.
 | Folder | What goes there | Rule |
 | --- | --- | --- |
 | `api/` | The HTTP client, paging types, and one module per server resource (`api/tidecloak/users.ts`, `roles.ts`, ...). | No React except the `use*Client` hooks. Functions take the client as their first argument. |
-| `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useAction`, `useForm`, `useLocationHash`. | No feature-specific code. |
-| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `PopoverButton`/`PopoverForm`, `DataTable`, `TextField`, `SelectField`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
+| `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useLoad`, `useAction`, `useForm`, `useLocationHash`, `useOutsidePress`. | No feature-specific code. |
+| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `PopoverButton`/`PopoverForm`, `DataTable`, `TextField`, `SelectField`, `RadioCards`, `MultiSelectField`, `ConfirmModal`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
 | `routing/` | Matching the URL to a page (`Router.tsx`, `route.ts`) and `href()` for links. | Generic: the pages are listed in `routes.tsx`, and `App.tsx` hands the router the side menu. `href()` reads only the type of `routes.tsx`, to check links. |
 | `layout/` | The frame around signed-in pages: the side menu (`SiteLayout.tsx`) and its links (`navigation.ts`). A link can carry a badge: they are wired in `App.tsx` (`MENU_BADGES`), so the menu stays free of features. | |
 | `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
-| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminAction`, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
+| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad`, `useAdminAction`, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
 | `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Roles (`roles/RolesPage.tsx`), Policies (`policies/PoliciesPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
-| `admin/manage-access/` | The Manage Access page, one folder per tab (`users/`), the page's tabs in `ManageAccessPage.tsx`. | Same as above. |
-| `admin/roles/` | The Roles page (`RolesPage.tsx`), its API calls (`repoRolesApi.ts`) and its views. | Same as above. The UI is repo-scoped (it came from Manage Access's Roles tab) and this page has no repo yet, so it is scoped to a placeholder until the scoping is decided — see the TODO in `RolesPage.tsx`. |
-| `admin/policies/` | The Policies page, repo-agnostic: its domain rules, its API calls, and its views, and `create/` — the Create Policy page, a React Flow (`@xyflow/react`) diagram of the policy's flow, opened from the Add Policy button. | Same as above. The flow's rules (what connects to what) are in `policyFlow.ts`, apart from React Flow. Policies are kept in the browser's localStorage until they have a server (`policiesApi.ts`). |
+| `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Policies tabs are the lists from `roles/` and `policies/`; a tab only this page has would get a folder here. | Same as above. Users reach a repo only through a role, so the page has no Users tab. |
+| `admin/roles/` | Roles: within one repo (`repo::<repo>::<role>`) or global, in every repo (`g-repo::<role>`). `role.ts` says what a role is: its realm role names, the GUID its realm roles share at the end of their descriptions (`<<GUID>>`), and `groupRoles`, which puts one role's realm roles together. The list of roles is `RoleList.tsx`: on the Roles page (`RolesPage.tsx`, every role, one row each with every repo it's in) and on a repo's Manage Access Roles tab (`RepoRoleList.tsx`, the repo's own). A row opens the role's Edit Role page. Add Role is `AddRolePage.tsx` (rules in `newRole.ts`); Edit Role, which changes the repos a role is in or deletes it, is `EditRolePage.tsx` (rules in `editRole.ts`). How their writes went: `RoleWritesMessage.tsx`. Their URLs: `roleHrefs.ts` (`?repo=` names the Roles tab a page was opened from). Their API calls: `rolesApi.ts`. The Users page's Manage Roles modal (`users/ManageRolesButton.tsx`) lists roles with `roleColumns.ts`. | Same as above. `role.ts` owns every role name: building, reading and labelling them (`repos/repo.ts` has only the repo's own). |
+| `admin/policies/` | Policies, repo-agnostic. `policy.ts` says what a policy is: a name and a flow, for the request the flow starts with (a role asking for an action), one policy per request. `policyFlow.ts` says what a flow is: its kinds of step and what connects to what. The list of policies is `PolicyList.tsx`: on the Policies page and on a repo's Manage Access Policies tab. The policy a role comes with: `defaultPolicies.ts`. Their API calls: `policiesApi.ts`, which keeps them in the browser's localStorage until they have a server. `create/` is the Create Policy page (`CreatePolicyPage.tsx`), opened from Add Policy: a React Flow (`@xyflow/react`) diagram (`PolicyFlowCanvas.tsx`, a `StepNode.tsx` per step), with its state in `usePolicyFlowEditor.ts` and `flowGraph.ts` turning it into the domain flow and back; Add a step beside it (`AddStepForm.tsx`: what can be added next in `newStep.ts`, the cards' words in `stepOptions.ts`); and Save, which asks for the name (`SavePolicyButton.tsx`). | Same as above. Only `create/` knows React Flow. Each kind of step has one mark and colour, on its card and on the diagram alike: `create/StepMark.tsx`, and the `step-kind-*` classes in `app.css`. |
 
 `routes.tsx` (every page) sits at the top of `src/`, next to `App.tsx`.
 
@@ -27,7 +27,8 @@ Each layer depends only on the layers above it in this list.
    `route({ path: '/reports', render: () => <ReportsPage /> })`.
    It needs a signed-in user and sits beside the side menu unless you say otherwise (`access: 'public'`,
    `layout: 'none'`). A `:name` segment is a parameter, handed to `render` decoded:
-   `route({ path: '/repos/:repoName', render: ({ repoName }) => ... })`.
+   `route({ path: '/repos/:repoName', render: ({ repoName }) => ... })`. The query string comes second, as
+   `URLSearchParams`: `render: (_, query) => <AddRolePage fromRepo={openedFromRepo(query)} />`.
 3. To show it in the side menu, add `{ label: 'Reports', href: '/reports' }` to `SITE_NAV` in `layout/navigation.ts`.
    A page under it (`/reports/...`) highlights that link too.
 
@@ -42,15 +43,17 @@ A placeholder until the page is built: `render: () => <ComingSoonPage title="Rep
 
 ### A new tab
 
-Git Repos, Users, Approvals, Roles and Policies are pages of their own, listed in `routes.tsx` and the side menu — not tabs.
-Manage Access is the tabbed page left: add a tab to `TABS` in `ManageAccessPage.tsx`; it is given `{ repoName }`.
+Git Repos, Users, Approvals, Roles and Policies are pages of their own, listed in `routes.tsx` and the side menu.
+Manage Access is the tabbed page: add a tab to `TABS` in `ManageAccessPage.tsx`; it is given `{ repoName }`.
+When a page shows the same thing, put it in one component that both use, in that feature's folder: Roles and
+Policies are tabs there as well as pages (`roles/RoleList.tsx`, `policies/PolicyList.tsx`).
 
 The tab, its heading and its URL (`/admin-dashboard/manage-access/<repo>#<id>`) come for free
 (`components/SectionTabs.tsx`). Leave `Component` out to show just the heading. A `Badge` (e.g. a count) shows
 on the tab; `placement: 'end'` sets it apart at the right. For a new tabbed page, use `<SectionTabs>` the same
 way.
 
-To link to a tab, use a plain link: `manageAccessHref(repoName, 'users')` (in `manage-access/manageAccessHref.ts`)
+To link to a tab, use a plain link: `manageAccessHref(repoName, 'roles')` (in `manage-access/manageAccessHref.ts`)
 or `href(...) + '#id'`. On the page itself it switches tab in place.
 
 ### A searchable list
@@ -69,13 +72,19 @@ ready-made table: `admin/users/UserTable.tsx`, with `extraColumns` for more.
 
 ### A toolbar button that opens a form ("Add X")
 
-Put a `PopoverButton` in the `.toolbar`, next to the search bar. Its child, shown while open, is the form:
+A form of several fields gets a page of its own: put a link styled as a button in the `.toolbar`
+(`<a className="btn btn-secondary" href={href('/admin-dashboard/users/new')}>Add User</a>`), and build the page
+as `admin/users/AddUserPage.tsx` or `admin/roles/AddRolePage.tsx` are: a back link, a heading, and a
+`<form className="page-form">` with its fields, its `SubmitButton` and its `WriteOutcomeMessage`, one under another.
+
+A short form can drop down from the toolbar instead: put a `PopoverButton` next to the search bar. Its child,
+shown while open, is the form:
 
 ```tsx
 <PopoverButton label="Add Repo"><AddRepoForm onAdded={reloadIfApplied} /></PopoverButton>
 ```
 
-The form itself (see `admin/repos/AddRepoForm.tsx`, or `admin/users/AddUserForm.tsx` for several fields):
+The form itself (see `admin/repos/AddRepoForm.tsx`):
 
 ```tsx
 const create = useAdminAction(createRepo, { onDone: onAdded })   // createRepo(admin, name)
@@ -93,7 +102,6 @@ async function add() {
 ```
 
 Escape, focus, the id the button points at, double-submit protection and the result section are all handled.
-For a popover that isn't one form (e.g. a search with an Add per result), use `PopoverPanel`.
 
 ### A button that changes something
 
@@ -125,8 +133,12 @@ For a 403, say what the account can't do and which role it needs: `missingRoleMe
 
 ### Showing a new kind of change on the Approvals page
 
-`admin/approvals/approval.ts` decides which pending change requests the page shows (repo changes and user
-accounts) and what each is about. Add the new kind there, and its wording in `ApprovalsPage.tsx`.
+`admin/approvals/approval.ts` decides which pending change requests the page shows (changes to repo and global
+roles, and user accounts) and what each is about. Add the new kind there, and its wording in `approvalText.ts`.
+
+Requests made by one action (a role added to three repos is three requests) show as one row that opens up. To group
+a new kind, write an `ApprovalGrouping` (see `groupApprovals.ts`, and `roleGroupings.ts` for an example) and list it
+in `groupings.ts`.
 
 ## Styles
 

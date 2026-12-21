@@ -17,8 +17,8 @@ export type RouteParams<Path extends string> = { [Name in ParamNames<Path>]: str
 
 export type Route<Path extends string = string> = {
   path: Path
-  /** The page, given the path's parameters. */
-  render(params: RouteParams<Path>): ReactNode
+  /** The page, given the path's parameters and the URL's query string (the part after '?'). */
+  render(params: RouteParams<Path>, query: URLSearchParams): ReactNode
   /** 'signed-in' (the default): anyone else is sent to sign in. 'public': anyone can open it. */
   access?: 'signed-in' | 'public'
   /** 'site' (the default): beside the side menu. 'none': the page alone, e.g. the landing page. */

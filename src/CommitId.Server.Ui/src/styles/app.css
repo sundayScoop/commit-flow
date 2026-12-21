@@ -199,6 +199,17 @@ a:hover, a:focus-visible { opacity: 0.8; }
   margin-bottom: var(--tide-space-6);
 }
 .page .error { color: var(--tide-danger); }
+/* A small link above a page's heading, back to where it was opened from (Add user, Add role, Edit role, Create
+   policy). Pulled up into the page's top padding by its own height (one 1.5em line) and the space under it, so the
+   heading sits at the same height as on pages without one. A block as wide as its text: an inline one would sit in a
+   line of text, which keeps its height whatever the link's margin. */
+.back-link {
+  display: block;
+  width: fit-content;
+  margin: calc(-1.5em - var(--tide-space-4)) 0 var(--tide-space-4);
+  font-size: var(--tide-text-small);
+  line-height: 1.5;
+}
 
 /* Outline button for secondary actions. */
 .btn-secondary { background: var(--tide-white); color: var(--tide-teal-800); border-color: var(--tide-teal-800); }
@@ -295,11 +306,12 @@ a:hover, a:focus-visible { opacity: 0.8; }
 
 /* ---------- Forms (guide section 8; components/TextField.tsx) ---------- */
 .field { display: flex; flex-direction: column; gap: var(--tide-space-2); }
-.field label {
+.field > label {
   font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
   color: var(--tide-text-strong);
 }
-.field input, .field select {
+/* Text-like inputs only: a checkbox or radio button in a field (RadioCards, MultiSelectField) keeps its own size. */
+.field input:where(:not([type="checkbox"], [type="radio"])), .field select {
   /* Fills the field, and lets it shrink: left to itself an input won't go below its built-in ~20 characters,
      which pushed a search bar's button off a phone screen. */
   width: 100%;
@@ -312,6 +324,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: var(--tide-white);
 }
 .field select { cursor: pointer; }
+/* Shown but not edited (e.g. the Edit Role page's name): greyed, so it doesn't look like it takes typing. */
+.field input[readonly] { background: var(--tide-surface-subtle); }
 .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--tide-danger); }
 .field-error { margin: 0; font-size: var(--tide-text-small); color: var(--tide-danger); }
 
@@ -320,12 +334,132 @@ a:hover, a:focus-visible { opacity: 0.8; }
   font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
   color: var(--tide-text-strong);
 }
-/* Buttons side by side, wrapping when there's no room. */
-.button-row { display: flex; flex-wrap: wrap; gap: var(--tide-space-2); }
 
 /* An input with something on its row, e.g. a button (TextField's `trailing`). */
 .field-row { display: flex; gap: var(--tide-space-2); }
 .field-row input { flex: 1; min-width: 0; }
+/* A note after a field's label, e.g. " · 2 selected". */
+.field-label-note { font-weight: var(--tide-weight-regular); color: var(--tide-text-muted); }
+
+/* A short flag beside a title, e.g. "Broad access". */
+.badge {
+  padding: 1px var(--tide-space-2);
+  font: var(--tide-weight-medium) var(--tide-text-tiny) / 1.4 var(--tide-font-sans);
+  color: var(--tide-gold-700);
+  background: var(--tide-warning-bg);
+}
+
+/* Choice cards (components/RadioCards.tsx): side by side, stacked when there's no room; the chosen one tinted. */
+.radio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--tide-space-3); }
+.radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tide-space-3);
+  padding: var(--tide-space-4);
+  border: 1px solid var(--tide-border);
+  background: var(--tide-white);
+  cursor: pointer;
+}
+.radio-card:hover { border-color: var(--tide-input-border); }
+.radio-card:has(input:checked) { border-color: var(--tide-teal-800); background: var(--tide-surface-tint); }
+.radio-card input { margin: 3px 0 0; accent-color: var(--tide-teal-800); }
+.radio-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tide-space-2);
+  font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
+  color: var(--tide-text-strong);
+}
+.radio-card-description { display: block; margin-top: var(--tide-space-1); font-size: var(--tide-text-tiny); color: var(--tide-text-muted); }
+
+/* Multi-select (components/MultiSelectField.tsx): a box like an input, holding the picks as chips and a filter box;
+   its list drops down over what's under it. */
+.multi-select { position: relative; }
+.multi-select-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tide-space-2);
+  min-height: 48px;
+  padding: var(--tide-space-2) var(--tide-space-1) var(--tide-space-2) var(--tide-space-3);
+  border: 1px solid var(--tide-input-border);
+  background: var(--tide-white);
+  cursor: text;
+}
+/* The box shows the focus and the error, not the filter box inside it. */
+.multi-select-box:has(input:focus-visible) { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
+.multi-select-box:has(input[aria-invalid="true"]) { border-color: var(--tide-danger); }
+.field .multi-select-box input { flex: 1; width: auto; min-width: 8rem; height: 30px; padding: 0; border: 0; outline: none; }
+.multi-select-toggle {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--tide-text-muted);
+  cursor: pointer;
+}
+.multi-select-panel {
+  position: absolute;
+  top: calc(100% + var(--tide-space-1));
+  left: 0;
+  right: 0;
+  z-index: 10;
+  border: 1px solid var(--tide-border);
+  background: var(--tide-white);
+  box-shadow: var(--tide-shadow-card);
+}
+/* The rows above and below the list: a count and "Select all shown"; "Clear selection" and Done. */
+.multi-select-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tide-space-3);
+  padding: var(--tide-space-2) var(--tide-space-3);
+  font-size: var(--tide-text-tiny);
+  color: var(--tide-text-muted);
+}
+.multi-select-bar:first-child { border-bottom: 1px solid var(--tide-border); }
+.multi-select-bar:last-child { border-top: 1px solid var(--tide-border); background: var(--tide-surface-subtle); }
+.multi-select-options { max-height: 280px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.multi-select-option {
+  display: flex;
+  align-items: center;
+  gap: var(--tide-space-3);
+  padding: var(--tide-space-2) var(--tide-space-3);
+  font-family: var(--tide-font-mono);
+  font-size: 13px;
+  color: var(--tide-text-body);
+  cursor: pointer;
+}
+.multi-select-option:hover { background: var(--tide-surface-subtle); }
+.multi-select-option:has(input:checked) { background: var(--tide-surface-tint); }
+.multi-select-option input { margin: 0; accent-color: var(--tide-teal-800); }
+.multi-select-empty { margin: 0; padding: var(--tide-space-4) var(--tide-space-3); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
+
+/* A picked item, with its button to remove it: the repo-name look of .tag, square like the inputs. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tide-space-1);
+  padding: 2px 0 2px var(--tide-space-2);
+  font-family: var(--tide-font-mono);
+  font-size: 12px;
+  color: var(--tide-text-brand);
+  background: var(--tide-surface-tint);
+}
+.chip-remove {
+  padding: 0 var(--tide-space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--tide-text-muted);
+  cursor: pointer;
+}
+.chip-remove:hover { color: var(--tide-text-strong); }
 
 /* Status and error lines (components/ApiErrorMessage.tsx, SearchResults.tsx and forms). */
 .message { margin: 0 0 var(--tide-space-4); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
@@ -340,13 +474,30 @@ a:hover, a:focus-visible { opacity: 0.8; }
   margin-bottom: var(--tide-space-4);
 }
 .pending-approval .message { margin: 0; }
-.popover .pending-approval { margin-bottom: 0; } /* the popover's own gap spaces it */
-/* Several messages in a column, spaced by the gap alone. */
-.message-stack { display: flex; flex-direction: column; gap: var(--tide-space-3); }
+/* One the admin must act on first (e.g. WriteOutcomeMessage's `blocked`): a yellow notice. */
+.pending-approval.warning {
+  padding: var(--tide-space-3) var(--tide-space-4);
+  background: var(--tide-warning-bg);
+  border: 1px solid var(--tide-warning-border);
+}
+.popover .pending-approval, .modal .pending-approval { margin-bottom: 0; } /* the box's own gap spaces it */
+/* Several messages in a column, spaced by the gap alone; a button among them (e.g. "Go to Approvals") keeps its width. */
+.message-stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-3); }
 .message-stack .message, .message-stack .pending-approval { margin: 0; }
 
 /* A button at the end of a message, e.g. "Would you like to add x? [Add]". */
 .message-action { margin-left: var(--tide-space-3); vertical-align: middle; }
+
+/* A form that is a page's main content (Add user, Add role): its fields one under another at a
+   readable width, its button under them (not stretched), and how the last try went under that. The gap spaces
+   them, messages included, so messages drop their own margin. */
+.page-form { display: flex; flex-direction: column; gap: var(--tide-space-5); max-width: 640px; }
+.page-form .message { margin: 0; }
+/* 40px like the other in-app form buttons (popovers, pager), not the landing page's 56px. */
+.page-form > .btn { align-self: flex-start; height: 40px; }
+/* A page form's buttons side by side, e.g. Save changes and Delete role. */
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--tide-space-3); }
+.form-actions .btn { height: 40px; }
 
 /* ---------- Search bar (components/SearchBar.tsx) ---------- */
 .search-form {
@@ -406,9 +557,6 @@ a:hover, a:focus-visible { opacity: 0.8; }
   border-top: 1px solid var(--tide-border);
 }
 .popover .message { margin: 0; }
-/* A search inside a popover (e.g. Add User): the popover's gap spaces it, not the search bar's own margin. */
-.popover .search-form { margin-bottom: 0; }
-.popover .btn-small { height: 32px; }
 
 /* ---------- Search results (components/SearchResults.tsx, Pager.tsx, LoadingBar.tsx) ---------- */
 /* The loading bar sits over the results' top edge, so it takes no space and nothing jumps when it comes and goes. */
@@ -443,13 +591,69 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .table .table-actions { width: 1%; white-space: nowrap; text-align: right; }
 .table td.table-actions { padding-top: var(--tide-space-2); padding-bottom: var(--tide-space-2); }
 
+/* A row that opens a page (DataTable's rowLink): its link, with no visible text, is stretched over the whole row,
+   so a click anywhere on it follows the link. The row shows the link's focus. Row buttons sit above it. */
+.table tbody tr.row-link { position: relative; }
+.row-link-target::after { content: ''; position: absolute; inset: 0; }
+.row-link-target:focus-visible { outline: none; }
+.table tbody tr.row-link:has(.row-link-target:focus-visible) { outline: 2px solid var(--tide-focus); outline-offset: -2px; }
+.table tr.row-link .table-actions > * { position: relative; z-index: 1; }
+
+/* A column of row checkboxes, first in the table (admin/approvals): just wide enough for the box. */
+.table .table-select { width: 1%; padding-right: 0; }
+/* Drawn here rather than by the browser, whose boxes have rounded corners: square, like the buttons and inputs.
+   Ticked: teal with a white tick. Some ticked (the header's box, indeterminate): teal with a white dash. */
+.table-select input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--tide-input-border);
+  border-radius: var(--tide-radius-sharp);
+  background: var(--tide-surface-page);
+  cursor: pointer;
+}
+.table-select input:checked, .table-select input:indeterminate {
+  border-color: var(--tide-teal-800);
+  background: var(--tide-teal-800);
+}
+.table-select input:checked::before {
+  content: '';
+  width: 4px;
+  height: 8px;
+  border: solid var(--tide-white);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.table-select input:indeterminate::before {
+  content: '';
+  width: 8px;
+  height: 2px;
+  background: var(--tide-white);
+}
+.table-select input:disabled { opacity: 0.5; cursor: default; }
+/* A ticked row, its details row with it: tinted, and kept tinted under the pointer. */
+.table tbody tr.row-selected, .table tbody tr.row-selected:hover { background: var(--tide-teal-100); }
+/* On a tinted row (ticked, or under the pointer) a tag would fade into the row: it turns white instead. */
+.table tbody tr:hover .tag, .table tbody tr.row-selected .tag { background: var(--tide-surface-page); }
+
 /* A row's main text, with a small link-style button under it (e.g. "Details"). */
 .row-title { display: block; }
 
 /* A row opened up: its details sit in the next row, spanning the table, joined to it without a line between. */
 .table tr.row-expanded td { border-bottom-color: transparent; }
 .table tr.row-details td { padding-top: 0; }
-.table tbody tr.row-details:hover { background: none; }
+.table tr.row-details .message { margin: 0; }
+.table tbody tr.row-details:not(.row-selected):hover { background: none; }
+.table tr.row-details .message .link-button { margin-left: var(--tide-space-1); }
+
+/* A group of change requests in one row (admin/approvals/groupApprovals.ts). Opened, its requests follow it, each
+   in its own row: a bar down the left edge joins them to the group's row, and their text is set in a little. */
+.table tr.row-group-open > td:first-child,
+.table tr.row-member > td:first-child { box-shadow: inset 3px 0 0 var(--tide-teal-500); }
+.table tr.row-member:not(.row-details) > td:nth-child(2) { padding-left: calc(var(--tide-space-4) + var(--tide-space-4)); }
 
 /* A change request's raw content, in its details row (admin/approvals). Long values wrap rather than widen the
    table, so opening it never moves the columns. */
@@ -467,12 +671,12 @@ a:hover, a:focus-visible { opacity: 0.8; }
   border: 1px solid var(--tide-line-200);
 }
 
-/* A small name in a pill, e.g. a repository in a table cell. */
+/* A small name on a tint, e.g. a repository in a table cell. Square, like .chip and the inputs. */
 .tag {
   display: inline-block;
   margin: 2px var(--tide-space-1) 2px 0;
   padding: 2px var(--tide-space-2);
-  border-radius: 999px;
+  border-radius: var(--tide-radius-sharp);
   font-family: var(--tide-font-mono);
   font-size: 12px;
   color: var(--tide-text-brand);
@@ -488,14 +692,17 @@ a:hover, a:focus-visible { opacity: 0.8; }
   font-size: var(--tide-text-tiny);
   color: var(--tide-text-link);
   text-decoration: underline;
+  text-align: left; /* a button centres its text, which shows once it wraps */
   cursor: pointer;
 }
 .link-button:focus-visible { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
+.link-button:disabled { opacity: 0.5; cursor: default; }
 
 /* A toolbar holding a line of text, with a small button at its right end (admin/approvals). */
 .toolbar-summary { align-items: center; margin-bottom: var(--tide-space-4); }
 .toolbar-summary .message { margin: 0; }
-.toolbar-summary > .btn { margin-left: auto; }
+/* Pushed to the right end of the bar, e.g. Refresh; buttons before it stay with the text they follow. */
+.toolbar > .toolbar-end { margin-left: auto; }
 .toolbar > .btn-small { height: 32px; } /* nothing to line up with, unlike a button beside a search input */
 
 /* ---------- Modal (components/Modal.tsx) ---------- */
@@ -504,9 +711,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
   max-height: calc(100vh - 2 * var(--tide-space-8));
   padding: 0; /* on .modal-content instead, so a click on the <dialog> itself means the backdrop */
   border: 0;
-  border-radius: var(--tide-radius-xl);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
-  color: var(--tide-text-body);
+  border-radius: var(--tide-radius-sharp); /* square, like the buttons and inputs */
+  color: var(--tide-text-body); /* flat: the dimmed backdrop sets it apart */
   background: var(--tide-white);
 }
 .modal::backdrop { background: rgba(0, 0, 0, 0.4); }
@@ -519,7 +725,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   height: 32px;
   margin: -4px -8px 0 0; /* the × lines up with the content's edge, not its box */
   border: 0;
-  border-radius: var(--tide-radius-sm);
+  border-radius: var(--tide-radius-sharp);
   background: none;
   font-size: 24px;
   line-height: 1;
@@ -528,32 +734,74 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .modal-close:hover { color: var(--tide-text-strong); background: var(--tide-surface-subtle); }
 .modal .message { margin: 0; }
+/* A search inside a modal (e.g. Manage Roles): the modal's gap spaces it, not the search bar's own margin. */
+.modal .search-form { margin-bottom: 0; }
+/* A table inside a modal keeps its column widths while its rows change (e.g. Assign becoming "Awaiting approval"),
+   rather than sizing columns to their content: the actions column has room for a small button or a short status,
+   and the others share the rest. Long names wrap rather than widen a column. */
+.modal .table { table-layout: fixed; }
+.modal .table .table-actions { width: 10rem; }
+.modal .table td { overflow-wrap: anywhere; }
 .modal .field-row .btn { height: 48px; } /* level with the input */
-/* The modal's buttons, at the bottom right, the main one last. */
+/* A form filling a modal (e.g. Save policy's name): spaced like the modal's own content. */
+.modal-form { display: flex; flex-direction: column; gap: var(--tide-space-4); }
+/* The modal's buttons, at the bottom right, the main one last. 40px like the other in-app form buttons, whatever
+   size they are elsewhere (e.g. the small "Go to Approvals" link). */
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--tide-space-2); flex-wrap: wrap; }
+.modal-actions .btn { height: 40px; padding: 0 var(--tide-space-6); font-size: var(--tide-text-small); }
 
 /* ---------- Create policy page (admin/policies/create) ---------- */
-/* A small link above a page's heading, back to where it was opened from. */
-.back-link { display: inline-block; margin-bottom: var(--tide-space-4); font-size: var(--tide-text-small); }
+/* The same room above the heading as other pages, but less below, so the diagram can reach down the window. */
+.page.flow-page { padding-bottom: var(--tide-space-8); }
 
-/* The policy's name, with Create beside it, and how the last try went. */
-.policy-form { display: flex; flex-direction: column; gap: var(--tide-space-3); max-width: 640px; margin-bottom: var(--tide-space-6); }
-.policy-form .field-row .btn { height: 48px; } /* level with the input */
-.policy-form .message { margin: 0; }
-
-/* The diagram, with the Add a step form and the checks in a column beside it (one above the other when narrow). */
+/* The page's parts (CreatePolicyPage.tsx): the heading with Save across the top of the left column, and under it the
+   diagram, with Add a step beside it, the two level at the top and bottom. One column when narrow (Responsive, below).
+   The diagram's height: down to the page's bottom padding (32px), so 181px is the 149px above the diagram and that
+   padding. Never squashed below 360px. */
 .flow-editor {
+  --flow-canvas-height: max(360px, calc(100vh - 181px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: var(--tide-space-6);
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas:
+    "head ."
+    "canvas side";
+  gap: var(--tide-space-4) var(--tide-space-6);
   align-items: start;
 }
-.flow-canvas-area { display: flex; flex-direction: column; gap: var(--tide-space-3); }
+.flow-head { grid-area: head; }
+.flow-canvas-area { grid-area: canvas; }
+/* No taller than the diagram: on a window too short for it, it scrolls on its own. */
+.flow-sidebar {
+  grid-area: side;
+  max-height: var(--flow-canvas-height);
+  overflow-y: auto;
+}
+
+/* The heading, with Save at its right end (SavePolicyButton.tsx). */
+.flow-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--tide-space-4); }
+/* At the row's top, not centred: where a narrow screen's smaller heading is shorter than Save, it stays level with
+   other pages' headings. */
+.page .flow-heading h1 { align-self: flex-start; margin: 0; }
+.flow-heading > .btn { flex: none; height: 40px; }
+/* What the flow still lacks, listed when Save is pressed too soon (SavePolicyButton's modal). */
+.flow-problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tide-space-2);
+  margin: 0;
+  padding-left: var(--tide-space-5);
+  font-size: var(--tide-text-small);
+}
+
+/* The diagram, and under it the line saying why a link was refused (PolicyFlowCanvas.tsx). The line sits in the
+   page's bottom padding, so it comes and goes without moving anything or making the page scroll. */
+.flow-canvas-area { position: relative; }
+.flow-canvas-area > [role="status"] { position: absolute; top: 100%; left: 0; right: 0; padding-top: var(--tide-space-1); }
 .flow-canvas-area .message { margin: 0; }
 
+/* As tall as .flow-editor works out. */
 .flow-canvas {
-  position: relative; /* for .flow-canvas-empty */
-  height: 560px;
+  height: var(--flow-canvas-height);
   border: 1px solid var(--tide-border);
   /* React Flow's look, from the tokens. Its own styles sit in a CSS layer, so these win over them. */
   --xy-background-color: var(--tide-surface-subtle);
@@ -565,97 +813,122 @@ a:hover, a:focus-visible { opacity: 0.8; }
   --xy-connectionline-stroke-width: 1.5;
   --xy-handle-background-color: var(--tide-white);
   --xy-handle-border-color: var(--tide-teal-800);
+  /* The zoom buttons: flat and square, on white, like the app's own. */
+  --xy-controls-box-shadow: none;
+  --xy-controls-button-background-color: var(--tide-white);
+  --xy-controls-button-background-color-hover: var(--tide-surface-subtle);
+  --xy-controls-button-color: var(--tide-text-strong);
+  --xy-controls-button-color-hover: var(--tide-text-strong);
+  --xy-controls-button-border-color: var(--tide-border);
 }
+.flow-canvas .react-flow__controls { border: 1px solid var(--tide-border); }
+.flow-canvas .react-flow__controls-button { width: 32px; height: 32px; }
 /* Bigger than React Flow's 6px, so they're easy to grab. */
 .flow-canvas .react-flow__handle { width: 12px; height: 12px; border-width: 2px; }
 /* While a link is drawn, the input under the pointer says whether the rules allow it. */
 .flow-canvas .react-flow__handle.connectingto { background: var(--tide-danger); border-color: var(--tide-danger); }
 .flow-canvas .react-flow__handle.connectingto.valid { background: var(--tide-success); border-color: var(--tide-success); }
 
-/* Over an empty diagram: how flows work. Clicks go through to the diagram. */
-.flow-canvas-empty {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
+/* One colour per kind of step, the same on its card in Add a step and its box in the diagram. */
+.step-kind-request { --step-accent: var(--tide-teal-400); }
+.step-kind-approval { --step-accent: var(--tide-gold-400); }
+.step-kind-and, .step-kind-or, .step-kind-execute { --step-accent: var(--tide-teal-800); }
+
+/* A kind of step's mark (StepMark.tsx), on its card and its box: its icon, or a gate's operator, in a small square
+   edged in its colour. */
+.step-mark {
+  flex: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--tide-space-8);
-  text-align: center;
-  font-size: var(--tide-text-small);
-  color: var(--tide-text-muted);
-  pointer-events: none;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--tide-space-1);
+  border: 1px solid var(--tide-line-300);
+  border-left: 3px solid var(--step-accent);
+  background: var(--tide-surface-subtle);
+  color: var(--tide-teal-800);
+  font: var(--tide-weight-semibold) 11px / 1 var(--tide-font-sans);
+  letter-spacing: 0.08em;
 }
-.flow-canvas-empty p { max-width: 52ch; margin-bottom: var(--tide-space-2); }
-.flow-canvas-empty strong { color: var(--tide-text-strong); font-weight: var(--tide-weight-semibold); }
+.step-mark svg { width: 16px; height: 16px; }
+/* On the tint of a picked card or a selected step: white, edged dark. */
+.step-option:has(input:checked) .step-mark, .flow-step.is-selected .step-mark {
+  border-color: var(--tide-teal-800) var(--tide-teal-800) var(--tide-teal-800) var(--step-accent);
+  background: var(--tide-white);
+}
 
-/* A step (StepNode.tsx). Its kind shows as the colour of its top edge. */
+/* A step (StepNode.tsx): square and flat, its kind's colour along its top. */
 .flow-step {
-  --flow-step-accent: var(--tide-teal-500);
-  width: 200px;
+  width: 176px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--tide-space-1);
-  padding: var(--tide-space-3) var(--tide-space-4);
+  gap: var(--tide-space-2);
+  padding: var(--tide-space-3);
   background: var(--tide-white);
   border: 1px solid var(--tide-border);
-  border-top: 4px solid var(--flow-step-accent);
-  border-radius: var(--tide-radius-md);
-  box-shadow: var(--tide-shadow-card);
+  border-top: 4px solid var(--step-accent);
   font-size: var(--tide-text-small);
   color: var(--tide-text-body);
 }
-.flow-step.is-selected { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
-.flow-step-request { --flow-step-accent: var(--tide-teal-400); }
-.flow-step-approval { --flow-step-accent: var(--tide-gold-400); }
-.flow-step-execute { --flow-step-accent: var(--tide-teal-800); }
-.flow-step-action { --flow-step-accent: var(--tide-orange-600); }
+/* The request, wider for its sentence, so it reads in two or three lines rather than a tall block. Still clear of
+   the Execute column (flowGraph.ts's COLUMN_X). */
+.flow-step.step-kind-request { width: 288px; }
+/* Selected: edged dark and tinted, like the picked card in Add a step. Keyboard focus is the outline around it (the
+   app's :focus-visible, on React Flow's wrapper), so the two never look alike. */
+.flow-step.is-selected { border-color: var(--tide-teal-800); border-top-color: var(--step-accent); background: var(--tide-surface-tint); }
+/* A tag would fade into the tint: it turns white, as on a ticked table row. */
+.flow-step.is-selected .tag { background: var(--tide-white); }
 
+/* The step's mark and kind, as on its card. */
 .flow-step-kind {
-  font: var(--tide-weight-semibold) var(--tide-text-tiny) / 1.2 var(--tide-font-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tide-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--tide-space-2);
+  font: var(--tide-weight-medium) var(--tide-text-small) / 1.2 var(--tide-font-sans);
+  color: var(--tide-text-strong);
 }
+.flow-step-kind .step-mark { min-width: 20px; height: 20px; }
+.flow-step-kind .step-mark svg { width: 12px; height: 12px; }
 .flow-step-detail { font-weight: var(--tide-weight-medium); color: var(--tide-text-strong); }
-.flow-step .tag { margin: 0; }
+/* A role, however long, wraps inside the step. */
+.flow-step .tag { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+/* The request's "When a request with role [role] asks to execute [action]": spaced for the tag in the line. */
+.flow-step-sentence { line-height: 1.7; }
 
-/* Named inputs down the left edge (an Execute step's), each row holding its handle on the node's edge. */
+/* Named inputs down the left edge (an Execute step's), each row holding its handle on the step's edge. */
 .flow-step-inputs {
   align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: var(--tide-space-1);
-  margin: var(--tide-space-2) calc(-1 * var(--tide-space-4)) 0;
+  margin: var(--tide-space-1) calc(-1 * var(--tide-space-3)) 0;
   padding: var(--tide-space-2) 0 0;
   border-top: 1px solid var(--tide-line-200);
   list-style: none;
 }
 .flow-step-input {
   position: relative; /* the handle sits on this row's left end */
-  padding: 2px var(--tide-space-4);
+  padding: 2px var(--tide-space-3);
   font-size: var(--tide-text-tiny);
   color: var(--tide-text-strong);
 }
 .flow-step-optional { color: var(--tide-text-muted); }
 
-/* An AND / OR gate: a small dark pill, set apart from the steps people make. */
+/* An AND / OR gate: a small dark block, set apart from the steps people make. Selected, it takes the tint too. */
 .flow-step-gate {
   width: auto;
   min-width: 72px;
   align-items: center;
   padding: var(--tide-space-2) var(--tide-space-4);
-  border: 0;
-  border-radius: var(--tide-radius-pill);
+  border: 1px solid var(--tide-teal-800);
   background: var(--tide-teal-800);
   color: var(--tide-white);
 }
+.flow-step-gate.is-selected { color: var(--tide-teal-800); }
 .flow-step-operator { font: var(--tide-weight-semibold) var(--tide-text-small) / 1.2 var(--tide-font-sans); letter-spacing: 0.08em; }
 
-/* The column beside the diagram. */
-.flow-sidebar { display: flex; flex-direction: column; gap: var(--tide-space-4); }
 .flow-panel {
   display: flex;
   flex-direction: column;
@@ -668,22 +941,79 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .flow-panel .field select, .flow-panel .btn { height: 40px; }
 .flow-panel .message { margin: 0; }
 
-.flow-checks { background: var(--tide-surface-subtle); border-color: var(--tide-line-200); }
-.flow-checks-list {
+/* Add a step's cards (StepKindPicker.tsx): one per kind of step, in labelled groups. Square, like the inputs; the
+   picked one tinted like a .radio-card, one that can't be added yet greyed. AND and OR share a row. */
+.step-picker { display: flex; flex-direction: column; gap: var(--tide-space-4); }
+.step-picker .field-error { margin: 0; }
+.step-picker-group { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.step-picker-legend {
+  margin-bottom: var(--tide-space-2);
+  padding: 0;
+  font: var(--tide-weight-semibold) var(--tide-text-tiny) / 1.2 var(--tide-font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tide-text-muted);
+}
+.step-picker-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tide-space-2); }
+
+.step-option {
+  position: relative; /* holds its hidden radio button */
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tide-space-3);
+  padding: var(--tide-space-3);
+  border: 1px solid var(--tide-border);
+  background: var(--tide-white);
+  cursor: pointer;
+}
+.step-option:hover { border-color: var(--tide-input-border); }
+.step-option:has(input:focus-visible) { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
+.step-option:has(input:disabled) { border-color: var(--tide-line-200); background: var(--tide-surface-subtle); cursor: default; }
+/* After the greyed look, so the picked card still shows as picked when its step can't be added any more (its
+   request deleted from the diagram, say): it says why, and adding it says so too. */
+.step-option:has(input:checked) { border-color: var(--tide-teal-800); background: var(--tide-surface-tint); }
+/* A gate: half a row, its operator above its title. */
+.step-option-gate { grid-column: auto; flex-direction: column; gap: var(--tide-space-2); }
+.step-option:has(input:disabled) .step-mark { color: var(--tide-text-muted); }
+
+.step-option-title { display: block; font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans); color: var(--tide-text-strong); }
+.step-option-description { display: block; margin-top: 2px; font-size: var(--tide-text-tiny); line-height: 1.4; color: var(--tide-text-muted); }
+.step-option:has(input:disabled) .step-option-title { color: var(--tide-text-muted); }
+
+/* Under the cards: what the picked kind needs (its role, and a request's action), and the button that adds it. The
+   button is pinned to the bottom of a box tall enough for a request's two fields, so it stays put from kind to kind
+   (a gate needs no field). 225px: two fields of 68px, the 40px button, the gaps, and the line above. */
+.step-form-details {
   display: flex;
   flex-direction: column;
-  gap: var(--tide-space-2);
-  margin: 0;
-  padding-left: var(--tide-space-5);
-  font-size: var(--tide-text-small);
+  gap: var(--tide-space-4);
+  min-height: 225px;
+  padding-top: var(--tide-space-4);
+  border-top: 1px solid var(--tide-line-200);
 }
-.flow-checks .flow-checks-ok { color: var(--tide-success); }
+.step-form-details > .btn { margin-top: auto; }
 
 /* ---------- Responsive (guide sections 4.3 and 5.3; media queries take literal values) ---------- */
 @media (max-width: 1024px) {
   h1 { font-size: var(--tide-text-h2); }
-  /* The diagram takes the full width, the Add a step form and checks under it. */
-  .flow-editor { grid-template-columns: minmax(0, 1fr); }
+  /* Create policy in one column, Add a step between the heading and the diagram, so the two are in view together.
+     The panel goes compact: its groups side by side, and what a step needs on one row with the Add button. */
+  .flow-editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "side" "canvas";
+  }
+  .flow-sidebar { max-height: none; overflow-y: visible; }
+  .step-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--tide-space-3);
+    align-items: start;
+  }
+  .step-picker > .field-error { grid-column: 1 / -1; }
+  .step-form-details { flex-direction: row; align-items: flex-end; min-height: 0; }
+  .step-form-details > .field { flex: 1; min-width: 0; }
+  .step-form-details > .btn { flex: none; }
 }
 @media (max-width: 768px) {
   /* The side menu becomes a bar across the top; its Menu button shows and hides the links. */
@@ -709,6 +1039,12 @@ a:hover, a:focus-visible { opacity: 0.8; }
   h1 { font-size: 44px; letter-spacing: -0.44px; }
   .page h1 { font-size: 32px; letter-spacing: -0.32px; }
   .hero, .page { padding-left: var(--tide-container-pad-mobile); padding-right: var(--tide-container-pad-mobile); }
+}
+
+@media (max-width: 560px) {
+  /* Too narrow for the panel's groups side by side, or its fields beside the button: back to one column. */
+  .step-picker { display: flex; align-items: stretch; }
+  .step-form-details { flex-direction: column; align-items: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {

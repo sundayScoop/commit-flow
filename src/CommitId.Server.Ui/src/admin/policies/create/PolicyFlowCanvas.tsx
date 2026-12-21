@@ -11,7 +11,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import StepNode from './StepNode.tsx'
-import type { PolicyFlowEditor } from './usePolicyFlowEditor.ts'
+import { FLOW_FIT, type PolicyFlowEditor } from './usePolicyFlowEditor.ts'
 
 // Declared once, outside the component: React Flow re-registers its node types whenever this object changes.
 const NODE_TYPES = { step: StepNode } satisfies NodeTypes
@@ -54,6 +54,9 @@ export default function PolicyFlowCanvas({ editor }: { editor: PolicyFlowEditor 
           // The app is light only; React Flow would otherwise follow the system's dark mode.
           forceColorMode="light"
           maxZoom={1.5}
+          // A saved flow being edited opens in view.
+          fitView
+          fitViewOptions={FLOW_FIT}
           // The wheel scrolls the page, as anywhere else; Ctrl+wheel, a pinch and the +/- buttons zoom.
           zoomOnScroll={false}
           preventScrolling={false}

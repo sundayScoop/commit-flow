@@ -6,27 +6,37 @@ import {
   useReactFlow,
   type Connection,
   type Edge,
+  type FitViewOptions,
   type OnConnectEnd,
 } from '@xyflow/react'
-import { checkLink, findProblems, type LinkCheck, type Step } from '../policyFlow.ts'
-import { linkOf, newStepNode, toPolicyFlow, type StepNode } from './flowGraph.ts'
+import { checkLink, findProblems, type LinkCheck, type PolicyFlow, type Step } from '../policyFlow.ts'
+import { flowGraph, linkOf, newStepNode, toPolicyFlow, type StepNode } from './flowGraph.ts'
 
 /** What usePolicyFlowEditor returns: hand it to PolicyFlowCanvas. */
 export type PolicyFlowEditor = ReturnType<typeof usePolicyFlowEditor>
+
+/**
+ * How the diagram is brought into view, as it opens and as a step is added: the whole flow, never shrunk below 80%,
+ * where the steps' text gets too small to read (a flow too wide for that is centred, to pan across), nor enlarged.
+ * (A bare number as padding would be pixels.)
+ */
+export const FLOW_FIT: FitViewOptions = { padding: '10%', minZoom: 0.8, maxZoom: 1 }
 
 /** Why a link is refused that doesn't run from an output to an input, e.g. one between two outputs. */
 const OUTPUT_TO_INPUT = "Connect a step's output (right) to another step's input (left)."
 
 /**
- * The state of a policy flow being drawn: its steps and links (as React Flow nodes and edges), the domain flow they
- * make, and what's still wrong with it. Links are checked against the rules in policyFlow.ts as they are drawn, so
- * the diagram never holds one the rules refuse.
+ * The state of a policy flow being drawn, starting from `initialFlow`, whose request stays where it is placed and
+ * can't be deleted (flowGraph.ts): its steps and links (as React Flow nodes and edges), the domain flow they make, and
+ * what's still wrong with it. Links are checked against the rules in policyFlow.ts as they are drawn, so the diagram
+ * never holds one the rules refuse.
  *
  * Uses useReactFlow, so call it inside a <ReactFlowProvider>.
  */
-export function usePolicyFlowEditor() {
-  const [nodes, setNodes, onNodesChange] = useNodesState<StepNode>([])
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
+export function usePolicyFlowEditor(initialFlow: PolicyFlow) {
+  const [initial] = useState(() => flowGraph(initialFlow))
+  const [nodes, setNodes, onNodesChange] = useNodesState<StepNode>(initial.nodes)
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges)
   // Why the last link the admin drew was refused, until they draw or add something else.
   const [refusedLink, setRefusedLink] = useState<string | null>(null)
   const { fitView } = useReactFlow<StepNode, Edge>()
@@ -58,9 +68,8 @@ export function usePolicyFlowEditor() {
         { ...newStepNode(id, step, current), selected: true },
       ])
       setRefusedLink(null)
-      // Waits for the new node to be measured, so it is in view too. (A bare number would be pixels.) Never shrunk
-      // below 80%, where the steps' text gets too small to read: a flow too wide for that is centred, to pan across.
-      void fitView({ padding: '10%', minZoom: 0.8, maxZoom: 1, duration: 200 })
+      // Waits for the new node to be measured, so it is in view too.
+      void fitView({ ...FLOW_FIT, duration: 200 })
     },
 
     /** For React Flow's isValidConnection: whether the rules allow a link, checked while it is being drawn. */

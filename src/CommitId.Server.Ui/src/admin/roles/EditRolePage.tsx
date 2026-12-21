@@ -5,6 +5,7 @@ import { listText } from '../../components/listText.ts'
 import SubmitButton from '../../components/SubmitButton.tsx'
 import TextField from '../../components/TextField.tsx'
 import { useForm } from '../../hooks/useForm.ts'
+import RolePoliciesSection from '../policies/RolePoliciesSection.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
 import { useAdminLoad } from '../shared/useAdminLoad.ts'
@@ -31,7 +32,8 @@ type EditRolePageProps = {
 
 // The page at /admin-dashboard/roles/repo/<name> or /admin-dashboard/roles/global/<name>, opened from a role's row on
 // the Roles page or a repo's Roles tab (see roleHrefs.ts). It shows the role's name and description, which can't be
-// changed. For a role in specific repositories, it changes which repos the role is in. Any role can be deleted.
+// changed. For a role in specific repositories, it changes which repos the role is in. Any role can be deleted. Under
+// that, its policies, each to manage (RolePoliciesSection).
 export default function EditRolePage({ role, fromRepo }: EditRolePageProps) {
   return (
     <main className="page">
@@ -62,15 +64,18 @@ function EditRole({ role }: { role: RoleKey }) {
   if (state.status === 'loaded' && state.data.length > 0) {
     const roles = state.data
     return (
-      <EditRoleForm
-        role={role}
-        current={roles}
-        saving={save.running}
-        deleting={remove.running}
-        onSave={changes => void save.run(toRoleRepoChanges(role.name, roles, changes))}
-        onDelete={() => void remove.run(roles)}
-        result={result}
-      />
+      <>
+        <EditRoleForm
+          role={role}
+          current={roles}
+          saving={save.running}
+          deleting={remove.running}
+          onSave={changes => void save.run(toRoleRepoChanges(role.name, roles, changes))}
+          onDelete={() => void remove.run(roles)}
+          result={result}
+        />
+        <RolePoliciesSection role={role.name} />
+      </>
     )
   }
   return (

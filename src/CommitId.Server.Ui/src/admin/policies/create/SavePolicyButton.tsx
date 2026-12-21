@@ -1,14 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
 import { closeModal } from '../../../components/closeModal.ts'
 import Modal from '../../../components/Modal.tsx'
-import SubmitButton from '../../../components/SubmitButton.tsx'
-import TextField from '../../../components/TextField.tsx'
 import { useAction } from '../../../hooks/useAction.ts'
-import { useForm } from '../../../hooks/useForm.ts'
 import { href } from '../../../routing/href.ts'
-import { createPolicy } from '../policiesApi.ts'
-import { validatePolicyName } from '../policy.ts'
+import { createPolicy, updatePolicy } from '../policiesApi.ts'
+import type { Policy } from '../policy.ts'
 import type { FlowProblem, PolicyFlow } from '../policyFlow.ts'
 
 type SavePolicyButtonProps = {
@@ -16,21 +13,41 @@ type SavePolicyButtonProps = {
   flow: PolicyFlow
   /** What still stops it being a complete policy (findProblems); empty when it can be saved. */
   problems: readonly FlowProblem[]
+  /** The policy being edited, saved over; none to create one. */
+  policy?: Policy
 }
 
-// At the heading's right end: saves the flow as a policy. A complete flow asks for the policy's name in a modal, then
-// is created, and the page goes back to the policy list; an incomplete one isn't, and a modal lists what it still
-// lacks (findProblems in policyFlow.ts).
-export default function SavePolicyButton({ flow, problems }: SavePolicyButtonProps) {
-  const [open, setOpen] = useState<'name' | 'problems' | null>(null)
+// At the heading's right end: saves the flow as soon as it's clicked, as a new policy or over the edited one, and the
+// page goes back to the policy list. An incomplete flow isn't saved: a modal lists what it still lacks (findProblems
+// in policyFlow.ts). Nor is one saving refuses (e.g. its role has a policy for that action already): a modal says why.
+export default function SavePolicyButton({ flow, problems, policy }: SavePolicyButtonProps) {
+  const [showProblems, setShowProblems] = useState(false)
+  const save = useAction(
+    (saving: PolicyFlow) => (policy ? updatePolicy({ id: policy.id, flow: saving }) : createPolicy({ flow: saving })),
+    { onDone: () => window.location.assign(href('/admin-dashboard/policies')) },
+  )
+
+  function click() {
+    if (problems.length > 0) setShowProblems(true)
+    else void save.run(flow)
+  }
 
   return (
     <>
-      <button className="btn btn-primary" type="button" onClick={() => setOpen(problems.length === 0 ? 'name' : 'problems')}>
-        Save
+      <button className="btn btn-primary" type="button" aria-disabled={save.running} onClick={click}>
+        {save.running ? 'Saving...' : 'Save'}
       </button>
-      {open === 'name' && <NamePolicyModal flow={flow} onClose={() => setOpen(null)} />}
-      {open === 'problems' && <FlowProblemsModal problems={problems} onClose={() => setOpen(null)} />}
+      {showProblems && <FlowProblemsModal problems={problems} onClose={() => setShowProblems(false)} />}
+      {save.state.status === 'failed' && (
+        <Modal title="The policy wasn't saved" onClose={save.reset}>
+          <ApiErrorMessage
+            error={save.state.error}
+            action="save the policy"
+            forbidden={`Your account can't ${policy ? 'change' : 'create'} policies.`}
+          />
+          <OkButton />
+        </Modal>
+      )}
     </>
   )
 }
@@ -45,38 +62,15 @@ function FlowProblemsModal({ problems, onClose }: { problems: readonly FlowProbl
         {/* A step has at most one problem with each wording, so the pair is unique. */}
         {problems.map(problem => <li key={`${problem.stepId ?? ''}:${problem.message}`}>{problem.message}</li>)}
       </ul>
-      <div className="modal-actions">
-        <button className="btn btn-primary" type="button" onClick={e => closeModal(e.currentTarget)}>OK</button>
-      </div>
+      <OkButton />
     </Modal>
   )
 }
 
-// Asks for the policy's name, and creates it with the flow.
-function NamePolicyModal({ flow, onClose }: { flow: PolicyFlow; onClose: () => void }) {
-  const form = useForm({ name: '' }, ({ name }) => ({ name: validatePolicyName(name.trim()) }))
-  const create = useAction(createPolicy, { onDone: () => window.location.assign(href('/admin-dashboard/policies')) })
-
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const fields = form.validated()
-    if (fields) void create.run({ name: fields.name.trim(), flow })
-  }
-
+function OkButton() {
   return (
-    <Modal title="Save policy" onClose={onClose}>
-      <form className="modal-form" noValidate onSubmit={submit}>
-        <TextField label="Policy name" name="policy-name" autoComplete="off" autoFocus {...form.field('name')} />
-        {create.state.status === 'failed' && (
-          <ApiErrorMessage error={create.state.error} action="save the policy" forbidden="Your account can't create policies." />
-        )}
-        <div className="modal-actions">
-          <button className="btn btn-secondary" type="button" onClick={e => closeModal(e.currentTarget)}>
-            Cancel
-          </button>
-          <SubmitButton busy={create.running} busyLabel="Saving...">Save</SubmitButton>
-        </div>
-      </form>
-    </Modal>
+    <div className="modal-actions">
+      <button className="btn btn-primary" type="button" onClick={e => closeModal(e.currentTarget)}>OK</button>
+    </div>
   )
 }

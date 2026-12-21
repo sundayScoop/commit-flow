@@ -79,21 +79,45 @@ export async function searchRepoRoles(
   query: string,
   page: PageRequest,
 ): Promise<Page<RoleGroup>> {
+  return pageOf(await repoRolesStartingWith(admin, repoName, query, page.signal), page)
+}
+
+/** Every role within a repo (not the global ones), in reading order: what searchRepoRoles lists for an empty query. */
+export function listRepoRoles(admin: HttpClient, repoName: string, signal?: AbortSignal): Promise<RoleGroup[]> {
+  return repoRolesStartingWith(admin, repoName, '', signal)
+}
+
+// The roles within a repo whose name starts with `query` (case-insensitive), as groups (see searchRepoRoles).
+async function repoRolesStartingWith(
+  admin: HttpClient,
+  repoName: string,
+  query: string,
+  signal?: AbortSignal,
+): Promise<RoleGroup[]> {
   const prefix = query.toLowerCase()
-  const roles = rolesIn(await listRolesMatching(admin, roleRealmName(query, { kind: 'repo', repoName }), page.signal))
+  const roles = rolesIn(await listRolesMatching(admin, roleRealmName(query, { kind: 'repo', repoName }), signal))
     .filter(role => isRoleWithin(role, repoName) && role.name.toLowerCase().startsWith(prefix))
-  return pageOf(groupRoles(roles), page)
+  return groupRoles(roles)
 }
 
 /**
  * Every role, within repos or global, as one group of all its realm roles (groupRoles): developer in repos c and d is
  * one. Those whose name, or the name of a repo they're in, starts with `query` (case-insensitive), in reading order;
- * an empty query lists them all. For the Roles page (RolesPage.tsx).
+ * an empty query lists them all. Given `repoName`, only the roles within that repo, not the global ones. For the
+ * Roles page (RolesPage.tsx).
  */
-export async function searchRoleGroups(admin: HttpClient, query: string, page: PageRequest): Promise<Page<RoleGroup>> {
+export async function searchRoleGroups(
+  admin: HttpClient,
+  query: string,
+  page: PageRequest,
+  repoName: string | null = null,
+): Promise<Page<RoleGroup>> {
   const prefix = query.toLowerCase()
-  const groups = groupRoles(await listAppRoles(admin, page.signal))
-  return pageOf(groups.filter(({ name, scopes }) => startsWithQuery(name, scopes, prefix)), page)
+  const groups = groupRoles(await listAppRoles(admin, page.signal)).filter(
+    ({ name, scopes }) =>
+      startsWithQuery(name, scopes, prefix) && (repoName === null || repoNamesIn(scopes).includes(repoName)),
+  )
+  return pageOf(groups, page)
 }
 
 /**

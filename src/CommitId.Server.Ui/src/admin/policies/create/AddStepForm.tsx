@@ -1,20 +1,11 @@
 import { useId, type FormEvent } from 'react'
 import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
-import SelectField, { type SelectOption } from '../../../components/SelectField.tsx'
+import SelectField from '../../../components/SelectField.tsx'
 import type { PagedSearch } from '../../../hooks/usePagedSearch.ts'
 import { useForm } from '../../../hooks/useForm.ts'
 import { missingRoleMessage } from '../../shared/missingRoleMessage.ts'
-import {
-  needsRole,
-  POLICY_ACTION_IDS,
-  POLICY_ACTIONS,
-  STEP_KINDS,
-  type PolicyAction,
-  type PolicyFlow,
-  type Step,
-} from '../policyFlow.ts'
-import type { Policy } from '../policy.ts'
-import { EMPTY_NEW_STEP, newStepErrors, stepFromFields, unavailableReason } from './newStep.ts'
+import { needsRole, STEP_KINDS, type PolicyFlow, type Step } from '../policyFlow.ts'
+import { FIRST_NEW_STEP, newStepErrors, stepFromFields, unavailableReason } from './newStep.ts'
 import StepKindPicker from './StepKindPicker.tsx'
 import { STEP_OPTIONS } from './stepOptions.ts'
 
@@ -23,18 +14,13 @@ type AddStepFormProps = {
   roles: PagedSearch<string>
   /** The flow so far, which decides what can be added next (newStep.ts). */
   flow: PolicyFlow
-  /** The other policies: a role that requests through one can't make this one's request. */
-  policies: readonly Policy[]
   onAdd: (step: Step) => void
 }
 
-const ACTION_OPTIONS: readonly SelectOption<PolicyAction>[] = POLICY_ACTION_IDS.map(action => ({ value: action, label: POLICY_ACTIONS[action] }))
-
-// Beside the diagram: pick a kind of step from the cards (StepKindPicker), and whatever it needs (the role that makes
-// it, and for a request the action it asks for), and add it. Stays on the same kind afterwards, as steps often come
-// in runs (several approvals).
-export default function AddStepForm({ roles, flow, policies, onAdd }: AddStepFormProps) {
-  const form = useForm(EMPTY_NEW_STEP, fields => newStepErrors(fields, { flow, policies }))
+// Beside the diagram: pick a kind of step from the cards (StepKindPicker), and the role that makes it if it needs
+// one, and add it. Stays on the same kind afterwards, as steps often come in runs (several approvals).
+export default function AddStepForm({ roles, flow, onAdd }: AddStepFormProps) {
+  const form = useForm(FIRST_NEW_STEP, fields => newStepErrors(fields, flow))
   const headingId = useId()
   const { kind } = form.fields
 
@@ -44,8 +30,7 @@ export default function AddStepForm({ roles, flow, policies, onAdd }: AddStepFor
     if (!fields) return
     onAdd(stepFromFields(fields))
     form.reset()
-    // A flow has one request, so after it the next step is most likely an approval.
-    form.set('kind', fields.kind === 'request' ? 'approval' : fields.kind)
+    form.set('kind', fields.kind)
   }
 
   return (
@@ -56,7 +41,6 @@ export default function AddStepForm({ roles, flow, policies, onAdd }: AddStepFor
         {needsRole(kind) && (
           <RoleField label={STEP_KINDS[kind].roleLabel ?? 'Role'} roles={roles} {...form.field('role')} />
         )}
-        {kind === 'request' && <SelectField label="Asks to execute" options={ACTION_OPTIONS} {...form.field('action')} />}
         <button className="btn btn-primary" type="submit">{STEP_OPTIONS[kind].addLabel}</button>
       </div>
     </form>

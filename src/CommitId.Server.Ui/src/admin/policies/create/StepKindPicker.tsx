@@ -1,14 +1,15 @@
 import { useId } from 'react'
 import { classNames } from '../../../components/classNames.ts'
-import { isGate, type StepKind } from '../policyFlow.ts'
+import { isGate } from '../policyFlow.ts'
+import type { AddableKind } from './newStep.ts'
 import StepMark from './StepMark.tsx'
 import { STEP_OPTION_GROUPS, STEP_OPTIONS } from './stepOptions.ts'
 
 type StepKindPickerProps = {
-  value: StepKind
-  onChange: (kind: StepKind) => void
+  value: AddableKind
+  onChange: (kind: AddableKind) => void
   /** Why a kind can't be picked yet, read out with its card (which is disabled); null when it can. */
-  unavailableReason: (kind: StepKind) => string | null
+  unavailableReason: (kind: AddableKind) => string | null
   /** Shown under the cards, and announced with the picked one; null when the pick is fine. */
   error: string | null
 }

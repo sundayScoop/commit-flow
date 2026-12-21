@@ -2,7 +2,8 @@ import RoleList from './RoleList.tsx'
 import { searchRepoRoles } from './rolesApi.ts'
 
 // The roles within a repo (developer, qa, ...), and not the global ones: the Roles tab of the repo's Manage Access
-// page. Its Add Role picks this repo, and both Add Role and Edit Role lead back here.
+// page. Its Add Role picks this repo, and leads back here. Its rows don't open Edit Role: roles are edited from the
+// Roles page.
 export default function RepoRoleList({ repoName }: { repoName: string }) {
   return (
     <RoleList

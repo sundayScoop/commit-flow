@@ -188,6 +188,26 @@ export function findProblems(flow: PolicyFlow): FlowProblem[] {
   return problems
 }
 
+/**
+ * How many approvals the flow's Execute step waits for: an Approval step is one, an AND gate needs all of its inputs'
+ * (their sum), and an OR gate any one of them (the fewest). 0 when the Execute step needs no approval, or there's none.
+ */
+export function approvalsNeeded(flow: PolicyFlow): number {
+  const execute = flow.steps.find(step => step.kind === 'execute')
+  const [approval] = execute ? linksInto(flow, execute.id, 'approval') : []
+  return approval ? approvalsFrom(flow, approval.from) : 0
+}
+
+// How many approvals the output of step `stepId` stands for. A flow has no loops (checkLink), so this ends.
+function approvalsFrom(flow: PolicyFlow, stepId: string): number {
+  const step = flow.steps.find(each => each.id === stepId)
+  if (step?.kind === 'approval') return 1
+  if (!step || !isGate(step.kind)) return 0
+  const inputs = linksInto(flow, step.id, GATE_INPUT.id).map(link => approvalsFrom(flow, link.from))
+  if (inputs.length === 0) return 0
+  return step.kind === 'and' ? inputs.reduce((sum, each) => sum + each, 0) : Math.min(...inputs)
+}
+
 function refuse(reason: string): LinkCheck {
   return { ok: false, reason }
 }

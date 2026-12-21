@@ -22,6 +22,26 @@ export function linkOf(connection: Connection | Edge): FlowLink | null {
   return input ? { from: connection.source, to: connection.target, input } : null
 }
 
+/**
+ * The diagram of a flow, which has no positions: its steps placed as if added in the order a flow runs (the request,
+ * approvals, gates, then Execute; see placeFor), and its links. The request can't be dragged or deleted: the policy
+ * is for it.
+ */
+export function flowGraph(flow: PolicyFlow): { nodes: StepNode[]; edges: Edge[] } {
+  const nodes: StepNode[] = []
+  for (const step of [...flow.steps].sort((a, b) => ADD_ORDER[a.kind] - ADD_ORDER[b.kind])) {
+    const node = newStepNode(step.id, step, nodes)
+    nodes.push(step.kind === 'request' ? { ...node, draggable: false, deletable: false } : node)
+  }
+  const edges = flow.links.map(({ from, to, input }): Edge => ({
+    id: `${from}-${to}-${input}`,
+    source: from,
+    target: to,
+    targetHandle: input,
+  }))
+  return { nodes, edges }
+}
+
 /** A node for a new step, placed in its column (see placeFor). */
 export function newStepNode(id: string, step: Step, existing: readonly StepNode[]): StepNode {
   return {
@@ -40,10 +60,10 @@ export function newStepNode(id: string, step: Step, existing: readonly StepNode[
 const COLUMN: Record<StepKind, number> = { request: 0, approval: 0, and: 1, or: 1, execute: 2 }
 const COLUMN_X = [0, 240, 380]
 const ROW_GAP = 32
-/** A node's height until React Flow has measured it. */
-const ESTIMATED_HEIGHT = 80
-/** A gate's height until it's measured: one line of text. */
-const ESTIMATED_GATE_HEIGHT = 36
+/** Each kind's height until React Flow has measured it, as a whole saved flow is placed before any is. */
+const ESTIMATED_HEIGHT: Record<StepKind, number> = { request: 112, approval: 80, and: 36, or: 36, execute: 120 }
+// The order a flow is drawn in, as Add a step allows it: approvals need the request, and gates the approvals.
+const ADD_ORDER: Record<StepKind, number> = { request: 0, approval: 1, and: 2, or: 2, execute: 3 }
 
 // Below the others in its column. The first gate instead goes level with the middle of the approvals it will join, so
 // their links to it don't cross the request's link along the top.
@@ -57,11 +77,11 @@ function placeFor(kind: StepKind, existing: readonly StepNode[]): XYPosition {
   if (isGate(kind) && approvals.length > 0) {
     const top = Math.min(...approvals.map(node => node.position.y))
     const bottom = Math.max(...approvals.map(bottomOf))
-    return { x, y: (top + bottom - ESTIMATED_GATE_HEIGHT) / 2 }
+    return { x, y: (top + bottom - ESTIMATED_HEIGHT[kind]) / 2 }
   }
   return { x, y: 0 }
 }
 
 function bottomOf(node: StepNode): number {
-  return node.position.y + (node.measured?.height ?? ESTIMATED_HEIGHT)
+  return node.position.y + (node.measured?.height ?? ESTIMATED_HEIGHT[node.data.step.kind])
 }

@@ -71,6 +71,8 @@ export function usePagedSearch<T>(loadPage: PageLoader<T>, { pageSize = 20, load
     loading: state.status === 'loading',
     /** The page to display: the loaded one, or while loading, the one that was on screen. */
     shown,
+    /** The current search's query, as given to search() and trimmed: '' for the whole list. */
+    query: current.query,
     /** Runs a new search from the first page. */
     search: (query: string) => load(query.trim(), 0),
     /** Loads the current search and page again, e.g. after adding an item. */

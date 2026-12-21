@@ -20,6 +20,12 @@ export async function searchRepos(admin: HttpClient, query: string, page: PageRe
   return pageOf(reposIn(await listRolesMatching(admin, repoRoleName(query), page.signal), query), page)
 }
 
+/** Every repository, by name: for picking one, e.g. the Roles page's repo filter. */
+export async function listRepos(admin: HttpClient, signal?: AbortSignal): Promise<Repo[]> {
+  const repos = reposIn(await listRolesMatching(admin, repoRoleName(''), signal), '')
+  return repos.sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** A repo, with what it has. */
 export type RepoWithSummary = Repo & { summary: RepoSummary }
 

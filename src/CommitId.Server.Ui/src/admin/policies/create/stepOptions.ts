@@ -1,7 +1,8 @@
-import type { StepKind } from '../policyFlow.ts'
+import type { AddableKind } from './newStep.ts'
 
-// The Add a step form's cards (StepKindPicker.tsx): one per kind of step, in groups in the order a flow runs, with
-// what each is for. Words only: which can be added when is newStep.ts's. No React in here.
+// The Add a step form's cards (StepKindPicker.tsx): one per kind of step it adds (not the request, which every flow
+// opens with), in groups in the order a flow runs, with what each is for. Words only: which can be added when is
+// newStep.ts's. No React in here.
 
 export type StepOption = {
   title: string
@@ -11,8 +12,7 @@ export type StepOption = {
   addLabel: string
 }
 
-export const STEP_OPTIONS: Record<StepKind, StepOption> = {
-  request: { title: 'Request', description: 'Represents an incoming user request', addLabel: 'Add request step' },
+export const STEP_OPTIONS: Record<AddableKind, StepOption> = {
   approval: { title: 'Approval', description: 'Additional approvers required for the execution', addLabel: 'Add approval step' },
   and: { title: 'Gate', addLabel: 'Add AND gate' },
   or: { title: 'Gate', addLabel: 'Add OR gate' },
@@ -20,8 +20,7 @@ export const STEP_OPTIONS: Record<StepKind, StepOption> = {
 }
 
 /** The cards' groups, top to bottom. */
-export const STEP_OPTION_GROUPS: readonly { label: string; kinds: readonly StepKind[] }[] = [
-  { label: 'Start', kinds: ['request'] },
+export const STEP_OPTION_GROUPS: readonly { label: string; kinds: readonly AddableKind[] }[] = [
   { label: 'Approve', kinds: ['approval', 'and', 'or'] },
   { label: 'Run', kinds: ['execute'] },
 ]

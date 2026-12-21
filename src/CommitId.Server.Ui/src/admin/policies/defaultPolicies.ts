@@ -6,7 +6,6 @@ import type { NewPolicy } from './policy.ts'
 const DEFAULT_POLICIES: ReadonlyMap<string, NewPolicy> = new Map<string, NewPolicy>([
   // A developer asks to sign a git commit, and it is signed with no approval. Release tags aren't covered.
   ['developer', {
-    name: 'Default developer policy',
     flow: {
       steps: [
         { id: 'request', kind: 'request', role: 'developer', action: 'sign-commit' },

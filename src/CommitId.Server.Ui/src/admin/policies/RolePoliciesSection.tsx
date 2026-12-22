@@ -42,9 +42,12 @@ function requestColumns(policies: readonly Policy[]): Column<PolicyRequest>[] {
   return [
     { header: 'Applies to', cell: ({ scope }) => scopeLabel(scope) },
     { header: 'Action', cell: ({ action }) => POLICY_ACTIONS[action] },
-    {
-      header: 'Policy',
-      cell: request => (policyFor(policies, request) ? 'Set' : <span className="role-policy-unset">Not set</span>),
-    },
+    { header: 'Policy', cell: request => <PolicyStatus policy={policyFor(policies, request)} /> },
   ]
+}
+
+// "Not Set", "Pending" or "Set".
+function PolicyStatus({ policy }: { policy: Policy | undefined }) {
+  if (!policy) return <span className="role-policy-unset">Not Set</span>
+  return policy.pending ? <span className="badge">Pending</span> : 'Set'
 }

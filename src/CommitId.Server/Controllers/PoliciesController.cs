@@ -4,13 +4,15 @@ using CommitId.Server.Entities;
 using CommitId.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Tide.Asgard.AspNetCore.Authentication;
+using Tide.Asgard.Core.PolicyHelpers;
 
 namespace CommitId.Server.Controllers;
 
 [ApiController]
 [Authorize]
 [Route("api/policies")]
-public sealed class PoliciesController(PolicyService policies) : ControllerBase
+public sealed class PoliciesController(PolicyService policies, IAspAsgardService asgardService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<Policy>>> List(CancellationToken cancellationToken) =>
@@ -31,7 +33,14 @@ public sealed class PoliciesController(PolicyService policies) : ControllerBase
 
         var policy = await policies.AddAsync(
             request.RoleOwner, request.Action, request.Data, userId, cancellationToken);
-        return policy is null ? Conflict() : CreatedAtAction(nameof(Get), new { id = policy.Id }, policy);
+
+        if (policy is null) return Conflict();
+
+        var tidePolicyBuilder = new PolicyBuilder(asgardService.GetSettings().VendorId, "CONTRACT TODOOOO");
+        tidePolicyBuilder.UseForSigning("CustomMODEL TOOO");
+        
+
+        return CreatedAtAction(nameof(Get), new { id = policy.Id }, policy);
     }
 
     [HttpPut("{id:int}")]

@@ -6,7 +6,12 @@ import { POLICY_ACTION_IDS, POLICY_ACTIONS, type PolicyAction, type PolicyFlow }
 // A policy is a flow, and belongs to the request that starts it: a role, in one repo or globally, asking for an
 // action. Each request has at most one policy, so a policy needs no name.
 
-export type Policy = { id: number; flow: PolicyFlow }
+export type Policy = {
+  id: number
+  flow: PolicyFlow
+  /** Saved, but not ready yet. */
+  pending: boolean
+}
 
 /** A policy to create: the flow it requires (one findProblems has nothing to say about). */
 export type NewPolicy = { flow: PolicyFlow }

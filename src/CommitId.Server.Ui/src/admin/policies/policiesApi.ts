@@ -85,7 +85,7 @@ export async function createPolicy(server: HttpClient, { flow }: NewPolicy): Pro
 }
 
 /** Replaces a policy's flow, if the new one is complete. Its request must stay the same: the policy is for it. */
-export async function updatePolicy(server: HttpClient, { id, flow }: Policy): Promise<Policy> {
+export async function updatePolicy(server: HttpClient, { id, flow }: Pick<Policy, 'id' | 'flow'>): Promise<Policy> {
   checkComplete(flow)
   return policyFrom(await putPolicyData(server, id, JSON.stringify(flow)))
 }
@@ -95,6 +95,6 @@ function checkComplete(flow: PolicyFlow) {
   if (incomplete) throw new Error(incomplete)
 }
 
-function policyFrom({ id, data }: StoredPolicy): Policy {
-  return { id, flow: JSON.parse(data) as PolicyFlow }
+function policyFrom({ id, data, status }: StoredPolicy): Policy {
+  return { id, flow: JSON.parse(data) as PolicyFlow, pending: status === 'Pending' }
 }

@@ -34,7 +34,7 @@ type PolicyChipProps = {
   place: string | null
 }
 
-// A link to a policy, saying how many approvals it needs, or to create it if there's none.
+// A link to a policy, saying how many approvals it needs and tagged if it's pending, or to create it if there's none.
 function PolicyChip({ request, policies, place }: PolicyChipProps) {
   const policy = policyFor(policies, request)
   const prefix = place && `${place}: `
@@ -49,11 +49,14 @@ function PolicyChip({ request, policies, place }: PolicyChipProps) {
     )
   }
   return (
-    <a className="policy-chip" href={editPolicyHref(policy)}>
-      <LineIcon name="tick" />
-      {prefix}{approvalsText(approvalsNeeded(policy.flow))}
-      <span className="visually-hidden">: {policyLabel(request)}</span>
-    </a>
+    <span className="policy-chip-row">
+      <a className="policy-chip" href={editPolicyHref(policy)}>
+        <LineIcon name="tick" />
+        {prefix}{approvalsText(approvalsNeeded(policy.flow))}
+        <span className="visually-hidden">: {policyLabel(request)}</span>
+      </a>
+      {policy.pending && <span className="badge">Pending</span>}
+    </span>
   )
 }
 

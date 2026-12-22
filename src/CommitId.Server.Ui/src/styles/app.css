@@ -600,6 +600,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 /* A role's chips for one action, one per place it applies, one under another. */
 .policy-chips { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-1); vertical-align: top; }
+/* A chip with its Pending tag beside it. */
+.policy-chip-row { display: inline-flex; align-items: center; gap: var(--tide-space-2); }
 .policy-chip:hover { background: var(--tide-teal-50); }
 .policy-chip svg { flex: none; width: 12px; height: 12px; }
 .policy-chip-unset {

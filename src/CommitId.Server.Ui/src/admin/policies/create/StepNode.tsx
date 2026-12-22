@@ -1,7 +1,7 @@
 import { use, useEffect } from 'react'
 import { Handle, Position, useNodeConnections, useUpdateNodeInternals, type NodeProps } from '@xyflow/react'
 import { classNames } from '../../../components/classNames.ts'
-import { hasOutput, isGate, STEP_INPUTS, STEP_KINDS, type PolicyAction, type Step, type StepInput } from '../policyFlow.ts'
+import { ACTION_NAMES, hasOutput, isGate, STEP_INPUTS, STEP_KINDS, type Step, type StepInput } from '../policyFlow.ts'
 import { connectorCount, connectorId, type FlowNode } from './flowGraph.ts'
 import { GlobalRolesContext } from './globalRolesContext.ts'
 import StepMark from './StepMark.tsx'
@@ -95,19 +95,13 @@ function GateConnectors({ gateId, input }: { gateId: string; input: StepInput })
   )
 }
 
-// What each action's request is called, in the request's sentence.
-const REQUEST_NAMES: Record<PolicyAction, string> = {
-  'sign-commit': 'commit signing',
-  'sign-release-tag': 'release tag signing',
-}
-
 // Who makes the step; for the request, as a sentence with where, and the action it asks for.
 function StepDetail({ step }: { step: Step }) {
   switch (step.kind) {
     case 'request':
       return (
         <span className="flow-step-sentence">
-          Inbound {REQUEST_NAMES[step.action]} request made by a user with role <span className="tag">{step.role}</span>{' '}
+          Inbound {ACTION_NAMES[step.action].toLowerCase()} request made by a user with role <span className="tag">{step.role}</span>{' '}
           in {step.scope.kind === 'repo' ? <span className="tag">{step.scope.repoName}</span> : 'any'} repo
         </span>
       )

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { href } from '../../../routing/href.ts'
 import RolesBackLink from '../../roles/RolesBackLink.tsx'
 import { flowStartingWith, type PolicyRequest } from '../policy.ts'
+import { ACTION_NAMES } from '../policyFlow.ts'
 import PolicyEditorPage from './PolicyEditorPage.tsx'
 
 // The page at /admin-dashboard/policies/new?role=<role>&repo=<repo>&action=<action> (no repo for a global role), opened
@@ -15,7 +16,13 @@ export default function CreatePolicyPage({ request }: { request: PolicyRequest |
 function NewPolicyPage({ request }: { request: PolicyRequest }) {
   // Once: the steps' ids are new each time.
   const [initialFlow] = useState(() => flowStartingWith(request))
-  return <PolicyEditorPage title="Create policy" initialFlow={initialFlow} />
+  const title = (
+    <>
+      Create <span className="heading-highlight">{ACTION_NAMES[request.action]}</span> Policy for Role{' '}
+      <span className="heading-highlight">{request.role}</span>
+    </>
+  )
+  return <PolicyEditorPage title={title} initialFlow={initialFlow} />
 }
 
 function NoRequestPage() {

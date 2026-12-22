@@ -780,12 +780,13 @@ a:hover, a:focus-visible { opacity: 0.8; }
 
 /* The page's parts (PolicyEditorPage.tsx): the heading with Save across the top of the left column, and under it the
    diagram, with Add a step beside it, the two level at the top and bottom. One column when narrow (Responsive, below).
-   The diagram's height: down to the page's bottom padding (32px), so 181px is the 149px above the diagram and that
-   padding. Never squashed below 360px. */
+   As tall as the window less the page's top and bottom padding (80px and 32px), the diagram taking what the heading
+   leaves: a heading of more lines makes it shorter, not the page longer. Never squashed below about 360px. */
 .flow-editor {
-  --flow-canvas-height: max(360px, calc(100vh - 181px));
+  height: max(482px, calc(100vh - 112px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     "head ."
     "canvas side";
@@ -793,13 +794,13 @@ a:hover, a:focus-visible { opacity: 0.8; }
   align-items: start;
 }
 .flow-head { grid-area: head; }
-.flow-canvas-area { grid-area: canvas; }
+.flow-canvas-area { grid-area: canvas; align-self: stretch; }
 /* As tall as it needs, but no taller than the diagram: past that its panel scrolls (or the list in it, below). */
 .flow-sidebar {
   grid-area: side;
   display: flex;
   flex-direction: column;
-  max-height: var(--flow-canvas-height);
+  max-height: 100%;
 }
 
 /* The heading, with Save at its right end (SavePolicyButton.tsx). */
@@ -807,6 +808,14 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* At the row's top, not centred: where a narrow screen's smaller heading is shorter than Save, it stays level with
    other pages' headings. */
 .page .flow-heading h1 { align-self: flex-start; margin: 0; }
+/* What the policy is for, picked out in the heading: tinted like a tag, in the heading's own type. */
+.heading-highlight {
+  padding: 0 var(--tide-space-2);
+  color: var(--tide-text-brand);
+  background: var(--tide-surface-tint);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
 .flow-heading > .btn { flex: none; height: 40px; }
 /* What the flow still lacks, listed when Save is pressed too soon (SavePolicyButton's modal). */
 .flow-problems {
@@ -824,9 +833,9 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .flow-canvas-area > [role="status"] { position: absolute; top: 100%; left: 0; right: 0; padding-top: var(--tide-space-1); }
 .flow-canvas-area .message { margin: 0; }
 
-/* As tall as .flow-editor works out. */
+/* As tall as its row in .flow-editor. */
 .flow-canvas {
-  height: var(--flow-canvas-height);
+  height: 100%;
   border: 1px solid var(--tide-border);
   /* React Flow's look, from the tokens. Its own styles sit in a CSS layer, so these win over them. */
   --xy-background-color: var(--tide-surface-subtle);
@@ -1037,10 +1046,13 @@ button.step-card:hover { background: var(--tide-teal-50); }
   /* Create policy in one column, Add a step between the heading and the diagram, so the two are in view together.
      The panel goes compact: its groups side by side, and their buttons too where they fit. */
   .flow-editor {
+    height: auto;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-template-areas: "head" "side" "canvas";
   }
   .flow-sidebar { max-height: none; }
+  .flow-canvas { height: max(360px, calc(100vh - 181px)); }
   .step-picker {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* the left one wider: Approve has the most cards */

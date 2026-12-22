@@ -64,6 +64,12 @@ export const POLICY_ACTIONS: Record<PolicyAction, string> = {
   'sign-release-tag': 'Release Tag Policy',
 }
 
+/** What each action does, e.g. "Create Commit Signing Policy". */
+export const ACTION_NAMES: Record<PolicyAction, string> = {
+  'sign-commit': 'Commit Signing',
+  'sign-release-tag': 'Release Tag Signing',
+}
+
 export function needsRole(kind: StepKind): kind is RoleStepKind {
   return STEP_KINDS[kind].roleLabel !== undefined
 }

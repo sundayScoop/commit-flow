@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import { isOnlyGlobal } from '../../roles/role.ts'
 import RolesBackLink from '../../roles/RolesBackLink.tsx'
@@ -13,8 +13,8 @@ import SavePolicyButton from './SavePolicyButton.tsx'
 import { usePolicyFlowEditor } from './usePolicyFlowEditor.ts'
 
 type PolicyEditorPageProps = {
-  /** The page's heading, e.g. "Create policy". */
-  title: string
+  /** The page's heading, e.g. "Edit policy". */
+  title: ReactNode
   /** The flow the diagram starts with: the policy's own when editing one. */
   initialFlow: PolicyFlow
   /** The policy being edited; none when creating one. */

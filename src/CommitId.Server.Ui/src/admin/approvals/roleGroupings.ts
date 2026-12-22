@@ -14,7 +14,7 @@ export const roleAdditions: ApprovalGrouping = {
   id: 'role-additions',
   groupOf: approval => {
     const change = roleChangeOf(approval)
-    return change?.action === 'create' && change.guid ? change.guid : null
+    return change?.action === 'create' ? change.guid : null
   },
   title: members => {
     const change = roleChangeOf(members[0])
@@ -37,7 +37,7 @@ export const roleRemovals: ApprovalGrouping = {
 }
 
 function roleChangeOf(approval: Approval): RoleChange | null {
-  return approval.kind === 'repo' ? approval.roleChange : null
+  return approval.kind === 'role' ? approval.roleChange : null
 }
 
 // "1 repo", "3 repos": the repositories the requests are about, each once.

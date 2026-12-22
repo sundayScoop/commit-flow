@@ -6,7 +6,7 @@ import { changeCount, outcomeText } from './approvalText.ts'
 import { useApprovals } from './useApprovals.ts'
 
 // The page at /admin-dashboard/approvals, from the side menu: changes waiting for approval, to approve or deny:
-// changes to repositories, global roles and repo access, and user accounts being created or deleted. Nothing else
+// changes to roles (within repositories, and global) and to who has them, and user accounts being created or deleted. Nothing else
 // pending in TideCloak is shown here (see approval.ts). Requests made together, e.g. a role added to several
 // repositories, show as one row that opens up (see groupApprovals.ts).
 export default function ApprovalsPage() {

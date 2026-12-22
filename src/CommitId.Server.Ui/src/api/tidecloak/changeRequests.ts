@@ -197,8 +197,8 @@ function recordedResult(reply: ApproveReply): ApprovalResult {
  * applied only relabels it DENIED, without undoing the change. So this reads it first and refuses
  * (ChangeRequestNotPendingError) unless it is PENDING.
  */
-export async function denyChangeRequest(admin: HttpClient, id: string, reason?: string): Promise<void> {
+export async function denyChangeRequest(admin: HttpClient, id: string): Promise<void> {
   const current = await getChangeRequest(admin, id)
   if (current.status !== 'PENDING') throw new ChangeRequestNotPendingError(current.status)
-  await admin.post(encodedPath`/iga/change-requests/${id}/deny`, reason ? { reason } : undefined)
+  await admin.post(encodedPath`/iga/change-requests/${id}/deny`)
 }

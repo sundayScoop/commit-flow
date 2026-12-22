@@ -9,8 +9,8 @@ import { useAdminAction } from '../shared/useAdminAction.ts'
 import WriteOutcomeMessage from '../shared/WriteOutcomeMessage.tsx'
 import { EMPTY_NEW_USER, toNewTideCloakUser, validateNewUser } from './newUser.ts'
 
-// The page at /admin-dashboard/users/new, opened from Add User on the Users page: a new user's name, username and
-// email.
+// The page at /admin-dashboard/users/new, opened from Add User on the Users page: a new user's name, username,
+// email and developer email.
 export default function AddUserPage() {
   return (
     <main className="page">
@@ -39,6 +39,7 @@ function AddUserForm() {
       <TextField label="Name" name="name" autoComplete="off" autoFocus {...form.field('name')} />
       <TextField label="Username" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} {...form.field('username')} />
       <TextField label="Email" name="email" type="email" autoComplete="off" spellCheck={false} {...form.field('email')} />
+      <TextField label="Developer Email (optional)" name="developerEmail" type="email" autoComplete="off" spellCheck={false} {...form.field('developerEmail')} />
 
       <SubmitButton busy={create.running} busyLabel="Adding...">Add user</SubmitButton>
       <WriteOutcomeMessage

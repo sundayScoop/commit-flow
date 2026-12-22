@@ -1,4 +1,4 @@
-import { automaticRoleDescription, guidOf, repoNamesIn, type ExistingRole, type Role } from './role.ts'
+import { automaticRoleDescription, repoNamesIn, type ExistingRole, type Role } from './role.ts'
 import type { RoleRepoChanges } from './rolesApi.ts'
 
 // The Edit Role page's rules, apart from the view. No React and no network in here.
@@ -41,8 +41,8 @@ export function sharedDescription(roles: readonly ExistingRole[]): string {
 
 /**
  * What saving asks changeRoleRepos to do: the picks' changes, and what the role's new realm roles are made with (the
- * same description and GUID as the ones it has).
+ * same description and GUID as the ones it has). `current` has at least one: the role exists.
  */
 export function toRoleRepoChanges(name: string, current: readonly ExistingRole[], changes: RepoChanges): RoleRepoChanges {
-  return { name, description: sharedDescription(current), guid: guidOf(current), ...changes }
+  return { name, description: sharedDescription(current), guid: current[0].guid, ...changes }
 }

@@ -1,8 +1,9 @@
+import { useTideCloak } from '@tidecloak/react'
+import { useHttpClient } from '../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import MultiSelectField from '../../components/MultiSelectField.tsx'
+import { usePagedSearch } from '../../hooks/usePagedSearch.ts'
 import { searchRepos } from '../repos/reposApi.ts'
-import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
-import { useAdminSearch } from '../shared/useAdminSearch.ts'
 
 // Most repos the picker offers.
 const REPO_LIMIT = 200
@@ -18,7 +19,12 @@ type RepoFieldProps = {
 // The Repositories field of the Add Role and Edit Role pages: the repos a role is in, picked from the list. If the
 // repos can't be listed it says why; the ones picked already stay, and can still be taken out.
 export default function RepoField({ value, onChange, error }: RepoFieldProps) {
-  const repos = useAdminSearch(searchRepos, { pageSize: REPO_LIMIT })
+  const server = useHttpClient('')
+  const { isInitializing } = useTideCloak()
+  const repos = usePagedSearch((query, page) => searchRepos(server, query, page), {
+    pageSize: REPO_LIMIT,
+    loadInitially: !isInitializing,
+  })
   const repoNames = repos.shown?.page.items.map(repo => repo.name) ?? []
 
   return (
@@ -33,7 +39,7 @@ export default function RepoField({ value, onChange, error }: RepoFieldProps) {
         error={error}
       />
       {repos.state.status === 'failed' && (
-        <ApiErrorMessage error={repos.state.error} action="list repos" forbidden={missingRoleMessage('list repos', 'view-realm')} />
+        <ApiErrorMessage error={repos.state.error} action="list repos" forbidden="Your account can't list repos." />
       )}
     </>
   )

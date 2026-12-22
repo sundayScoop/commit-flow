@@ -8,17 +8,19 @@ import type { Outcome } from './useApprovals.ts'
 // How the Approvals page words change requests, and what approving or denying them did. No React and no network in
 // here.
 
-// "Create role: commit-id", "Create role: All repos", "Grant roles: commit-id for Alice Smith",
+// "Create role: developer (commit-id)", "Create role: developer (All repos)", "Grant roles: commit-id for Alice Smith",
 // "Create user: Alice Smith (alice)"
 export function describe(approval: Approval): string {
   const action = actionLabel(approval.changeRequest.actionType)
   const who = subject(approval)
   if (approval.kind === 'user-account') return `${action}: ${who}`
-  return `${action}: ${approval.scopes.map(scopeLabel).join(', ')}${who ? ` for ${who}` : ''}`
+  const places = approval.scopes.map(scopeLabel).join(', ')
+  if (approval.roleChange) return `${action}: ${approval.roleChange.role.name} (${places})`
+  return `${action}: ${places}${who ? ` for ${who}` : ''}`
 }
 
 // Who the change is about: the user being created or deleted, or whose repo access changes. null for a change to
-// a repo itself.
+// a role itself.
 export function subject(approval: Approval): string | null {
   const { changeRequest } = approval
   if (approval.kind === 'user-account') {

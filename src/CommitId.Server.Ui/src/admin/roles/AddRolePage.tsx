@@ -1,8 +1,10 @@
 import type { FormEvent } from 'react'
+import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import RadioCards, { type RadioCard } from '../../components/RadioCards.tsx'
 import SubmitButton from '../../components/SubmitButton.tsx'
 import TextField from '../../components/TextField.tsx'
 import { useForm } from '../../hooks/useForm.ts'
+import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
 import CreateRoleMessage from './CreateRoleMessage.tsx'
 import { descriptionPlaceholder, emptyNewRole, toNewRoles, validateNewRole, type AppliesTo } from './newRole.ts'
@@ -80,6 +82,13 @@ function AddRoleForm({ fromRepo }: AddRolePageProps) {
 
       <SubmitButton busy={create.running} busyLabel="Adding...">Add role</SubmitButton>
       {create.state.status === 'done' && <CreateRoleMessage request={create.state.input} result={create.state.result} />}
+      {create.state.status === 'failed' && (
+        <ApiErrorMessage
+          error={create.state.error}
+          action="add the role"
+          forbidden={missingRoleMessage('view roles', 'view-realm')}
+        />
+      )}
     </form>
   )
 }

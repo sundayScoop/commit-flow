@@ -2,7 +2,6 @@
 using CommitId.Cli.Commands;
 using CommitId.Cli.Commands.Auth;
 using CommitId.Cli.Configuration;
-using CommitId.Core.Hashing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -20,7 +19,6 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 
-builder.Services.AddSingleton<FileHasher>();
 builder.Services.AddSingleton<UserConfigStore>();
 
 // The host supplies configuration, logging and DI only. It is never started:

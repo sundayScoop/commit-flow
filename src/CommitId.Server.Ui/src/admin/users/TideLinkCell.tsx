@@ -69,7 +69,6 @@ function TideLinkModal({ userId, name, onClose }: { userId: string; name: string
           <TextField
             label="Link"
             value={state.invite.url}
-            onChange={() => {}}
             readOnly
             spellCheck={false}
             onFocus={e => e.target.select()}

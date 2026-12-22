@@ -1,5 +1,5 @@
 import type { RealmRole } from '../../api/tidecloak/roles.ts'
-import { repoFromRole, validateRepoName } from '../repos/repo.ts'
+import { validateRepoName } from '../repos/repo.ts'
 
 // What a role is in this app, independent of any screen. No React and no network in here.
 //
@@ -7,13 +7,13 @@ import { repoFromRole, validateRepoName } from '../repos/repo.ts'
 // their parts joined by "::":
 // - a role within a repository is "repo::<repo>::<role>", e.g. "repo::commit-id::developer";
 // - a global role is "g-repo::<role>", e.g. "g-repo::developer": whoever holds it has that role in every repository.
-// (A repository's own realm role is "repo:<repo>", with one ':': see repos/repo.ts.) A role name may have a ':',
-// but never "::" and never at either end (validateRoleName), and a repository name has none, so no realm role name
-// can be read two ways.
+// A role name may have a ':', but never "::" and never at either end (validateRoleName), and a repository name has none
+// (repos/repo.ts), so no realm role name can be read two ways.
 //
 // A role's realm roles also share a GUID, in << >> at the end of each one's description ("Builds things
 // <<3f2a9c1e-...>>"; see storedDescription), which identifies the role across repositories. A new role gets a new
-// one; a role put in more repositories, from Add Role or Edit Role, keeps its own.
+// one; a role put in more repositories, from Add Role or Edit Role, keeps its own. A realm role without a GUID isn't one
+// of the app's, whatever its name (existingRoleFrom).
 
 /** Joins the parts of a role's realm role name: "repo" :: "commit-id" :: "developer". Never in a name. */
 export const ROLE_NAME_SEPARATOR = '::'
@@ -34,12 +34,12 @@ export type Role = {
   realmRoleName: string
 }
 
-/** A role that exists, with what its realm role's description says (see readStoredDescription). */
+/** A role with what its realm role's description says (see readStoredDescription). */
 export type ExistingRole = Role & {
-  /** The description, without the GUID ('' for none). */
+  /** The description, without the GUID. */
   description: string
-  /** The role's GUID, from the end of the description; null if it has none. */
-  guid: string | null
+  /** The role's GUID, from the end of the description. */
+  guid: string
 }
 
 /**
@@ -77,23 +77,18 @@ export function groupRoles(roles: readonly Role[]): RoleGroup[] {
   return [...groups.values()]
 }
 
-/** A role's GUID, from its realm roles: they share it. Null if none has one. */
-export function guidOf(roles: readonly ExistingRole[]): string | null {
-  return roles.find(role => role.guid !== null)?.guid ?? null
-}
-
-// "<<GUID>>" at the very end, after a space (or alone).
-const GUID_AT_END = /(?:^|\s+)<<([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})>>$/i
+// "<<GUID>>" at the very end, after a space.
+const GUID_AT_END = / <<([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})>>$/i
 
 /** A realm role's description as TideCloak keeps it: the description, a space, then the role's GUID in << >>. */
 export function storedDescription(description: string, guid: string): string {
   return `${description} <<${guid}>>`
 }
 
-/** A realm role's description as TideCloak keeps it, read back: the description, and the GUID at its end, if any. */
-export function readStoredDescription(stored: string): { description: string; guid: string | null } {
+/** What storedDescription wrote, read back: the description and the GUID. Null for text with no GUID at its end. */
+export function readStoredDescription(stored: string): { description: string; guid: string } | null {
   const match = GUID_AT_END.exec(stored)
-  return match ? { description: stored.slice(0, match.index), guid: match[1] } : { description: stored, guid: null }
+  return match && { description: stored.slice(0, match.index), guid: match[1] }
 }
 
 /**
@@ -129,7 +124,7 @@ export function roleIn(name: string, scope: RoleScope): Role {
  * - "repo::<repo>::<role>", a role within a repository;
  * - "g-repo::<role>", a global role.
  * Each name in it must pass the rule a typed one does (validateRepoName, validateRoleName), so a role the app could
- * not have created — "g-repo::dev ops", "repo::..::dev", "repo::a::b::c", "repo::a:::dev", "repo:a:dev" — is never
+ * not have created — "g-repo::dev ops", "repo::..::dev", "repo::a::b::c", "repo::a:::dev" — is never
  * shown. This is the one place the UI reads role names, so every screen listing roles sees only these.
  */
 export function roleFromRealmRole(realmRoleName: string): Role | null {
@@ -147,24 +142,19 @@ export function roleFromRealmRole(realmRoleName: string): Role | null {
   return null
 }
 
-/**
- * The roles among these realm roles (roleFromRealmRole), in reading order (compareRoles). Any other realm role, such
- * as a repository's own ("repo:<repo>"), is left out.
- */
-export function rolesIn(realmRoles: readonly RealmRole[]): Role[] {
-  return realmRoles
-    .map(realmRole => roleFromRealmRole(realmRole.name))
-    .filter((role): role is Role => role !== null)
-    .sort(compareRoles)
+/** The role a realm role is: one with a role's name (roleFromRealmRole) and a GUID in its description. Null for any other. */
+export function existingRoleFrom({ name, description = '' }: Pick<RealmRole, 'name' | 'description'>): ExistingRole | null {
+  const role = roleFromRealmRole(name)
+  const stored = readStoredDescription(description)
+  return role && stored && { ...role, ...stored }
 }
 
-/**
- * Which repositories a realm role is about: a repository's own role ("repo:<repo>") and the roles within it are
- * about that repository, and a global role about every one. Null for any other realm role.
- */
-export function scopeOfRealmRole(realmRoleName: string): RoleScope | null {
-  const repo = repoFromRole(realmRoleName)
-  return repo ? { kind: 'repo', repoName: repo.name } : (roleFromRealmRole(realmRoleName)?.scope ?? null)
+/** The roles among these realm roles (existingRoleFrom), in reading order (compareRoles). Any other is left out. */
+export function rolesIn(realmRoles: readonly RealmRole[]): ExistingRole[] {
+  return realmRoles
+    .map(existingRoleFrom)
+    .filter(role => role !== null)
+    .sort(compareRoles)
 }
 
 /** The repositories' names among these scopes, leaving out global. */

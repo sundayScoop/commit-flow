@@ -7,6 +7,11 @@
 *.pem
 *.crt
 
+# Local SQLite database
+*.db
+*.db-shm
+*.db-wal
+
 # Local environment overrides (commit an .env.example instead)
 .env.*
 !.env.example

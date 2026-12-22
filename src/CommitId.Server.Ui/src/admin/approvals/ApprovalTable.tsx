@@ -171,7 +171,7 @@ function ApprovalRow({ approval, actions, inGroup = false }: { approval: Approva
             {detailsOpen ? 'Hide details' : 'Details'}
           </button>
         </td>
-        <td>{approval.kind === 'repo' ? <RepoTags scopes={approval.scopes} /> : '-'}</td>
+        <td>{approval.kind === 'role' ? <RepoTags scopes={approval.scopes} /> : '-'}</td>
         <td>{subject(approval) ?? '-'}</td>
         <td>{changeRequest.requestedBy ?? '-'}</td>
         <td>{progress(changeRequest)}</td>

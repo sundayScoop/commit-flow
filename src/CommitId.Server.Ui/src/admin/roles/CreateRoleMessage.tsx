@@ -6,7 +6,7 @@ import type { CreateRolesResult, DefaultPolicyResult } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
 // How adding roles went (RoleWritesMessage), then how adding the name's default policy went. Not WriteOutcomeMessage:
-// createRoles reports every outcome as its result (it never throws), several at once.
+// createRoles reports each write's outcome in its result, several at once.
 export default function CreateRoleMessage({ request, result }: { request: NewRoles; result: CreateRolesResult }) {
   return (
     <RoleWritesMessage writes={result.writes}>

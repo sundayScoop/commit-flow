@@ -25,6 +25,11 @@ export function displayName(user: TideCloakUser): string {
   return [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username
 }
 
+/** The user's developer email, if set. Needs the full representation: brief ones leave attributes out. */
+export function developerEmail(user: TideCloakUser): string | undefined {
+  return user.attributes?.developerEmail?.[0]
+}
+
 /**
  * Users whose username, first name, last name or email contains `search` (case-insensitive);
  * an empty search lists everyone. Full representations, attributes included (e.g. for isTideLinked).
@@ -39,8 +44,12 @@ export type NewTideCloakUser = {
   firstName?: string
   lastName?: string
   email?: string
+  /**
+   * Kept as the custom attribute "developerEmail". The realm's user profile must define that attribute: TideCloak
+   * by default ignores ones it doesn't.
+   */
+  developerEmail?: string
   enabled: boolean
-  attributes?: Record<string, string[]>
 }
 
 /**
@@ -48,8 +57,9 @@ export type NewTideCloakUser = {
  * Every user is created ready to be invited to link a Tide account (TIDE_INVITABLE_ATTRIBUTES): without that,
  * TideCloak won't make them an invite link, and they couldn't sign in with Tide.
  */
-export async function createUser(admin: HttpClient, user: NewTideCloakUser): Promise<WriteOutcome> {
-  const body: NewTideCloakUser = { ...user, attributes: { ...user.attributes, ...TIDE_INVITABLE_ATTRIBUTES } }
+export async function createUser(admin: HttpClient, { developerEmail, ...user }: NewTideCloakUser): Promise<WriteOutcome> {
+  const attributes = { ...TIDE_INVITABLE_ATTRIBUTES, ...(developerEmail && { developerEmail: [developerEmail] }) }
+  const body = { ...user, attributes }
   return writeOutcome(await admin.send('POST', '/users', { body }))
 }
 

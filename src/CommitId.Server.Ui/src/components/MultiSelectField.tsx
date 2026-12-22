@@ -20,7 +20,7 @@ type MultiSelectFieldProps = {
 // A labelled field for picking several options from a list, styled like TextField. What's picked shows as chips,
 // each with a button to remove it, then a box to type in that filters the list. The list drops down under the field:
 // a checkbox per option, "Select all shown", "Clear selection" and Done. Escape or Done closes it, as does a press
-// outside the field (as in Popover.tsx) or tabbing out of it.
+// outside the field or tabbing out of it.
 export default function MultiSelectField({ label, options, value, onChange, itemName, loading = false, error }: MultiSelectFieldProps) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')

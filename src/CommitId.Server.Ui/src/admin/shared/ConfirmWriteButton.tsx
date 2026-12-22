@@ -19,8 +19,6 @@ export type ConfirmWriteButtonProps = {
   /** The confirming button's text, e.g. "Delete user", and its text while the change runs, e.g. "Deleting...". */
   confirmLabel: string
   busyLabel: string
-  /** 'danger' (the default) makes the confirming button red, for something that can't be undone. */
-  tone?: 'danger' | 'primary'
   /** Makes the change, with the admin client. */
   run: (admin: HttpClient) => Promise<WriteOutcome>
   /** Shown once it's made, or once it's waiting for approval (with a "Go to Approvals" link). */
@@ -34,7 +32,7 @@ export type ConfirmWriteButtonProps = {
 }
 
 // A button (e.g. a row's "Delete") that asks in a modal before making a change, makes it, and says how it went.
-// For any admin write that deserves a second thought: deleting, removing access, ...
+// For any admin write that can't be undone: deleting, removing access, ... The confirming button is red.
 export default function ConfirmWriteButton({ label, 'aria-label': ariaLabel, onDone, ...modal }: ConfirmWriteButtonProps) {
   const [open, setOpen] = useState(false)
 
@@ -67,7 +65,7 @@ type ConfirmWriteModalProps = Omit<ConfirmWriteButtonProps, 'label' | 'aria-labe
   onClose: (outcome?: WriteOutcome) => void
 }
 
-function ConfirmWriteModal({ title, question, confirmLabel, busyLabel, tone = 'danger', run, applied, pending, failedAction, forbidden, onClose }: ConfirmWriteModalProps) {
+function ConfirmWriteModal({ title, question, confirmLabel, busyLabel, run, applied, pending, failedAction, forbidden, onClose }: ConfirmWriteModalProps) {
   const change = useAdminAction<void, WriteOutcome>(admin => run(admin))
   const { state } = change
   // Reported when the modal closes, not as it happens: a reload could take the row, and this modal, away at once.
@@ -88,7 +86,7 @@ function ConfirmWriteModal({ title, question, confirmLabel, busyLabel, tone = 'd
                 Cancel
               </button>
               <button
-                className={`btn btn-${tone}`}
+                className="btn btn-danger"
                 type="button"
                 disabled={change.running}
                 onClick={() => void change.run()}

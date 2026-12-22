@@ -1,3 +1,4 @@
+using CommitId.Server.Data;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
 
@@ -18,10 +19,22 @@ builder.AddAsgard(opts =>
 
 builder.Services.AddProblemDetails(); // required by UseExceptionHandler
 
+builder.AddDatabase();
+
+builder.Services.AddAuthorization();
+builder.Services.AddControllers();
+
 var app = builder.Build();
 
+app.MigrateDatabase();
+
 app.UseExceptionHandler(); // required by Asgard, which reports its errors through it
-app.UseTide_over_DPoP(builder.Configuration, "idcommit-http-ui"); 
+app.UseTide_over_DPoP(builder.Configuration, "commitid-http-ui"); 
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
 
 // Host the React app (CommitId.Server.Ui), whose build output arrives here as static web assets.
 app.UseDefaultFiles();                   // "/" serves index.html

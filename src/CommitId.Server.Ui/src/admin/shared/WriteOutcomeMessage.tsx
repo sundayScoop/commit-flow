@@ -20,14 +20,14 @@ export type WriteOutcomeMessageProps<Input> = {
   blocked?: (input: Input) => ReactNode
   /** TideCloak answered 409: it exists already. Left out, a 409 shows as any other error. */
   conflict?: (input: Input) => ReactNode
-  /** For any other failure, completing "Could not ...", e.g. "add commit-id". */
+  /** For any other failure, completing "Could not ...", e.g. "add alice". */
   failedAction: (input: Input) => string
   /** For a 403: what the account can't do and the role it needs (see missingRoleMessage). */
   forbidden: string
 }
 
 // How an admin write went: made, waiting for approval, held up by another change waiting for approval, already
-// there, or why it failed. Every form or button that changes something in TideCloak shows its result with this.
+// there, or why it failed.
 export default function WriteOutcomeMessage<Input>({
   state,
   applied,

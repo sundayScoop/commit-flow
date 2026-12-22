@@ -4,7 +4,9 @@ import PoliciesPage from './admin/policies/PoliciesPage.tsx'
 import CreatePolicyPage from './admin/policies/create/CreatePolicyPage.tsx'
 import EditPolicyPage from './admin/policies/edit/EditPolicyPage.tsx'
 import { requestFromQuery } from './admin/policies/policyHrefs.ts'
+import AddRepoPage from './admin/repos/AddRepoPage.tsx'
 import GitReposPage from './admin/repos/GitReposPage.tsx'
+import { repoNameFromQuery } from './admin/repos/repoHrefs.ts'
 import AddRolePage from './admin/roles/AddRolePage.tsx'
 import EditRolePage from './admin/roles/EditRolePage.tsx'
 import { openedFromRepo } from './admin/roles/roleHrefs.ts'
@@ -30,19 +32,21 @@ export const ROUTES = [
 
   route({ path: '/home', render: () => <HomePage /> }),
   route({ path: '/admin-dashboard/repos', render: () => <GitReposPage /> }),
+  // ?name=<name>: the name to start with (repoHrefs.ts).
+  route({ path: '/admin-dashboard/repos/new', render: (_, query) => <AddRepoPage initialName={repoNameFromQuery(query)} /> }),
   route({ path: '/admin-dashboard/users', render: () => <UsersPage /> }),
   route({ path: '/admin-dashboard/users/new', render: () => <AddUserPage /> }),
   route({ path: '/admin-dashboard/approvals', render: () => <ApprovalsPage /> }),
   route({ path: '/admin-dashboard/roles', render: () => <RolesPage /> }),
-  // ?repo=<name>: opened from that repo's Roles tab, which the back link returns to; Add Role picks it (roleHrefs.ts).
+  // ?repo=<name>: opened from that repo's Roles tab, which the back link returns to; the form picks it (roleHrefs.ts).
   route({ path: '/admin-dashboard/roles/new', render: (_, query) => <AddRolePage fromRepo={openedFromRepo(query)} /> }),
   route({
     path: '/admin-dashboard/roles/repo/:name',
-    render: ({ name }, query) => <EditRolePage role={{ name, kind: 'repo' }} fromRepo={openedFromRepo(query)} />,
+    render: ({ name }) => <EditRolePage role={{ name, kind: 'repo' }} />,
   }),
   route({
     path: '/admin-dashboard/roles/global/:name',
-    render: ({ name }, query) => <EditRolePage role={{ name, kind: 'global' }} fromRepo={openedFromRepo(query)} />,
+    render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
   route({ path: '/admin-dashboard/policies', render: () => <PoliciesPage /> }),
   // ?role=<name>&action=<action>: the request the new policy's flow starts with (policyHrefs.ts).
@@ -53,7 +57,6 @@ export const ROUTES = [
     path: '/admin-dashboard/manage-access/:repoName',
     render: ({ repoName }) => <ManageAccessPage repoName={repoName} />,
   }),
-  route({ path: '/audit-log', render: () => <ComingSoonPage title="Audit Log" /> }),
   route({ path: '/docs', render: () => <ComingSoonPage title="Docs" /> }),
   route({ path: '/update', render: () => <ComingSoonPage title="Update" /> }),
 ] as const

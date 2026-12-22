@@ -15,7 +15,7 @@ type SiteLayoutProps = {
   menuBadges?: MenuBadges
 }
 
-// Every page but the landing page: the side menu, and the page beside it. On a narrow screen the menu becomes a
+// Every page but those with layout 'none' in routes.tsx: the side menu, and the page beside it. On a narrow screen the menu becomes a
 // bar across the top, opened with its Menu button.
 export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProps) {
   const current = currentNavHref(window.location.pathname)
@@ -70,7 +70,7 @@ export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProp
   )
 }
 
-// onFollow closes the narrow-screen menu: a link to a tab on this same page doesn't reload it.
+// onFollow closes the narrow-screen menu, so it isn't open if the browser's Back button brings this page back.
 function NavItem({ link, badges, current, onFollow }: {
   link: NavLink
   badges: MenuBadges

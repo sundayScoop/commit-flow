@@ -7,12 +7,10 @@ export type TabItem<Id extends string> = {
   /** Shown in the tab after the label, e.g. a count. Becomes part of the tab's accessible name. */
   badge?: ReactNode
   content: ReactNode
-  /** 'end' sets the tab apart at the far end of the strip, for one that is not a regular section. */
-  placement?: 'start' | 'end'
 }
 
 type TabsProps<Id extends string> = {
-  /** Accessible name for the tab strip, e.g. "Admin sections". */
+  /** Accessible name for the tab strip, e.g. "Access sections". */
   label: string
   items: readonly TabItem<Id>[]
   selectedId: Id
@@ -22,10 +20,8 @@ type TabsProps<Id extends string> = {
 // Accessible tabs (WAI-ARIA tabs pattern, automatic activation): arrow keys, Home and End move between
 // tabs and select them; only the selected panel is rendered.
 // Controlled: the caller owns the selected id, so it can keep it in state, the URL, or anywhere else.
-export default function Tabs<Id extends string>({ label, items: given, selectedId, onSelect }: TabsProps<Id>) {
+export default function Tabs<Id extends string>({ label, items, selectedId, onSelect }: TabsProps<Id>) {
   const tabRefs = useRef(new Map<Id, HTMLButtonElement>())
-  // End tabs go last, so arrow keys move through the tabs in the order they are shown.
-  const items = [...given.filter(item => item.placement !== 'end'), ...given.filter(item => item.placement === 'end')]
   const selected = items.find(item => item.id === selectedId) ?? items[0]
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -47,7 +43,7 @@ export default function Tabs<Id extends string>({ label, items: given, selectedI
               key={item.id}
               ref={el => { if (el) tabRefs.current.set(item.id, el); else tabRefs.current.delete(item.id) }}
               id={tabId(item.id)}
-              className={item.placement === 'end' ? 'tab tab-end' : 'tab'}
+              className="tab"
               type="button"
               role="tab"
               aria-selected={isSelected}

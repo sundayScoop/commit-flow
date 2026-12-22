@@ -19,6 +19,4 @@ case " $* " in
   *" -Y sign "*) cat "${@: -1}" >> "$LOG" ;;
 esac
 
-echo "HI"
-
 exec ssh-keygen "$@"

@@ -11,8 +11,7 @@ export type NavEntry = NavLink | { group: string; links: NavLink[] }
 /** The menu, top to bottom. */
 export const SITE_NAV: readonly NavEntry[] = [
   { label: 'Home', href: '/home' },
-  // Shown to every user for now: nothing checks admin roles yet. (TideCloak still refuses what an account
-  // isn't allowed to do, and each page says so.)
+  // Shown to every user: TideCloak refuses what an account isn't allowed to do, and each page says so.
   {
     group: 'Admin',
     links: [
@@ -31,7 +30,7 @@ export const SITE_NAV: readonly NavEntry[] = [
     ],
   },
   { label: 'Docs', href: '/docs' },
-  { label: 'Update', href: '/update' }, // placeholder page for now
+  { label: 'Update', href: '/update' },
 ]
 
 /**

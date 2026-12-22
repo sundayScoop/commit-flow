@@ -7,7 +7,7 @@
 // DPoP-bound token sent as plain Bearer is rejected with 401. So the client asks for the current token
 // on every request and sets that header. Never send requests around this client with the browser's fetch.
 
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+export type HttpMethod = 'GET' | 'POST' | 'DELETE'
 
 /** Query string values; undefined values are left out, so optional parameters can be passed as is. */
 export type QueryParams = Record<string, string | number | boolean | undefined>
@@ -16,7 +16,6 @@ export type RequestOptions = {
   query?: QueryParams
   /** Sent as JSON. */
   body?: unknown
-  headers?: HeadersInit
   signal?: AbortSignal
 }
 
@@ -26,13 +25,12 @@ type BodylessOptions = Omit<RequestOptions, 'body'>
 /** A successful (2xx) response, for callers that need more than the body. */
 export type HttpResponse<T> = {
   status: number
-  headers: Headers
   body: T
 }
 
 export type HttpClient = {
   /**
-   * The full response: use it when the status or headers matter, e.g. 201 against 202, or a Location header.
+   * The full response: use it when the status matters, e.g. 201 against 202.
    * Rejects with HttpError for a non-2xx status, like the methods below.
    */
   send<T>(method: HttpMethod, path: string, options?: RequestOptions): Promise<HttpResponse<T>>
@@ -40,13 +38,11 @@ export type HttpClient = {
   request<T>(method: HttpMethod, path: string, options?: RequestOptions): Promise<T>
   get<T>(path: string, options?: BodylessOptions): Promise<T>
   post<T = void>(path: string, body?: unknown, options?: BodylessOptions): Promise<T>
-  put<T = void>(path: string, body?: unknown, options?: BodylessOptions): Promise<T>
-  patch<T = void>(path: string, body?: unknown, options?: BodylessOptions): Promise<T>
   delete<T = void>(path: string, options?: BodylessOptions): Promise<T>
 }
 
 export type HttpClientConfig = {
-  /** Prefix for every path, e.g. "http://localhost:8080/admin/realms/idcommit". No trailing slash. */
+  /** Prefix for every path, e.g. "http://localhost:8080/admin/realms/commitid". No trailing slash. */
   baseUrl: string
   /** TideCloak's DPoP-aware fetch (useTideCloak().fetch). */
   fetch: (url: string, init: RequestInit) => Promise<Response>
@@ -88,7 +84,7 @@ export class NotSignedInError extends Error {
 
 /**
  * Builds a path with every interpolated value URL-encoded, so ids and names cannot break out of their
- * segment: encodedPath`/roles/${'repo:a/b'}` is "/roles/repo%3Aa%2Fb".
+ * segment: encodedPath`/roles/${'repo::a::dev'}` is "/roles/repo%3A%3Aa%3A%3Adev".
  */
 export function encodedPath(strings: TemplateStringsArray, ...values: (string | number)[]): string {
   return strings.reduce((out, s, i) => out + s + (i < values.length ? encodeURIComponent(values[i]) : ''), '')
@@ -100,7 +96,7 @@ export function createHttpClient({ baseUrl, fetch, getToken }: HttpClientConfig)
     if (!token) throw new NotSignedInError()
 
     const url = baseUrl + path + queryString(options.query)
-    const headers = new Headers(options.headers)
+    const headers = new Headers()
     headers.set('Accept', 'application/json')
     headers.set('Authorization', `Bearer ${token}`) // TideCloak's fetch upgrades this to DPoP: see the top of the file
     const hasBody = options.body !== undefined
@@ -117,7 +113,7 @@ export function createHttpClient({ baseUrl, fetch, getToken }: HttpClientConfig)
     if (!response.ok) {
       throw new HttpError({ method, url, status: response.status, statusText: response.statusText, body })
     }
-    return { status: response.status, headers: response.headers, body: body as T }
+    return { status: response.status, body: body as T }
   }
 
   async function request<T>(method: HttpMethod, path: string, options?: RequestOptions): Promise<T> {
@@ -129,8 +125,6 @@ export function createHttpClient({ baseUrl, fetch, getToken }: HttpClientConfig)
     request,
     get: (path, options) => request('GET', path, options),
     post: (path, body, options) => request('POST', path, { ...options, body }),
-    put: (path, body, options) => request('PUT', path, { ...options, body }),
-    patch: (path, body, options) => request('PATCH', path, { ...options, body }),
     delete: (path, options) => request('DELETE', path, options),
   }
 }

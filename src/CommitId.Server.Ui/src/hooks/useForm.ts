@@ -19,7 +19,7 @@ export type Form<Fields extends object> = ReturnType<typeof useForm<Fields>>
  *
  * `validate` is a pure function of the fields, so it can be shared with, and tested apart from, the view.
  */
-export function useForm<Fields extends object>(initial: Fields, validate: (fields: Fields) => FieldErrors<Fields> = () => ({})) {
+export function useForm<Fields extends object>(initial: Fields, validate: (fields: Fields) => FieldErrors<Fields>) {
   const [fields, setFields] = useState(initial)
   const [showErrors, setShowErrors] = useState(false)
 

@@ -1,8 +1,9 @@
+import { useTideCloak } from '@tidecloak/react'
+import { useHttpClient } from '../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import SelectField from '../../components/SelectField.tsx'
+import { useLoad } from '../../hooks/useLoad.ts'
 import { listRepos } from '../repos/reposApi.ts'
-import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
-import { useAdminLoad } from '../shared/useAdminLoad.ts'
 
 type RepoFilterFieldProps = {
   /** The repo picked, or null for any. */
@@ -13,7 +14,9 @@ type RepoFilterFieldProps = {
 // "Any repo" or one repo, picked from every repo: narrows a list to one repo's own roles (RoleList.tsx). Offers only
 // "Any repo" until the repos have loaded.
 export default function RepoFilterField({ value, onChange }: RepoFilterFieldProps) {
-  const repos = useAdminLoad(listRepos)
+  const server = useHttpClient('')
+  const { isInitializing } = useTideCloak()
+  const repos = useLoad(signal => listRepos(server, signal), { loadInitially: !isInitializing })
   const names = repos.state.status === 'loaded' ? repos.state.data.map(repo => repo.name) : []
   const options = [ANY_REPO, ...names.map(name => ({ value: name, label: name }))]
 
@@ -21,7 +24,7 @@ export default function RepoFilterField({ value, onChange }: RepoFilterFieldProp
     <div className="repo-filter">
       <SelectField label="Repo" value={value ?? ANY_REPO.value} options={options} onChange={name => onChange(name || null)} />
       {repos.state.status === 'failed' && (
-        <ApiErrorMessage error={repos.state.error} action="list repos" forbidden={missingRoleMessage('list repos', 'view-realm')} />
+        <ApiErrorMessage error={repos.state.error} action="list repos" forbidden="Your account can't list repos." />
       )}
     </div>
   )

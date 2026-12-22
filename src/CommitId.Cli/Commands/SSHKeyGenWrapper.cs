@@ -4,7 +4,7 @@ namespace CommitId.Cli.Commands;
 
 /// <summary>
 /// Stands in for ssh-keygen as Git's SSH signing program (gpg.ssh.program).
-/// It accepts the arguments Git passes, but nothing is implemented yet: every call fails.
+/// It accepts the arguments Git passes, but implements none of the operations: every call fails.
 ///
 ///   commitid ssh-keygen -Y sign -n git -f ~/.ssh/key.pub /tmp/.git_signing_buffer_tmpXXXXXX
 ///   commitid ssh-keygen -Y find-principals -f ~/.ssh/allowed_signers -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
@@ -83,7 +83,7 @@ internal sealed class SSHKeyGenWrapper : Command
 
     private int Execute(ParseResult parseResult)
     {
-        // Not implemented: no signing or checking happens yet, so Git sees every call fail.
+        // Not implemented: Git sees every call fail.
         return 1;
     }
 }

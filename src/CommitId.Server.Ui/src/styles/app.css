@@ -188,7 +188,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* ---------- Plain pages (placeholders, the CLI login page) ---------- */
+/* ---------- Pages ---------- */
 /* Fills the width beside the menu; text, forms and search bars cap their own widths. */
 .page {
   padding: var(--tide-space-20) var(--tide-container-pad);
@@ -199,8 +199,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   margin-bottom: var(--tide-space-6);
 }
 .page .error { color: var(--tide-danger); }
-/* A small link above a page's heading, back to where it was opened from (Add user, Add role, Edit role, Create
-   policy). Pulled up into the page's top padding by its own height (one 1.5em line) and the space under it, so the
+/* A small link above a page's heading, back to where it was opened from. Pulled up into the page's top padding by its own height (one 1.5em line) and the space under it, so the
    heading sits at the same height as on pages without one. A block as wide as its text: an inline one would sit in a
    line of text, which keeps its height whatever the link's margin. */
 .back-link {
@@ -237,18 +236,13 @@ a:hover, a:focus-visible { opacity: 0.8; }
   display: flex;
   gap: var(--tide-space-2);
   /* The line under the tabs is a shadow, not a border, so the selected tab's underline sits on it
-     without a negative margin (which made the scrolling strip overflow vertically). */
+     without a negative margin, which would make the scrolling strip overflow vertically. */
   box-shadow: inset 0 -1px 0 var(--tide-border);
   margin-bottom: var(--tide-space-8);
   overflow-x: auto;
   overflow-y: hidden;
-  /* Room above the tabs for a .tab-badge to stick up into, which the overflow would otherwise clip. The
-     negative margin takes it back, so the strip sits where it would without it. */
-  padding-top: var(--tide-space-3);
-  margin-top: calc(-1 * var(--tide-space-3));
 }
 .tab {
-  position: relative; /* for .tab-badge */
   padding: var(--tide-space-3) var(--tide-space-4);
   background: none;
   border: 0;
@@ -260,37 +254,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
   transition: color 200ms ease, border-color 200ms ease;
 }
 .tab:hover { color: var(--tide-text-strong); }
+.tab:focus-visible { outline-offset: -2px; } /* inside the tab: the strip's overflow would clip it */
 .tab[aria-selected="true"] { color: var(--tide-text-brand); border-bottom-color: var(--tide-teal-800); }
-/* A tab set apart from the sections (placement: 'end'): pushed to the far right, on a light teal tint. */
-.tab-end {
-  margin-left: auto;
-  border-radius: var(--tide-radius-sharp);
-  /* The tint would hide the strip's line, so the background redraws it in the tab's bottom pixel.
-     border-box is needed: by default a background is laid out inside the 2px bottom border, which put the
-     line 2px above the strip's. (An inset shadow has the same problem.) */
-  background: linear-gradient(to top, var(--tide-border) 1px, var(--tide-surface-tint) 1px) border-box;
-}
-
-/* A count pinned to a tab's top right corner, e.g. pending approvals: centred on the tab's top edge, and kept
-   inside its right edge, since the strip scrolls sideways and would clip (or scroll to) anything past it. The
-   strip's top padding is the room it sticks up into (see .tabs). */
-.tab-badge {
-  position: absolute;
-  top: 0;
-  right: var(--tide-space-1);
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  box-shadow: 0 0 0 2px var(--tide-white); /* a ring, to part it from the tab's tint */
-  font: var(--tide-weight-semibold) 11px / 1 var(--tide-font-sans);
-  color: var(--tide-white);
-  background: var(--tide-brand);
-}
 /* How many things a tab lists, after its label (components/TabCount.tsx): grey, or teal on the open tab. */
 .tab-count {
   display: inline-block;
@@ -304,23 +269,10 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .tab[aria-selected="true"] .tab-count { color: var(--tide-text-brand); background: var(--tide-teal-100); }
 
-/* How urgent the count is, for tab badges that say so. */
-.tab-badge-low { background: var(--tide-success); }
-.tab-badge-medium { background: var(--tide-orange-500); }
-.tab-badge-high { background: var(--tide-danger); }
-
 /* A section of a page under its main content, e.g. a role's Policies on its Edit Role page. */
 .page-section { max-width: 640px; margin-top: var(--tide-space-10); }
 .page-section > h2 {
   margin-bottom: var(--tide-space-4);
-  font-size: var(--tide-text-h6);
-  letter-spacing: var(--tide-tracking-h6);
-  line-height: var(--tide-leading-heading);
-}
-
-/* Heading for a section that has no content of its own yet (components/SectionTabs.tsx). */
-.section-title {
-  margin-bottom: var(--tide-space-6);
   font-size: var(--tide-text-h6);
   letter-spacing: var(--tide-tracking-h6);
   line-height: var(--tide-leading-heading);
@@ -335,7 +287,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* Text-like inputs only: a checkbox or radio button in a field (RadioCards, MultiSelectField) keeps its own size. */
 .field input:where(:not([type="checkbox"], [type="radio"])), .field select {
   /* Fills the field, and lets it shrink: left to itself an input won't go below its built-in ~20 characters,
-     which pushed a search bar's button off a phone screen. */
+     which would push a search bar's button off a phone screen. */
   width: 100%;
   height: 48px;
   padding: 0 var(--tide-space-4);
@@ -502,7 +454,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: var(--tide-warning-bg);
   border: 1px solid var(--tide-warning-border);
 }
-.popover .pending-approval, .modal .pending-approval { margin-bottom: 0; } /* the box's own gap spaces it */
+.modal .pending-approval { margin-bottom: 0; } /* the box's own gap spaces it */
 /* Several messages in a column, spaced by the gap alone; a button among them (e.g. "Go to Approvals") keeps its width. */
 .message-stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-3); }
 .message-stack .message, .message-stack .pending-approval { margin: 0; }
@@ -510,12 +462,12 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* A button at the end of a message, e.g. "Would you like to add x? [Add]". */
 .message-action { margin-left: var(--tide-space-3); vertical-align: middle; }
 
-/* A form that is a page's main content (Add user, Add role): its fields one under another at a
+/* A form that is a page's main content: its fields one under another at a
    readable width, its button under them (not stretched), and how the last try went under that. The gap spaces
    them, messages included, so messages drop their own margin. */
 .page-form { display: flex; flex-direction: column; gap: var(--tide-space-5); max-width: 640px; }
 .page-form .message { margin: 0; }
-/* 40px like the other in-app form buttons (popovers, pager), not the landing page's 56px. */
+/* 40px like the other in-app form buttons (e.g. the pager's), not the landing page's 56px. */
 .page-form > .btn { align-self: flex-start; height: 40px; }
 /* A page form's buttons side by side, e.g. Save changes and Delete role. */
 .form-actions { display: flex; flex-wrap: wrap; gap: var(--tide-space-3); }
@@ -541,11 +493,10 @@ a:hover, a:focus-visible { opacity: 0.8; }
   flex-wrap: wrap;
   margin-bottom: var(--tide-space-6);
 }
-/* Shares the row while there's room for 320px of it; any narrower and the actions wrap below it. Only the
-   toolbar's own search bar (>): one inside a popover is in a column, where 320px would become its height. */
+/* Shares the row while there's room for 320px of it; any narrower and the actions wrap below it. */
 .toolbar > .search-form { flex: 1 1 320px; min-width: 0; margin-bottom: 0; }
-/* Level with the search input, a PopoverButton's included. */
-.toolbar > .btn, .toolbar > .popover-anchor > .btn { height: 48px; }
+/* Level with the search input. */
+.toolbar > .btn { height: 48px; }
 /* The Roles page's repo dropdown (admin/roles/RepoFilterField.tsx), in the search bar between the text field and
    Search; why the repos didn't load, under it. The bar is as much wider as the dropdown, and wraps on a narrow
    screen, the text field on a line of its own. */
@@ -553,39 +504,6 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .search-form:has(> .repo-filter) > .field { flex: 1 1 160px; }
 .search-form > .repo-filter { flex: 0 1 200px; min-width: 160px; display: flex; flex-direction: column; gap: var(--tide-space-2); }
 .repo-filter .message { margin: 0; }
-
-/* Popover (components/Popover.tsx): a small box that drops down under its button, from the button's left edge, or
-   from its right edge (data-align="end") when PopoverButton finds the box would otherwise run off the screen. */
-.popover-anchor { position: relative; }
-.popover-anchor[data-align="end"] > .popover { left: auto; right: 0; }
-.popover {
-  position: absolute;
-  top: calc(100% + var(--tide-space-2));
-  left: 0;
-  z-index: 10;
-  width: min(340px, calc(100vw - 2 * var(--tide-container-pad-mobile)));
-  display: flex;
-  flex-direction: column;
-  gap: var(--tide-space-4);
-  padding: var(--tide-space-4);
-  background: var(--tide-white);
-  border: 1px solid var(--tide-border);
-  box-shadow: var(--tide-shadow-card);
-}
-/* Compact: smaller than the page's 48px controls. */
-.popover .field input, .popover .field select, .popover .btn { height: 40px; }
-/* How the form's last submit went, set off below it; any action button keeps its own width. Hidden while it has
-   nothing to say (PopoverForm always renders it). */
-.popover-result:empty { display: none; }
-.popover-result {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--tide-space-3);
-  padding-top: var(--tide-space-4);
-  border-top: 1px solid var(--tide-border);
-}
-.popover .message { margin: 0; }
 
 /* ---------- Search results (components/SearchResults.tsx, Pager.tsx, LoadingBar.tsx) ---------- */
 /* The loading bar sits over the results' top edge, so it takes no space and nothing jumps when it comes and goes. */

@@ -1,6 +1,6 @@
 import { href } from '../routing/href.ts'
 
-// Stands in for a page that's in the menu but not built yet. Replace it in routes.tsx once the page exists.
+// A placeholder page, for a menu entry with no page of its own.
 export default function ComingSoonPage({ title }: { title: string }) {
   return (
     <main className="page">

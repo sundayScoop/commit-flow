@@ -5,16 +5,11 @@ import { createRealmRole, deleteRealmRole, listRolesMatching, type RealmRole } f
 import { defaultPolicyFor } from '../policies/defaultPolicies.ts'
 import { createPolicy, RequestTakenError } from '../policies/policiesApi.ts'
 import type { NewPolicy, Policy } from '../policies/policy.ts'
-import { REPO_ROLE_PREFIX } from '../repos/repo.ts'
 import {
   automaticRoleDescription,
-  compareRoles,
   groupRoles,
-  guidOf,
   isRoleWithin,
-  readStoredDescription,
   repoNamesIn,
-  roleFromRealmRole,
   roleIn,
   roleRealmName,
   rolesIn,
@@ -56,15 +51,14 @@ export type DefaultPolicyResult =
   | { outcome: 'failed'; error: unknown }
 
 /**
- * Every realm role this app owns: repositories' own roles ("repo:<repo>"), the roles within them
- * ("repo::<repo>::<role>"), and global roles ("g-repo::<role>"). Each comes with its TideCloak id; read what it is
- * with roleFromRealmRole or scopeOfRealmRole (role.ts).
+ * The realm roles this app's are among: the roles within repositories ("repo::<repo>::<role>"), and global roles
+ * ("g-repo::<role>"). Each comes with its TideCloak id; rolesIn and existingRoleFrom (role.ts) read which are roles.
  *
- * One search finds them all: TideCloak matches `search` anywhere in a name, and "repo:" is in every one of these
+ * One search finds them all: TideCloak matches `search` anywhere in a name, and "repo::" is in every one of these
  * ("g-repo::" has it too). Searching for "g-repo::" as well would list each global role twice.
  */
 export function listAppRealmRoles(admin: HttpClient, signal?: AbortSignal): Promise<RealmRole[]> {
-  return listRolesMatching(admin, REPO_ROLE_PREFIX, signal)
+  return listRolesMatching(admin, 'repo::', signal)
 }
 
 /**
@@ -171,7 +165,7 @@ export async function searchRoleNames(admin: HttpClient, query: string, page: Pa
  */
 export async function createRoles(admin: HttpClient, { name, description, scopes }: NewRoles): Promise<CreateRolesResult> {
   const kind = scopes.every(scope => scope.kind === 'repo') ? 'repo' : 'global'
-  const guid = guidOf(await getRole(admin, { name, kind })) ?? crypto.randomUUID()
+  const guid = (await getRole(admin, { name, kind }))[0]?.guid ?? crypto.randomUUID()
   const writes = await Promise.all(scopes.map(scope => createRole(admin, { name, description, guid }, scope)))
   const policy = defaultPolicyFor(name)
   const anyMade = writes.some(({ outcome }) => outcome === 'applied' || outcome === 'pending-approval')
@@ -180,18 +174,11 @@ export async function createRoles(admin: HttpClient, { name, description, scopes
 
 /**
  * The realm roles behind a role (see RoleKey), in reading order: one per repository that has it, or the global one.
- * None if it doesn't exist. One search finds them: each one's name ends "::<name>". Each comes with its description
- * and the role's GUID, read apart (readStoredDescription).
+ * None if it doesn't exist. One search finds them: each one's name ends "::<name>".
  */
 export async function getRole(admin: HttpClient, { name, kind }: RoleKey, signal?: AbortSignal): Promise<ExistingRole[]> {
-  return (await listRolesMatching(admin, ROLE_NAME_SEPARATOR + name, signal))
-    .flatMap(realmRole => {
-      const role = roleFromRealmRole(realmRole.name)
-      return role?.name === name && role.scope.kind === kind
-        ? [{ ...role, ...readStoredDescription(realmRole.description ?? '') }]
-        : []
-    })
-    .sort(compareRoles)
+  return rolesIn(await listRolesMatching(admin, ROLE_NAME_SEPARATOR + name, signal))
+    .filter(role => role.name === name && role.scope.kind === kind)
 }
 
 /** A role's realm roles to create and delete (changeRoleRepos), with what the created ones are made with. */
@@ -199,8 +186,8 @@ export type RoleRepoChanges = {
   name: string
   /** The description written for the role, or '' for each realm role's automatic one. */
   description: string
-  /** The role's GUID (guidOf), for the created ones too; null if it has none, which gives them a new one. */
-  guid: string | null
+  /** The role's GUID, for the created ones too. */
+  guid: string
   /** The repositories to create its realm role in. */
   add: readonly string[]
   /** Its realm roles to delete. */
@@ -214,9 +201,8 @@ export type RoleRepoChanges = {
  * default policy: the role has its policy already, if its name comes with one.
  */
 export function changeRoleRepos(admin: HttpClient, { name, description, guid, add, remove }: RoleRepoChanges): Promise<RoleWrite[]> {
-  const made = { name, description, guid: guid ?? crypto.randomUUID() }
   return Promise.all([
-    ...add.map(repoName => createRole(admin, made, { kind: 'repo', repoName })),
+    ...add.map(repoName => createRole(admin, { name, description, guid }, { kind: 'repo', repoName })),
     ...remove.map(role => deleteRole(admin, role)),
   ])
 }

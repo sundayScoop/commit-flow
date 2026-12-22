@@ -9,7 +9,7 @@ type SearchBarProps = {
   /** Called with the text as typed when the user presses Search or Enter. */
   onSearch: (query: string) => void
   busy?: boolean
-  /** Focus the field when it appears, e.g. in a popover just opened. */
+  /** Focus the field when it appears, e.g. in a modal just opened. */
   autoFocus?: boolean
   /** More fields, between the text field and Search, e.g. a dropdown narrowing what's searched. */
   filters?: ReactNode

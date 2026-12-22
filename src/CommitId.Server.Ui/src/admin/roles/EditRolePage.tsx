@@ -5,6 +5,7 @@ import { listText } from '../../components/listText.ts'
 import SubmitButton from '../../components/SubmitButton.tsx'
 import TextField from '../../components/TextField.tsx'
 import { useForm } from '../../hooks/useForm.ts'
+import { href } from '../../routing/href.ts'
 import RolePoliciesSection from '../policies/RolePoliciesSection.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
@@ -20,24 +21,17 @@ import {
 } from './editRole.ts'
 import RepoField from './RepoField.tsx'
 import { automaticDescriptionExample, validateRoleName, type ExistingRole, type RoleKey } from './role.ts'
-import RolesBackLink from './RolesBackLink.tsx'
 import { changeRoleRepos, deleteRoles, getRole, type RoleWrite } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
-type EditRolePageProps = {
-  role: RoleKey
-  /** The repo whose Roles tab this was opened from, for the back link. Null when opened from elsewhere. */
-  fromRepo: string | null
-}
-
 // The page at /admin-dashboard/roles/repo/<name> or /admin-dashboard/roles/global/<name>, opened from a role's row on
-// the Roles page or a repo's Roles tab (see roleHrefs.ts). It shows the role's name and description, which can't be
+// the Roles page (see roleHrefs.ts). It shows the role's name and description, which can't be
 // changed. For a role in specific repositories, it changes which repos the role is in. Any role can be deleted. Under
 // that, its policies, each to manage (RolePoliciesSection).
-export default function EditRolePage({ role, fromRepo }: EditRolePageProps) {
+export default function EditRolePage({ role }: { role: RoleKey }) {
   return (
     <main className="page">
-      <RolesBackLink fromRepo={fromRepo} />
+      <a className="back-link" href={href('/admin-dashboard/roles')}>Back to Roles</a>
       <h1>Edit role</h1>
       {validateRoleName(role.name) === null
         ? <EditRole role={role} />

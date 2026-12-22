@@ -14,7 +14,10 @@ export type Policy = { id: string; flow: PolicyFlow }
 /** A policy to create: the flow it requires (one findProblems has nothing to say about). */
 export type NewPolicy = { flow: PolicyFlow }
 
-/** What a policy is for: a role, where it applies, asking for an action, e.g. developer in repo a asking to sign a git commit. */
+/**
+ * What a policy is for: a role, where it applies, asking for an action, e.g. developer in repo a asking to sign a git
+ * commit.
+ */
 export type PolicyRequest = { role: string; scope: RoleScope; action: PolicyAction }
 
 /** The flow's request: the role that makes it, where, and the action it asks for; null for a flow without one. */
@@ -25,9 +28,16 @@ export function requestOf(flow: PolicyFlow): PolicyRequest | null {
   return null
 }
 
-/** A flow with only `request` in it: where a new policy for that request starts. */
+/** The flow a new policy for `request` starts as: the request leading straight to Execute, with no approval. */
 export function flowStartingWith(request: PolicyRequest): PolicyFlow {
-  return { steps: [{ id: crypto.randomUUID(), kind: 'request', ...request }], links: [] }
+  const [requestId, executeId] = [crypto.randomUUID(), crypto.randomUUID()]
+  return {
+    steps: [
+      { id: requestId, kind: 'request', ...request },
+      { id: executeId, kind: 'execute' },
+    ],
+    links: [{ from: requestId, to: executeId, input: 'request' }],
+  }
 }
 
 /** The policy among `policies` for `request` (the same role, in the same place, asking for the same action), if any. */
@@ -44,17 +54,14 @@ export function appliesInRepo(policy: Policy, repoName: string): boolean {
   return request !== null && appliesTo(request.scope, repoName)
 }
 
-/** Who makes the request, as messages name them: "developer (a)", or "developer (All repos)" for a global role. */
-export function requesterLabel({ role, scope }: Pick<PolicyRequest, 'role' | 'scope'>): string {
-  return roleLabel({ name: role, scope })
+/** The policy for a request, as links and messages name it: "Git Commit Policy for developer (a)". */
+export function policyLabel({ role, scope, action }: PolicyRequest): string {
+  return `${POLICY_ACTIONS[action]} for ${roleLabel({ name: role, scope })}`
 }
 
 /** Why a second policy can't be for `request`, which another policy already is. */
 export function requestTakenMessage(request: PolicyRequest): string {
-  return (
-    `${requesterLabel(request)} already has a policy to ${POLICY_ACTIONS[request.action].toLowerCase()}: ` +
-    'a role asks for each action through one policy only.'
-  )
+  return `There is already a ${policyLabel(request)}: a role asks for each action through one policy only.`
 }
 
 /** For sorting policies by their request: by role name, where it applies, then action (in POLICY_ACTION_IDS' order). */

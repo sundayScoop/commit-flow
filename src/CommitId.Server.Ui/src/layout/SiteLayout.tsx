@@ -15,8 +15,8 @@ type SiteLayoutProps = {
   menuBadges?: MenuBadges
 }
 
-// Every page but those with layout 'none' in routes.tsx: the side menu, and the page beside it. On a narrow screen the menu becomes a
-// bar across the top, opened with its Menu button.
+// Every page but those with layout 'none' in routes.tsx: the side menu, and the page beside it. On a narrow screen the
+// menu becomes a bar across the top, opened with its Menu button.
 export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProps) {
   const current = currentNavHref(window.location.pathname)
   const [menuOpen, setMenuOpen] = useState(false)

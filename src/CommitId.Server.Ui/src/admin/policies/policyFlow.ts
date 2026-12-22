@@ -15,7 +15,7 @@ import type { RoleScope } from '../roles/role.ts'
 // approval is made by someone holding a role in the repo the request is about, or globally.
 //
 // STEP_INPUTS holds the rules for what connects to what; checkLink applies them to one new link, and findProblems
-// checks a whole flow. To add a kind of step: add it to STEP_KIND_IDS, STEP_KINDS and STEP_INPUTS, and to Step.
+// checks a whole flow. To add a kind of step, see src/README.md.
 
 export const STEP_KIND_IDS = ['request', 'approval', 'and', 'or', 'execute'] as const
 export type StepKind = (typeof STEP_KIND_IDS)[number]
@@ -44,7 +44,7 @@ export type PolicyFlow = { steps: readonly FlowStep[]; links: readonly FlowLink[
 
 type StepKindInfo = {
   label: string
-  /** Set for a step made by someone holding a role: the label for picking it, e.g. "Who must approve?". */
+  /** Set for a step made by someone holding a role: the label for picking it, e.g. "Which role needs to approve?". */
   roleLabel?: string
   /** Set for a step with an output (every kind but Execute, which ends the flow): what it should lead to. */
   leadsTo?: string
@@ -52,15 +52,16 @@ type StepKindInfo = {
 
 export const STEP_KINDS: Record<StepKind, StepKindInfo> = {
   request: { label: 'Request', roleLabel: 'Who can request?', leadsTo: 'an Execute step' },
-  approval: { label: 'Approval', roleLabel: 'Who must approve?', leadsTo: 'a gate or an Execute step' },
-  and: { label: 'AND gate', leadsTo: 'another gate or an Execute step' },
-  or: { label: 'OR gate', leadsTo: 'another gate or an Execute step' },
+  approval: { label: 'Approval', roleLabel: 'Which role needs to approve?', leadsTo: 'a Require All, Require Any or Execute step' },
+  and: { label: 'Require All', leadsTo: 'a Require All, Require Any or Execute step' },
+  or: { label: 'Require Any', leadsTo: 'a Require All, Require Any or Execute step' },
   execute: { label: 'Execute' },
 }
 
+/** What each action's policies are called, e.g. in a column heading, or before "for developer (a)" (policyLabel). */
 export const POLICY_ACTIONS: Record<PolicyAction, string> = {
-  'sign-commit': 'Sign git commit',
-  'sign-release-tag': 'Sign release tag',
+  'sign-commit': 'Git Commit Policy',
+  'sign-release-tag': 'Release Tag Policy',
 }
 
 export function needsRole(kind: StepKind): kind is RoleStepKind {
@@ -71,7 +72,7 @@ export function hasOutput(kind: StepKind): boolean {
   return STEP_KINDS[kind].leadsTo !== undefined
 }
 
-/** An AND or OR gate: it combines approvals, and no one makes it. */
+/** An AND or OR gate (Require All and Require Any, to the admin): it combines approvals, and no one makes it. */
 export function isGate(kind: StepKind): kind is 'and' | 'or' {
   return kind === 'and' || kind === 'or'
 }
@@ -81,7 +82,7 @@ export type StepInput = {
   /** Stable id, stored in each link to it. */
   id: string
   label: string
-  /** The kinds of step whose output may connect here. */
+  /** The kinds of step whose output may connect here, the one it's mainly for first. */
   from: readonly StepKind[]
   /** Fewest links the flow is complete with; 0 makes the input optional. */
   min: number
@@ -101,8 +102,8 @@ const GATE_INPUT: StepInput = {
   from: APPROVAL_SOURCES,
   min: 2,
   max: Infinity,
-  needs: 'at least two inputs, from Approval steps or other gates',
-  rule: 'An AND or OR gate combines approvals: only Approval steps and other gates connect to it.',
+  needs: 'at least two inputs, from Approval, Require All or Require Any steps',
+  rule: 'Require All and Require Any combine approvals: only Approval, Require All and Require Any steps connect to them.',
 }
 
 /** Each kind of step's inputs, top to bottom. A step with none starts a branch of the flow. */
@@ -114,26 +115,26 @@ export const STEP_INPUTS: Record<StepKind, readonly StepInput[]> = {
   execute: [
     {
       id: 'request',
-      label: 'Request',
+      label: 'Execute this Request',
       from: ['request'],
       min: 1,
       max: 1,
       needs: 'the request as input',
-      rule: "An Execute step's Request input takes only the flow's request.",
+      rule: "An Execute step's Execute this Request input takes only the flow's request.",
     },
     {
       id: 'approval',
-      label: 'Approval',
+      label: 'Required Approvals',
       from: APPROVAL_SOURCES,
       min: 0,
       max: 1,
       needs: 'an approval',
-      rule: "An Execute step's Approval input takes an Approval step or an AND / OR gate.",
+      rule: "An Execute step's Required Approvals input takes an Approval, Require All or Require Any step.",
     },
   ],
 }
 
-/** The step in words, e.g. "Approval by qa", "AND gate". */
+/** The step in words, e.g. "Approval by qa", "Require All". */
 export function stepName(step: Step): string {
   switch (step.kind) {
     case 'request':
@@ -161,8 +162,12 @@ export function checkLink(flow: PolicyFlow, link: FlowLink): LinkCheck {
 
   const into = linksInto(flow, to.id, input.id)
   if (into.some(existing => existing.from === from.id)) return refuse('Those steps are connected already.')
-  if (into.length >= input.max) return refuse(`${stepName(to)} already has its ${input.label.toLowerCase()} input connected.`)
-  if (leadsTo(flow, to.id, from.id)) return refuse(`That would make a loop: ${stepName(to)} already leads to ${stepName(from)}.`)
+  if (into.length >= input.max) {
+    return refuse(`${stepName(to)} already has its ${input.label} input connected.`)
+  }
+  if (leadsTo(flow, to.id, from.id)) {
+    return refuse(`That would make a loop: ${stepName(to)} already leads to ${stepName(from)}.`)
+  }
   return { ok: true }
 }
 

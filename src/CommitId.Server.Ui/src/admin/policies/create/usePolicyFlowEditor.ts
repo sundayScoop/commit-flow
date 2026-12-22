@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import {
-  addEdge,
   useEdgesState,
   useNodesState,
   useReactFlow,
@@ -10,7 +9,7 @@ import {
   type OnConnectEnd,
 } from '@xyflow/react'
 import { checkLink, findProblems, type LinkCheck, type PolicyFlow, type Step } from '../policyFlow.ts'
-import { flowGraph, linkOf, newStepNode, toPolicyFlow, type StepNode } from './flowGraph.ts'
+import { edgeOf, flowGraph, linkOf, newStepNode, onConnectors, toPolicyFlow, type FlowNode } from './flowGraph.ts'
 
 /** What usePolicyFlowEditor returns: hand it to PolicyFlowCanvas. */
 export type PolicyFlowEditor = ReturnType<typeof usePolicyFlowEditor>
@@ -26,22 +25,22 @@ export const FLOW_FIT: FitViewOptions = { padding: '10%', minZoom: 0.8, maxZoom:
 const OUTPUT_TO_INPUT = "Connect a step's output (right) to another step's input (left)."
 
 /**
- * The state of a policy flow being drawn, starting from `initialFlow`, whose request stays where it is placed and
- * can't be deleted (flowGraph.ts): its steps and links (as React Flow nodes and edges), the domain flow they make, and
- * what's still wrong with it. Links are checked against the rules in policyFlow.ts as they are drawn, so the diagram
- * never holds one the rules refuse.
+ * The state of a policy flow being drawn, starting from `initialFlow`, whose request can't be deleted (flowGraph.ts):
+ * its steps and links (as React Flow nodes and edges), the domain flow they make, and what's still wrong with it. Links
+ * are checked against the rules in policyFlow.ts as they are drawn, so the diagram never holds one the rules refuse.
  *
  * Uses useReactFlow, so call it inside a <ReactFlowProvider>.
  */
 export function usePolicyFlowEditor(initialFlow: PolicyFlow) {
   const [initial] = useState(() => flowGraph(initialFlow))
-  const [nodes, setNodes, onNodesChange] = useNodesState<StepNode>(initial.nodes)
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initial.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges)
   // Why the last link the admin drew was refused, until they draw or add something else.
   const [refusedLink, setRefusedLink] = useState<string | null>(null)
-  const { fitView } = useReactFlow<StepNode, Edge>()
+  const { fitView } = useReactFlow<FlowNode, Edge>()
 
   const flow = useMemo(() => toPolicyFlow(nodes, edges), [nodes, edges])
+  const drawnEdges = useMemo(() => onConnectors(edges), [edges])
   const problems = useMemo(() => findProblems(flow), [flow])
 
   function check(connection: Connection | Edge): LinkCheck {
@@ -51,7 +50,7 @@ export function usePolicyFlowEditor(initialFlow: PolicyFlow) {
 
   return {
     nodes,
-    edges,
+    edges: drawnEdges,
     onNodesChange,
     onEdgesChange,
     /** The flow as policyFlow.ts sees it. */
@@ -77,8 +76,9 @@ export function usePolicyFlowEditor(initialFlow: PolicyFlow) {
 
     /** For React Flow's onConnect: adds a link the rules allow. */
     onConnect(connection: Connection) {
+      const link = linkOf(connection)
       const result = check(connection)
-      if (result.ok) setEdges(current => addEdge(connection, current))
+      if (link && result.ok) setEdges(current => [...current, edgeOf(link)])
       setRefusedLink(result.ok ? null : result.reason)
     },
 

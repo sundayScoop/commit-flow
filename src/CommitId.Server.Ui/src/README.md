@@ -6,17 +6,68 @@ Each layer depends only on the layers above it in this list.
 | --- | --- | --- |
 | `api/` | The HTTP client, paging types, and one module per server resource (`api/tidecloak/users.ts`, `roles.ts`, ...; CommitId.Server's in `api/commitid/`). | No React except hooks. Functions take the client as their first argument. |
 | `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useLoad`, `useAction`, `useForm`, `useLocationHash`, `useOutsidePress`. | No feature-specific code. |
-| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `DataTable`, `TextField`, `SelectField`, `RadioCards`, `MultiSelectField`, `SearchPickField`, `ConfirmModal`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
+| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `DataTable`, `TextField`, `SelectField`, `RadioCards`, `MultiSelectField`, `RadioListField`, `ConfirmModal`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
 | `routing/` | Matching the URL to a page (`Router.tsx`, `route.ts`) and `href()` for links. | Generic: the pages are listed in `routes.tsx`, and `App.tsx` hands the router the side menu. `href()` reads only the type of `routes.tsx`, to check links. |
 | `layout/` | The frame around signed-in pages: the side menu (`SiteLayout.tsx`) and its links (`navigation.ts`). A link can carry a badge: they are wired in `App.tsx` (`MENU_BADGES`), so the menu stays free of features. | |
 | `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
 | `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad`, `useAdminAction`, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
-| `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Roles (`roles/RolesPage.tsx`), Policies (`policies/PoliciesPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
+| `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Roles (`roles/RolesPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
 | `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Policies tabs are the lists from `roles/` and `policies/`; a tab only this page has would get a folder here. | Same as above. |
-| `admin/roles/` | Roles: within one repo (`repo::<repo>::<role>`) or global, in every repo (`g-repo::<role>`). `role.ts` says what a role is: its realm role names, the GUID its realm roles share at the end of their descriptions (`<<GUID>>`; a realm role without one isn't a role here), and `groupRoles`, which puts one role's realm roles together. The list of roles is `RoleList.tsx`: on the Roles page (`RolesPage.tsx`, every role, one row each with every repo it's in) and on a repo's Manage Access Roles tab (`RepoRoleList.tsx`, the repo's own). On the Roles page, a row opens the role's Edit Role page. Add Role is `AddRolePage.tsx` (rules in `newRole.ts`); Edit Role, which changes the repos a role is in or deletes it, is `EditRolePage.tsx` (rules in `editRole.ts`). How their writes went: `RoleWritesMessage.tsx`. Their URLs: `roleHrefs.ts` (`?repo=` names the Roles tab Add Role was opened from). Their API calls: `rolesApi.ts`. The Users page's Manage Roles modal (`users/ManageRolesButton.tsx`) lists roles with `roleColumns.ts`. | Same as above. `role.ts` owns every role name: building, reading and labelling them. |
-| `admin/policies/` | Policies. `policy.ts` says what a policy is: a flow, known by the request it starts with (a role, in one repo or global, asking for an action), one policy per request. `policyFlow.ts` says what a flow is: its kinds of step and what connects to what. The list of policies is `PolicyList.tsx`: on the Policies page and, for those that apply in one repo, on its Manage Access Policies tab, each row opening Edit Policy (`edit/EditPolicyPage.tsx`). A policy is only created for a role in one place, from Set policy beside it in a table of roles (`RolePolicyCell.tsx`). The policy a role comes with: `defaultPolicies.ts`. Their API calls: `policiesApi.ts`, which keeps them in the browser's localStorage until they have a server. `create/` is the Create Policy page (`CreatePolicyPage.tsx`), its flow starting with that role's request, and the editor it shares with Edit Policy (`PolicyEditor.tsx`): a React Flow (`@xyflow/react`) diagram (`PolicyFlowCanvas.tsx`, a `StepNode.tsx` per step), with its state in `usePolicyFlowEditor.ts` and `flowGraph.ts` turning it into the domain flow and back; Add a step beside it (`AddStepPanel.tsx`: a button per kind of step in `StepKindPicker.tsx`, which adds it at once or, for one made by a role, opens its form, `RoleStepForm.tsx`, offering the roles that can act where the request is made (`rolesActingIn` in `roles/role.ts`); what can be added next in `newStep.ts`, the buttons' groups and descriptions in `stepOptions.ts`); and Save (`SavePolicyButton.tsx`). | Same as above. Only `create/` knows React Flow. Each kind of step has one mark and colour, on its card and on the diagram alike: `create/StepMark.tsx`, and the `step-kind-*` classes in `app.css`. |
+| `admin/roles/` | Roles, within one repo or global: see [Roles](#roles). | Same as above. `role.ts` owns every role name: building, reading and labelling them. |
+| `admin/policies/` | Policies, and the editor their flows are drawn in: see [Policies](#policies). | Same as above. Only `create/` knows React Flow. |
 
 `routes.tsx` (every page) sits at the top of `src/`, next to `App.tsx`.
+
+## Roles
+
+A role applies within one repo (realm role `repo::<repo>::<role>`) or globally, in every repo (`g-repo::<role>`). Its
+realm roles share a GUID, kept at the end of their descriptions (`<<GUID>>`); a realm role without one isn't a role here.
+
+| File in `admin/roles/` | What it does |
+| --- | --- |
+| `role.ts` | What a role is: its realm role names, its GUID, and `groupRoles`, which puts one role's realm roles together. |
+| `rolesApi.ts` | Finding, creating and deleting roles. |
+| `roleHrefs.ts` | The pages' URLs. `?repo=` names the Roles tab Add Role was opened from. |
+| `RoleList.tsx` | The list of roles, on the Roles page (`RolesPage.tsx`: every role, one row each, opening Edit Role) and on a repo's Manage Access Roles tab (`RepoRoleList.tsx`: the repo's own). |
+| `AddRolePage.tsx`, `newRole.ts` | The Add Role page, and its rules. |
+| `EditRolePage.tsx`, `editRole.ts` | The Edit Role page, which changes the repos a role is in or deletes it, and its rules. |
+| `RoleWritesMessage.tsx` | How creating or deleting roles went. |
+| `RolesBackLink.tsx` | The link back to a list of roles, above the heading of the role and policy pages. |
+| `roleColumns.ts` | Columns for tables of roles, here and in the Users page's Manage Roles modal. |
+
+## Policies
+
+A policy says what has to happen before an action (signing a git commit or a release tag) is carried out. It is a flow
+of steps, and is known by the request the flow starts with: a role, in one repo or global, asking for an action. There
+is one policy per request at most, so a policy has no name.
+
+A policy is created for a role in one place, from Create Policy beside it in a table of roles. There is no page of every
+policy: a role's are managed from the Roles page, and those that apply in a repo are on its Manage Access Policies tab.
+
+| File in `admin/policies/` | What it does |
+| --- | --- |
+| `policy.ts` | What a policy is, and finding the one for a request. |
+| `policyFlow.ts` | What a flow is: its kinds of step, what connects to what, and what a complete flow needs. |
+| `policiesApi.ts` | Finding and saving policies. They are in the browser's localStorage until they have a server. |
+| `defaultPolicies.ts` | The policies some roles come with. |
+| `policyHrefs.ts` | The pages' URLs. |
+| `RolePolicyCell.tsx`, `rolePolicyColumns.tsx` | A role's policies, in a table of roles. |
+| `RolePoliciesSection.tsx` | A role's policies, on its Edit Role page. |
+| `PolicyList.tsx` | A repo's Policies tab. |
+| `create/CreatePolicyPage.tsx`, `edit/EditPolicyPage.tsx` | The two pages. Each works out the flow to start with, and shows it in `create/PolicyEditorPage.tsx`. |
+
+The editor, in `admin/policies/create/`, draws the flow with React Flow (`@xyflow/react`):
+
+| File | What it does |
+| --- | --- |
+| `PolicyEditorPage.tsx` | Puts the parts together: the heading with Save, Add a step, and the diagram. |
+| `usePolicyFlowEditor.ts` | The state of the flow being drawn. |
+| `flowGraph.ts` | Turns the domain flow into React Flow's nodes and edges, and back; places the steps. |
+| `PolicyFlowCanvas.tsx`, `StepNode.tsx` | The diagram, and one step in it. |
+| `AddStepPanel.tsx` | Add a step: the buttons (`StepKindPicker.tsx`), or the form of a step made by a role (`RoleStepForm.tsx`). |
+| `newStep.ts`, `stepOptions.ts` | Which kinds of step can be added next, and how the buttons group and describe them. |
+| `StepMark.tsx`, `StepSummary.tsx` | A kind of step's icon and card, the same wherever the kind is shown. |
+| `SavePolicyButton.tsx` | Save, and what stops the flow being saved. |
 
 ## Recipes
 
@@ -43,10 +94,10 @@ A placeholder page: `render: () => <ComingSoonPage title="Reports" />`.
 
 ### A new tab
 
-Git Repos, Users, Approvals, Roles and Policies are pages of their own, listed in `routes.tsx` and the side menu.
+Git Repos, Users, Approvals and Roles are pages of their own, listed in `routes.tsx` and the side menu.
 Manage Access is the tabbed page: add a tab to `TABS` in `ManageAccessPage.tsx`; it is given `{ repoName }`.
-When a page shows the same thing, put it in one component that both use, in that feature's folder: Roles and
-Policies are tabs there as well as pages (`roles/RoleList.tsx`, `policies/PolicyList.tsx`).
+When a page shows the same thing, put it in one component that both use, in that feature's folder: Roles is
+a tab there as well as a page (`roles/RoleList.tsx`).
 
 The tab, its heading and its URL (`/admin-dashboard/manage-access/<repo>#<id>`) come for free
 (`components/SectionTabs.tsx`). A `Badge` (e.g. a count) shows on the tab. For a new tabbed page, use
@@ -84,6 +135,19 @@ its `SubmitButton` and a message saying how it went (`WriteOutcomeMessage` for a
   `WriteOutcomeMessage`.
 
 `useAction` (in `hooks/`) is the same without TideCloak, for any async action.
+
+### A new kind of step in a policy's flow
+
+1. In `admin/policies/policyFlow.ts`, add it to `STEP_KIND_IDS` and `Step`. The compiler then points out everything else
+   each kind needs: its label and inputs there, its place in the diagram (`LAYOUT` in `create/flowGraph.ts`), and its
+   icon (`STEP_ICONS` in `create/StepMark.tsx`).
+2. It can't point out these: list the kind in a group in `create/stepOptions.ts`, for its button in Add a step, and give
+   it a colour in `styles/app.css` (`.step-kind-<kind>`).
+3. If it can't always be added, say when it can in `canAdd` (`create/newStep.ts`).
+
+### An icon
+
+`<LineIcon name="plus" />`. The icons are listed in `components/LineIcon.tsx`; to add one, add its path there.
 
 ### Calling a server
 

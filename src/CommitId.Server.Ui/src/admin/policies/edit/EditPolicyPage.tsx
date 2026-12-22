@@ -1,28 +1,21 @@
-import { ReactFlowProvider } from '@xyflow/react'
 import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
 import { useLoad } from '../../../hooks/useLoad.ts'
-import { href } from '../../../routing/href.ts'
-import PolicyEditor from '../create/PolicyEditor.tsx'
+import RolesBackLink from '../../roles/RolesBackLink.tsx'
+import PolicyEditorPage from '../create/PolicyEditorPage.tsx'
 import { getPolicy } from '../policiesApi.ts'
 
-// The page at /admin-dashboard/policies/<id>, opened from a row of the policy list (PolicyList.tsx), or from a role's
-// policy for an action (RolePolicyCell.tsx, ManagePolicyLink.tsx): the policy's flow, in the same editor as Create
-// Policy, to change and save over it.
+// The page at /admin-dashboard/policies/<id>, opened from a role's policy for an action (RolePolicyCell.tsx,
+// ManagePolicyLink.tsx), or from a row of a repo's Policies tab (PolicyList.tsx): the policy's flow, in the same editor
+// as Create Policy, to change and save over it.
 export default function EditPolicyPage({ id }: { id: string }) {
   const { state } = useLoad(() => getPolicy(id), { loadInitially: true })
 
   if (state.status === 'loaded' && state.data) {
-    return (
-      <main className="page flow-page">
-        <ReactFlowProvider>
-          <PolicyEditor title="Edit policy" initialFlow={state.data.flow} policy={state.data} />
-        </ReactFlowProvider>
-      </main>
-    )
+    return <PolicyEditorPage title="Edit policy" initialFlow={state.data.flow} policy={state.data} />
   }
   return (
     <main className="page">
-      <a className="back-link" href={href('/admin-dashboard/policies')}>Back to Policies</a>
+      <RolesBackLink />
       <h1>Edit policy</h1>
       {state.status === 'loading' && <p className="message">Loading the policy...</p>}
       {state.status === 'failed' && (

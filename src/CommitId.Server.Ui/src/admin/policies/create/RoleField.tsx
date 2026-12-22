@@ -1,10 +1,8 @@
 import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
-import SearchPickField from '../../../components/SearchPickField.tsx'
+import RadioListField from '../../../components/RadioListField.tsx'
 import type { LoadState } from '../../../hooks/useLoad.ts'
-import { scopeLabel, type NamedRole } from '../../roles/role.ts'
+import { isOnlyGlobal, type NamedRole } from '../../roles/role.ts'
 import { missingRoleMessage } from '../../shared/missingRoleMessage.ts'
-
-const ROLES = { one: 'role', many: 'roles' }
 
 type RoleFieldProps = {
   label: string
@@ -15,13 +13,24 @@ type RoleFieldProps = {
   autoFocus?: boolean
 }
 
-// Picks a role by name from a searchable list, each with where it applies, or says why the roles can't be listed.
+// Picks one role by name, repos' roles apart from the global ones, or says why there are none to pick. A role that is
+// both is among the repos', as the diagram marks only roles that are nothing but global (StepNode).
 export default function RoleField({ roles, ...field }: RoleFieldProps) {
+  if (roles.status === 'loading') return <p className="message">Loading roles...</p>
   if (roles.status === 'failed') {
-    return <ApiErrorMessage error={roles.error} action="list roles" forbidden={missingRoleMessage('list roles', 'view-realm')} />
+    return (
+      <ApiErrorMessage
+        error={roles.error}
+        action="list roles"
+        forbidden={missingRoleMessage('list roles', 'view-realm')}
+      />
+    )
   }
-  const options = roles.status === 'loaded'
-    ? roles.data.map(({ name, scopes }) => ({ name, note: scopes.map(scopeLabel).join(' · ') }))
-    : []
-  return <SearchPickField itemName={ROLES} options={options} loading={roles.status === 'loading'} {...field} />
+  if (roles.data.length === 0) return <p className="message">There are no roles to choose from.</p>
+
+  const groups = [
+    { label: 'Repo roles', options: roles.data.filter(role => !isOnlyGlobal(role)).map(({ name }) => name) },
+    { label: 'Global roles', options: roles.data.filter(isOnlyGlobal).map(({ name }) => name) },
+  ]
+  return <RadioListField groups={groups} filterPlaceholder="Filter roles" {...field} />
 }

@@ -11,7 +11,7 @@ import { usePolicies } from '../policies/usePolicies.ts'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminSearch } from '../shared/useAdminSearch.ts'
 import RepoFilterField from './RepoFilterField.tsx'
-import { roleKeyText, scopeLabel, type RoleGroup } from './role.ts'
+import { roleKeyText, shortScopeLabel, type RoleGroup } from './role.ts'
 import { ROLE_GROUP_COLUMNS } from './roleColumns.ts'
 import { addRoleHref, editRoleHref } from './roleHrefs.ts'
 
@@ -41,7 +41,7 @@ type RoleListProps = {
 }
 
 // Roles, searchable and paged, one row per role with the places it applies and its policies (one per action: how many
-// approvals it needs, or Set Policy: rolePolicyColumns.tsx), and a link to add one (AddRolePage). Which roles is up
+// approvals it needs, or Create Policy: rolePolicyColumns.tsx), and a link to add one (AddRolePage). Which roles is up
 // to the caller: every one, with every repo it's in, on the Roles page (RolesPage.tsx); a repo's own on its Manage
 // Access page (RepoRoleList.tsx).
 export default function RoleList({ search, searchPlaceholder, noRoles, repoFilter, editLinks, repoName }: RoleListProps) {
@@ -96,5 +96,5 @@ export default function RoleList({ search, searchPlaceholder, noRoles, repoFilte
 }
 
 function editLink(group: RoleGroup): RowLink {
-  return { href: editRoleHref(group), label: `Edit ${group.name} (${listText(group.scopes.map(scopeLabel))})` }
+  return { href: editRoleHref(group), label: `Edit ${group.name} (${listText(group.scopes.map(shortScopeLabel))})` }
 }

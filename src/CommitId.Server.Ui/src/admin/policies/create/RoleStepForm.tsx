@@ -16,29 +16,34 @@ type RoleStepFormProps = {
   onBack: () => void
 }
 
-// Sets up a step made by someone holding a role, in place of the buttons in Add a step (AddStepPanel): which role, then,
-// once one is picked, the button that adds it.
+// Sets up a step made by someone holding a role, in place of the buttons in Add a step (AddStepPanel): which role, and
+// the button that adds it, greyed until one is picked.
 export default function RoleStepForm({ kind, roles, onAdd, onBack }: RoleStepFormProps) {
   const [role, setRole] = useState('')
+  // Whether adding was tried with no role picked: says what's missing, until one is.
+  const [triedWithoutRole, setTriedWithoutRole] = useState(false)
   const { label, roleLabel = 'Role' } = STEP_KINDS[kind]
   const addLabel = `Add ${label.toLowerCase()} step`
 
   function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (role) onAdd({ kind, role })
+    else setTriedWithoutRole(true)
   }
 
   return (
     <form className="flow-panel" aria-label={addLabel} noValidate onSubmit={add}>
       <button className="link-button step-back" type="button" onClick={onBack}>
-        <LineIcon path="M15 6l-6 6 6 6" />
+        <LineIcon name="chevron-left" />
         All steps
       </button>
       <div className={`step-card is-picked step-kind-${kind}`}>
         <StepSummary kind={kind} />
       </div>
       <RoleField label={roleLabel} roles={roles} value={role} onChange={setRole} autoFocus />
-      {role && <button className="btn btn-primary" type="submit">{addLabel}</button>}
+      {/* aria-disabled, not disabled, so a click on it can say why. */}
+      <button className="btn btn-primary" type="submit" aria-disabled={!role}>{addLabel}</button>
+      {triedWithoutRole && !role && <p className="message" role="alert">Choose role first to add step</p>}
     </form>
   )
 }

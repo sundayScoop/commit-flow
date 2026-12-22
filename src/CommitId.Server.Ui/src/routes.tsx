@@ -1,6 +1,5 @@
 import ApprovalsPage from './admin/approvals/ApprovalsPage.tsx'
 import ManageAccessPage from './admin/manage-access/ManageAccessPage.tsx'
-import PoliciesPage from './admin/policies/PoliciesPage.tsx'
 import CreatePolicyPage from './admin/policies/create/CreatePolicyPage.tsx'
 import EditPolicyPage from './admin/policies/edit/EditPolicyPage.tsx'
 import { requestFromQuery } from './admin/policies/policyHrefs.ts'
@@ -48,9 +47,12 @@ export const ROUTES = [
     path: '/admin-dashboard/roles/global/:name',
     render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
-  route({ path: '/admin-dashboard/policies', render: () => <PoliciesPage /> }),
-  // ?role=<name>&repo=<name>&action=<action>, no repo for a global role: the request the new policy's flow starts with (policyHrefs.ts).
-  route({ path: '/admin-dashboard/policies/new', render: (_, query) => <CreatePolicyPage request={requestFromQuery(query)} /> }),
+  // ?role=<name>&repo=<name>&action=<action>, no repo for a global role: the request the new policy's flow starts with
+  // (policyHrefs.ts).
+  route({
+    path: '/admin-dashboard/policies/new',
+    render: (_, query) => <CreatePolicyPage request={requestFromQuery(query)} />,
+  }),
   // After /new, which would otherwise be read as a policy's id.
   route({ path: '/admin-dashboard/policies/:id', render: ({ id }) => <EditPolicyPage id={id} /> }),
   route({

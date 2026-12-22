@@ -1,8 +1,8 @@
 import { useHttpClient } from '../../api/useHttpClient.ts'
-import DataTable, { type Column } from '../../components/DataTable.tsx'
+import DataTable, { type Column, type RowLink } from '../../components/DataTable.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
-import { href } from '../../routing/href.ts'
+import { manageAccessHref } from '../manage-access/manageAccessHref.ts'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminSearch } from '../shared/useAdminSearch.ts'
 import { validateRepoName } from './repo.ts'
@@ -13,23 +13,10 @@ const REPO_COLUMNS: readonly Column<RepoWithRoles>[] = [
   { header: 'Repository', cell: repo => repo.name },
   { header: 'URL', cell: repo => <RepoUrl url={repo.url} /> },
   { header: 'Roles', cell: repo => repo.roles.join(' · ') || 'None' },
-  {
-    header: 'Manage Access',
-    // A link styled as a button: it opens another page.
-    cell: repo => (
-      <a
-        className="btn btn-secondary btn-small"
-        href={href('/admin-dashboard/manage-access/:repoName', { repoName: repo.name })}
-        aria-label={`Manage access to ${repo.name}`}
-      >
-        Manage access
-      </a>
-    ),
-  },
 ]
 
 // The page at /admin-dashboard/repos, from the side menu: the repositories, searchable and paged, and a link
-// to add one (AddRepoPage). Each one shows its URL and roles, and links to its Manage Access page.
+// to add one (AddRepoPage). Each one shows its URL and roles, and its row opens its Manage Access page.
 export default function GitReposPage() {
   const server = useHttpClient('')
   const repos = useAdminSearch<RepoWithRoles>((admin, query, page) => searchReposWithRoles(server, admin, query, page))
@@ -49,10 +36,14 @@ export default function GitReposPage() {
         action="list repos"
         forbidden={missingRoleMessage('list repos', 'view-realm')}
       >
-        {items => <DataTable rows={items} rowKey={repo => String(repo.id)} columns={REPO_COLUMNS} />}
+        {items => <DataTable rows={items} rowKey={repo => String(repo.id)} columns={REPO_COLUMNS} rowLink={manageAccessLink} />}
       </SearchResults>
     </main>
   )
+}
+
+function manageAccessLink({ name }: RepoWithRoles): RowLink {
+  return { href: manageAccessHref(name), label: `Manage access to ${name}` }
 }
 
 // Opens the repo in a new tab. Only a web address is a link: a browser can't open an SSH one (git@github.com:...).

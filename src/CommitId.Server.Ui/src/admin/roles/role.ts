@@ -62,6 +62,11 @@ export function roleKeyText({ name, kind }: RoleKey): string {
 /** A role by its name alone, with every place roles of that name apply, in reading order. */
 export type NamedRole = { name: string; scopes: RoleScope[] }
 
+/** Is the role global, and in none of these places as a repository's own? */
+export function isOnlyGlobal({ scopes }: NamedRole): boolean {
+  return scopes.every(scope => scope.kind === 'global')
+}
+
 /**
  * Who can act on a request made in `scope`, by name, in reading order: for one repository, the roles within it and the
  * global ones; for every repository (global), every role. Of each role's places, only those that count there.
@@ -160,7 +165,10 @@ export function roleFromRealmRole(realmRoleName: string): Role | null {
   return null
 }
 
-/** The role a realm role is: one with a role's name (roleFromRealmRole) and a GUID in its description. Null for any other. */
+/**
+ * The role a realm role is: one with a role's name (roleFromRealmRole) and a GUID in its description. Null for any
+ * other.
+ */
 export function existingRoleFrom({ name, description = '' }: Pick<RealmRole, 'name' | 'description'>): ExistingRole | null {
   const role = roleFromRealmRole(name)
   const stored = readStoredDescription(description)
@@ -208,14 +216,19 @@ export function distinctScopes(scopes: readonly RoleScope[]): RoleScope[] {
   return sorted.filter((scope, i) => i === 0 || compareScopes(sorted[i - 1], scope) !== 0)
 }
 
-/** Where a role applies, as people read it: the repository's name, or "All repos". */
+/** Where a role applies, as people read it: the repository's name, or "All repos (global)". */
 export function scopeLabel(scope: RoleScope): string {
-  return scope.kind === 'global' ? 'All repos' : scope.repoName
+  return scope.kind === 'global' ? 'All repos (global)' : scope.repoName
 }
 
-/** A role as a message names it: "developer (commit-id)", or "developer (All repos)" for a global one. */
+/** The same, short enough for brackets after a role's name: the repository's name, or "global". */
+export function shortScopeLabel(scope: RoleScope): string {
+  return scope.kind === 'global' ? 'global' : scope.repoName
+}
+
+/** A role as a message names it: "developer (commit-id)", or "developer (global)" for a global one. */
 export function roleLabel({ name, scope }: Pick<Role, 'name' | 'scope'>): string {
-  return `${name} (${scopeLabel(scope)})`
+  return `${name} (${shortScopeLabel(scope)})`
 }
 
 /** The description a role gets when it's given none, e.g. "developer in Git repository commit-id". */

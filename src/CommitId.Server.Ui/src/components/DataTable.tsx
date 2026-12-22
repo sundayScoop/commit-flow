@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import LineIcon from './LineIcon.tsx'
 
 /** One column: its heading, and what to show in it for each row. */
 export type Column<Row> = {
@@ -17,8 +18,8 @@ type DataTableProps<Row> = {
   /** Buttons for a row (e.g. Delete), in a last column of their own at the right end. */
   actions?: (row: Row) => ReactNode
   /**
-   * Makes each row open a page: a click anywhere on it follows the link. The cells look as they would without it;
-   * keyboard and screen reader users reach the row as a link named by `label`.
+   * Makes each row open a page: a click anywhere on it follows the link, and an arrow at its right end says so.
+   * Keyboard and screen reader users reach the row as a link named by `label`.
    */
   rowLink?: (row: Row) => RowLink
 }
@@ -32,6 +33,7 @@ export default function DataTable<Row>({ rows, rowKey, columns, actions, rowLink
         <tr>
           {columns.map(column => <th key={column.header} scope="col">{column.header}</th>)}
           {actions && <th scope="col" className="table-actions"><span className="visually-hidden">Actions</span></th>}
+          {rowLink && <th className="table-arrow" aria-hidden="true" />}
         </tr>
       </thead>
       <tbody>
@@ -46,6 +48,8 @@ export default function DataTable<Row>({ rows, rowKey, columns, actions, rowLink
                 </td>
               ))}
               {actions && <td className="table-actions">{actions(row)}</td>}
+              {/* Only for the eye: a screen reader has the row's link. */}
+              {link && <td className="table-arrow" aria-hidden="true"><LineIcon name="chevron-right" /></td>}
             </tr>
           )
         })}

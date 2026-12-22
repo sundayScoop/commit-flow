@@ -1,6 +1,5 @@
 import { managePolicyHref } from './policyHrefs.ts'
-import { requesterLabel, type Policy, type PolicyRequest } from './policy.ts'
-import { POLICY_ACTIONS } from './policyFlow.ts'
+import { policyLabel, type Policy, type PolicyRequest } from './policy.ts'
 
 type ManagePolicyLinkProps = {
   /** A role, where it applies, asking for an action: the policy to manage is the one for it. */
@@ -16,7 +15,7 @@ export default function ManagePolicyLink({ request, policies }: ManagePolicyLink
   return (
     <a className="btn btn-secondary btn-small" href={managePolicyHref(policies, request)}>
       Manage Policy
-      <span className="visually-hidden"> for {requesterLabel(request)}: {POLICY_ACTIONS[request.action]}</span>
+      <span className="visually-hidden">: {policyLabel(request)}</span>
     </a>
   )
 }

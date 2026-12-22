@@ -5,5 +5,6 @@ import { usePolicies } from './usePolicies.ts'
 // How many policies apply in a repo: the count on its Manage Access page's Policies tab, which lists them (PolicyList).
 export default function PolicyCount({ repoName }: { repoName: string }) {
   const { state } = usePolicies()
-  return <TabCount count={state.status === 'loaded' ? state.data.filter(policy => appliesInRepo(policy, repoName)).length : null} />
+  const applying = state.status === 'loaded' ? state.data.filter(policy => appliesInRepo(policy, repoName)) : null
+  return <TabCount count={applying && applying.length} />
 }

@@ -5,7 +5,6 @@ import { listText } from '../../components/listText.ts'
 import SubmitButton from '../../components/SubmitButton.tsx'
 import TextField from '../../components/TextField.tsx'
 import { useForm } from '../../hooks/useForm.ts'
-import { href } from '../../routing/href.ts'
 import RolePoliciesSection from '../policies/RolePoliciesSection.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
@@ -21,6 +20,7 @@ import {
 } from './editRole.ts'
 import RepoField from './RepoField.tsx'
 import { automaticDescriptionExample, validateRoleName, type ExistingRole, type RoleKey } from './role.ts'
+import RolesBackLink from './RolesBackLink.tsx'
 import { changeRoleRepos, deleteRoles, getRole, type RoleWrite } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
@@ -31,7 +31,7 @@ import RoleWritesMessage from './RoleWritesMessage.tsx'
 export default function EditRolePage({ role }: { role: RoleKey }) {
   return (
     <main className="page">
-      <a className="back-link" href={href('/admin-dashboard/roles')}>Back to Roles</a>
+      <RolesBackLink />
       <h1>Edit role</h1>
       {validateRoleName(role.name) === null
         ? <EditRole role={role} />

@@ -20,13 +20,13 @@ import { findProblems } from './policyFlow.ts'
 const STORAGE_KEY = 'commitid.role-policies'
 
 /**
- * The policies whose request's role name contains `query` (case-insensitive), in comparePolicies' order;
- * an empty query lists them all. Given `repoName`, only those that apply in that repo (appliesInRepo).
+ * The policies that apply in a repo (appliesInRepo) whose request's role name contains `query` (case-insensitive), in
+ * comparePolicies' order; an empty query lists them all.
  */
-export async function searchPolicies(query: string, page: PageRequest, repoName?: string): Promise<Page<Policy>> {
+export async function searchRepoPolicies(repoName: string, query: string, page: PageRequest): Promise<Page<Policy>> {
   const needle = query.toLowerCase()
   const matches = readPolicies()
-    .filter(policy => repoName === undefined || appliesInRepo(policy, repoName))
+    .filter(policy => appliesInRepo(policy, repoName))
     .filter(policy => requestOf(policy.flow)?.role.toLowerCase().includes(needle))
     .sort(comparePolicies)
   return pageOf(matches, page)

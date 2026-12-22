@@ -1,21 +1,23 @@
 import type { ChangeRequest } from '../../api/tidecloak/changeRequests.ts'
 import { displayName } from '../../api/tidecloak/users.ts'
 import { countText } from '../../components/listText.ts'
-import { scopeLabel } from '../roles/role.ts'
+import { scopeLabel, shortScopeLabel } from '../roles/role.ts'
 import { isUserChange, userDetailsLabel, type Approval } from './approval.ts'
 import type { Outcome } from './useApprovals.ts'
 
 // How the Approvals page words change requests, and what approving or denying them did. No React and no network in
 // here.
 
-// "Create role: developer (commit-id)", "Create role: developer (All repos)", "Grant roles: commit-id for Alice Smith",
+// "Create role: developer (commit-id)", "Create role: developer (global)", "Grant roles: commit-id for Alice Smith",
 // "Create user: Alice Smith (alice)"
 export function describe(approval: Approval): string {
   const action = actionLabel(approval.changeRequest.actionType)
   const who = subject(approval)
   if (approval.kind === 'user-account') return `${action}: ${who}`
+  if (approval.roleChange) {
+    return `${action}: ${approval.roleChange.role.name} (${approval.scopes.map(shortScopeLabel).join(', ')})`
+  }
   const places = approval.scopes.map(scopeLabel).join(', ')
-  if (approval.roleChange) return `${action}: ${approval.roleChange.role.name} (${places})`
   return `${action}: ${places}${who ? ` for ${who}` : ''}`
 }
 

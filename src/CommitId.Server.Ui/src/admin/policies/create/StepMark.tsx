@@ -1,4 +1,4 @@
-import LineIcon from '../../../components/LineIcon.tsx'
+import LineIcon, { type IconName } from '../../../components/LineIcon.tsx'
 import { isGate, type StepKind } from '../policyFlow.ts'
 
 // A kind of step's mark: a small icon, or a gate's operator, in a square edged in the kind's colour (the
@@ -6,14 +6,18 @@ import { isGate, type StepKind } from '../policyFlow.ts'
 // diagram (StepNode), so the two read as one. Decorative, so hidden from screen readers: the kind's
 // name is always beside it.
 export default function StepMark({ kind }: { kind: StepKind }) {
-  return <span className="step-mark" aria-hidden="true">{isGate(kind) ? kind.toUpperCase() : <LineIcon path={ICON_PATHS[kind]} />}</span>
+  return (
+    <span className="step-mark" aria-hidden="true">
+      {isGate(kind) ? kind.toUpperCase() : <LineIcon name={STEP_ICONS[kind]} />}
+    </span>
+  )
 }
 
 /** The kinds of step with an icon: every kind but the gates. */
 type IconKind = Exclude<StepKind, 'and' | 'or'>
 
-const ICON_PATHS: Record<IconKind, string> = {
-  request: 'M5 12h14M13 6l6 6-6 6',
-  approval: 'M5 12.5l4.5 4.5L19 7.5',
-  execute: 'M8 5v14l11-7z',
+const STEP_ICONS: Record<IconKind, IconName> = {
+  request: 'arrow-right',
+  approval: 'tick',
+  execute: 'play',
 }

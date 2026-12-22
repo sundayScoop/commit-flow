@@ -3,9 +3,6 @@ import { useState } from 'react'
 /** Why each field is wrong, if it is: a message, or null/undefined for a field that's fine. */
 export type FieldErrors<Fields> = Partial<Record<keyof Fields, string | null>>
 
-/** What useForm returns. */
-export type Form<Fields extends object> = ReturnType<typeof useForm<Fields>>
-
 /**
  * The state of a form's fields, with validation. Errors stay hidden until the user first tries to submit, not
  * from the first keystroke; after that they update as the user types.

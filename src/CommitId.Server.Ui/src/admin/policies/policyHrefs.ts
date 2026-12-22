@@ -5,7 +5,8 @@ import { policyFor, type Policy, type PolicyRequest } from './policy.ts'
 import { POLICY_ACTION_IDS, type PolicyAction } from './policyFlow.ts'
 
 // The URLs of the Create Policy and Edit Policy pages. Create Policy is given the request the new policy is for, as a
-// policy is only created for a role in one place: /admin-dashboard/policies/new?role=developer&repo=commit-id&action=sign-commit,
+// policy is only created for a role in one place:
+//   /admin-dashboard/policies/new?role=developer&repo=commit-id&action=sign-commit
 // with no repo for a global role. Kept apart from the pages, so the screens that link to them don't import them.
 
 const ROLE_PARAM = 'role'

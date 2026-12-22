@@ -17,14 +17,15 @@ type SavePolicyButtonProps = {
   policy?: Policy
 }
 
-// At the heading's right end: saves the flow as soon as it's clicked, as a new policy or over the edited one, and the
-// page goes back to the policy list. An incomplete flow isn't saved: a modal lists what it still lacks (findProblems
-// in policyFlow.ts). Nor is one saving refuses (e.g. its role has a policy for that action already): a modal says why.
+// At the heading's right end: saves the flow as soon as it's clicked, as a new policy or over the edited one, then opens
+// the Roles page, where each role shows its policies. An incomplete flow isn't saved: a modal lists what it still lacks
+// (findProblems in policyFlow.ts). Nor is one that saving refuses (e.g. its role has a policy for that action already): a
+// modal says why.
 export default function SavePolicyButton({ flow, problems, policy }: SavePolicyButtonProps) {
   const [showProblems, setShowProblems] = useState(false)
   const save = useAction(
     (saving: PolicyFlow) => (policy ? updatePolicy({ id: policy.id, flow: saving }) : createPolicy({ flow: saving })),
-    { onDone: () => window.location.assign(href('/admin-dashboard/policies')) },
+    { onDone: () => window.location.assign(href('/admin-dashboard/roles')) },
   )
 
   function click() {

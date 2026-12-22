@@ -4,12 +4,12 @@ import { countText, type Noun } from './listText.ts'
 
 type MultiSelectFieldProps = {
   label: string
-  /** What can be picked, in the order listed. Anything picked that isn't among them (e.g. while they load) comes first. */
+  /** What can be picked, in the order listed. */
   options: readonly string[]
   /** What is picked, in the order picked. */
   value: readonly string[]
   onChange: (value: string[]) => void
-  /** What the options are, for counts and messages, e.g. { one: 'repository', many: 'repositories' }. */
+  /** What the options are called, for counts and messages. */
   itemName: Noun
   /** True while the options are still being fetched. */
   loading?: boolean
@@ -17,10 +17,7 @@ type MultiSelectFieldProps = {
   error?: string | null
 }
 
-// A labelled field for picking several options from a list, styled like TextField. What's picked shows as chips,
-// each with a button to remove it, then a box to type in that filters the list. The list drops down under the field:
-// a checkbox per option, "Select all shown", "Clear selection" and Done. Escape or Done closes it, as does a press
-// outside the field or tabbing out of it.
+// A field for picking several options from a filtered drop-down list.
 export default function MultiSelectField({ label, options, value, onChange, itemName, loading = false, error }: MultiSelectFieldProps) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -49,15 +46,13 @@ export default function MultiSelectField({ label, options, value, onChange, item
   // A press outside the field closes the list, leaving focus where the press landed.
   useOutsidePress(root, open, close)
 
-  // Tabbing out of the field closes the list. A press elsewhere has no relatedTarget: the listener above handles it.
+  // Tabbing out of the field closes the list.
   function onBlur(event: FocusEvent<HTMLDivElement>) {
     if (event.relatedTarget && !root.current?.contains(event.relatedTarget)) close()
   }
 
-  // A press in the field on something that can't take focus itself (a row's name or blank space, the box's empty
-  // space) leaves focus where it is. Otherwise focus would fall to a focusable wrapper around the field (the page's
-  // content area takes focus, for its skip link): onBlur would read that as leaving the field and close the list
-  // before the press's click reached the row. Inputs and buttons still take focus as usual.
+  // Keeps the focus in the field when a press lands on something that can't take it, or the list would close before
+  // the click arrives.
   function onMouseDown(event: MouseEvent<HTMLDivElement>) {
     if (!(event.target as Element).closest('input, button')) event.preventDefault()
   }

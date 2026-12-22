@@ -9,16 +9,14 @@ import { editPolicyHref } from './policyHrefs.ts'
 import { policyLabel, requestOf, type Policy, type PolicyRequest } from './policy.ts'
 import { POLICY_ACTIONS } from './policyFlow.ts'
 
-// A policy has no name: its request (a role, where it applies, asking for an action) is what tells it apart.
+// A policy has no name: its request is what identifies it.
 const POLICY_COLUMNS: readonly Column<Policy>[] = [
   requestColumn('Requested by', ({ role }) => role),
   requestColumn('Applies to', ({ scope }) => scopeLabel(scope)),
   requestColumn('Action', ({ action }) => POLICY_ACTIONS[action]),
 ]
 
-// The policies that apply in a repo (its own roles' and global ones'), searchable and paged, each row opening its Edit
-// Policy page: the Policies tab of the repo's Manage Access page. No way to create one here: a policy is created for a
-// role, from Create Policy beside it (RolePolicyCell.tsx). Kept in this browser for now (see policiesApi.ts).
+// A repo's Policies tab: the policies that apply in it, each opening Edit Policy.
 export default function PolicyList({ repoName }: { repoName: string }) {
   const policies = usePagedSearch((query, page) => searchRepoPolicies(repoName, query, page), { loadInitially: true })
 

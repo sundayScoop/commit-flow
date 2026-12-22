@@ -12,11 +12,7 @@ export type WriteOutcomeMessageProps<Input> = {
   applied: (input: Input) => ReactNode
   /** The change waits for approval (TideCloak governance). Shown with a "Go to Approvals" link. */
   pending: (input: Input) => ReactNode
-  /**
-   * TideCloak refused it until a change request waiting for approval is approved or denied
-   * (isBlockedByPendingChangeRequest): what to do first. Shown, not as an error, with a "Go to Approvals" link. Left
-   * out, it shows as any other error.
-   */
+  /** What to say when another pending change has to be settled first. Left out, it shows as an error. */
   blocked?: (input: Input) => ReactNode
   /** TideCloak answered 409: it exists already. Left out, a 409 shows as any other error. */
   conflict?: (input: Input) => ReactNode
@@ -26,8 +22,7 @@ export type WriteOutcomeMessageProps<Input> = {
   forbidden: string
 }
 
-// How an admin write went: made, waiting for approval, held up by another change waiting for approval, already
-// there, or why it failed.
+// Says how an admin write went.
 export default function WriteOutcomeMessage<Input>({
   state,
   applied,

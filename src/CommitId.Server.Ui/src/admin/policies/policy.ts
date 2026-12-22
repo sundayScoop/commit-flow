@@ -1,26 +1,20 @@
 import { appliesTo, compareScopes, roleLabel, type RoleScope } from '../roles/role.ts'
 import { POLICY_ACTION_IDS, POLICY_ACTIONS, type PolicyAction, type PolicyFlow } from './policyFlow.ts'
 
-// What a policy is in this app, independent of any screen. No React and no network in here.
+// What a policy is, independent of any screen.
 //
-// A policy belongs to the request its flow starts with: someone holding a role, in one repo or globally, asking for an
-// action. When someone holding that role there asks for that action, the policy's flow is what has to happen. So
-// developer in repo a and developer in repo b each have their own policies. A role in one place asks for each action
-// through one policy at most, or it would be unclear which applies, and a policy needs no name: it is known by its
-// request.
+// A policy is a flow, and belongs to the request that starts it: a role, in one repo or globally, asking for an
+// action. Each request has at most one policy, so a policy needs no name.
 
 export type Policy = { id: string; flow: PolicyFlow }
 
 /** A policy to create: the flow it requires (one findProblems has nothing to say about). */
 export type NewPolicy = { flow: PolicyFlow }
 
-/**
- * What a policy is for: a role, where it applies, asking for an action, e.g. developer in repo a asking to sign a git
- * commit.
- */
+/** What a policy is for: a role, in a place, asking for an action. */
 export type PolicyRequest = { role: string; scope: RoleScope; action: PolicyAction }
 
-/** The flow's request: the role that makes it, where, and the action it asks for; null for a flow without one. */
+/** The request a flow starts with, or null if it has none. */
 export function requestOf(flow: PolicyFlow): PolicyRequest | null {
   for (const step of flow.steps) {
     if (step.kind === 'request') return { role: step.role, scope: step.scope, action: step.action }
@@ -28,7 +22,7 @@ export function requestOf(flow: PolicyFlow): PolicyRequest | null {
   return null
 }
 
-/** The flow a new policy for `request` starts as: the request leading straight to Execute, with no approval. */
+/** The flow a new policy starts as: the request leading straight to Execute. */
 export function flowStartingWith(request: PolicyRequest): PolicyFlow {
   const [requestId, executeId] = [crypto.randomUUID(), crypto.randomUUID()]
   return {
@@ -40,7 +34,7 @@ export function flowStartingWith(request: PolicyRequest): PolicyFlow {
   }
 }
 
-/** The policy among `policies` for `request` (the same role, in the same place, asking for the same action), if any. */
+/** The policy for a request, if there is one. */
 export function policyFor(policies: readonly Policy[], { role, scope, action }: PolicyRequest): Policy | undefined {
   return policies.find(policy => {
     const other = requestOf(policy.flow)
@@ -48,7 +42,7 @@ export function policyFor(policies: readonly Policy[], { role, scope, action }: 
   })
 }
 
-/** Does the policy apply to requests in this repo? One for a role within it does, and one for a global role. */
+/** Does the policy apply in this repo? Policies for global roles always do. */
 export function appliesInRepo(policy: Policy, repoName: string): boolean {
   const request = requestOf(policy.flow)
   return request !== null && appliesTo(request.scope, repoName)
@@ -64,7 +58,7 @@ export function requestTakenMessage(request: PolicyRequest): string {
   return `There is already a ${policyLabel(request)}: a role asks for each action through one policy only.`
 }
 
-/** For sorting policies by their request: by role name, where it applies, then action (in POLICY_ACTION_IDS' order). */
+/** Sorts policies by role, place, then action. */
 export function comparePolicies(a: Policy, b: Policy): number {
   const [x, y] = [requestOf(a.flow), requestOf(b.flow)]
   if (!x || !y) return x ? -1 : y ? 1 : 0 // a policy without a request (never saved) last

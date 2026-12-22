@@ -3,8 +3,7 @@ import type { Page, PageRequest } from '../paging.ts'
 import { writeOutcome, type WriteOutcome } from './changeRequests.ts'
 import { getPage } from './getPage.ts'
 
-// Realm roles in TideCloak's admin API. Each function takes the admin client from useTideCloakAdmin().
-// Reading needs view-realm; creating and deleting need manage-realm (both realm-management roles).
+// Realm roles in TideCloak's admin API. Reading needs view-realm; writing needs manage-realm.
 
 /** The fields of TideCloak's RoleRepresentation this app reads. */
 export type RealmRole = {
@@ -13,10 +12,7 @@ export type RealmRole = {
   description?: string
 }
 
-/**
- * Realm roles whose name or description contains `search` (case-insensitive; the server builds a SQL LIKE
- * from it, so '%' and '_' may act as wildcards); an empty search lists every role.
- */
+/** Searches realm roles by name or description; an empty search lists them all. */
 export function searchRealmRoles(admin: HttpClient, search: string, page: PageRequest): Promise<Page<RealmRole>> {
   return getPage<RealmRole>(admin, '/roles', { search: search || undefined, briefRepresentation: true }, page)
 }
@@ -38,10 +34,7 @@ export function getRealmRole(admin: HttpClient, name: string, signal?: AbortSign
   return admin.get<RealmRole>(encodedPath`/roles/${name}`, { signal })
 }
 
-/**
- * Deletes a realm role, by its exact name: whoever holds it loses it. Needs manage-realm. With governance on, it is
- * gone only once its change request is committed.
- */
+/** Deletes a realm role, taking it from everyone who holds it. */
 export async function deleteRealmRole(admin: HttpClient, name: string): Promise<WriteOutcome> {
   return writeOutcome(await admin.send('DELETE', encodedPath`/roles/${name}`))
 }

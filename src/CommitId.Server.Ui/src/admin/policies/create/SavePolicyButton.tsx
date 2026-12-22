@@ -17,10 +17,7 @@ type SavePolicyButtonProps = {
   policy?: Policy
 }
 
-// At the heading's right end: saves the flow as soon as it's clicked, as a new policy or over the edited one, then opens
-// the Roles page, where each role shows its policies. An incomplete flow isn't saved: a modal lists what it still lacks
-// (findProblems in policyFlow.ts). Nor is one that saving refuses (e.g. its role has a policy for that action already): a
-// modal says why.
+// Saves the flow, then goes to the Roles page. If it can't be saved, a modal says why.
 export default function SavePolicyButton({ flow, problems, policy }: SavePolicyButtonProps) {
   const [showProblems, setShowProblems] = useState(false)
   const save = useAction(
@@ -53,8 +50,7 @@ export default function SavePolicyButton({ flow, problems, policy }: SavePolicyB
   )
 }
 
-// What stops the flow being saved yet, one line each. Nothing in the diagram changes while it's open, so the list
-// can't go stale.
+// Lists what the flow still needs before it can be saved.
 function FlowProblemsModal({ problems, onClose }: { problems: readonly FlowProblem[]; onClose: () => void }) {
   return (
     <Modal title="The flow isn't complete yet" onClose={onClose}>

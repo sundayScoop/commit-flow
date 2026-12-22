@@ -9,8 +9,7 @@ import type { ApprovalGroup, ApprovalListItem } from './groupApprovals.ts'
 import { unpackJson } from './unpackJson.ts'
 import type { RowState, useApprovals } from './useApprovals.ts'
 
-// The Approvals page's table: a row per change request, and a row per group of them (see groupApprovals.ts) that
-// opens to show its requests, each with its own row.
+// The Approvals page's table: a row per change request, or per group of them.
 
 /** What the table needs from useApprovals(): rows' states, selection, and the actions. */
 export type TableActions = Pick<
@@ -51,7 +50,7 @@ export default function ApprovalTable({ items, count, actions }: {
   )
 }
 
-// Ticks every row, or unticks them all once every row is ticked. Shows a dash (indeterminate) while only some are.
+// Ticks or unticks every row.
 function SelectAllBox({ count, actions }: { count: number; actions: TableActions }) {
   const ticked = actions.selection.length
   const all = ticked > 0 && ticked === count
@@ -66,8 +65,7 @@ function SelectAllBox({ count, actions }: { count: number; actions: TableActions
   )
 }
 
-// A group's row, standing for all its requests: what they do together, and approving or denying them all. Opened,
-// each request follows it in a row of its own.
+// A group's row, which opens to show its requests.
 function GroupRows({ group, actions }: { group: ApprovalGroup; actions: TableActions }) {
   const { title, members } = group
   const [open, setOpen] = useState(false)
@@ -80,7 +78,7 @@ function GroupRows({ group, actions }: { group: ApprovalGroup; actions: TableAct
   const failed = states.filter(state => state.status === 'failed').length
   const ticked = members.filter(actions.isSelected).length
   const allTicked = ticked === members.length
-  // When some of its requests didn't go through, the closed group says so; once opened, each request's row says why.
+  // A closed group says when some of its requests failed; opened, each row says why.
   const showFailed = failed > 0 && !open
 
   return (
@@ -186,8 +184,7 @@ function ApprovalRow({ approval, actions, inGroup = false }: { approval: Approva
           onCancelDeny={() => actions.cancelDeny(approval)}
         />
       </tr>
-      {/* Why the last approve or deny failed: across the table under the row, like the details below, so a long
-          message never widens the buttons' column. */}
+      {/* Why the last approve or deny failed, in a row of its own. */}
       {state.status === 'failed' && (
         <tr className={rowClass('row-details', detailsOpen && 'row-expanded')}>
           <td colSpan={COLUMN_COUNT}>
@@ -195,8 +192,7 @@ function ApprovalRow({ approval, actions, inGroup = false }: { approval: Approva
           </td>
         </tr>
       )}
-      {/* A row of its own, across the table, so opening it never resizes the columns. It shows the whole request
-          as TideCloak holds it: approving applies all of it, not just the part the table shows. */}
+      {/* The whole request, as approving applies all of it, not just the part the table shows. */}
       {detailsOpen && (
         <tr id={detailsId} className={rowClass('row-details')}>
           <td colSpan={COLUMN_COUNT}>
@@ -223,8 +219,7 @@ type ApproveDenyCellProps = {
   onCancelDeny: () => void
 }
 
-// The last cell of a request's row or a group's: Approve and Deny, or, once Deny is pressed, its question with Deny
-// and Cancel.
+// Approve and Deny, asking first before a deny.
 function ApproveDenyCell({ label, denyQuestion, approving, denying, onApprove, onAskToDeny, onDeny, onCancelDeny }: ApproveDenyCellProps) {
   const busy = approving || denying
   return (
@@ -263,8 +258,7 @@ function ApproveDenyCell({ label, denyQuestion, approving, denying, onApprove, o
   )
 }
 
-// A row's checkbox. `partlyTicked`: a dash (indeterminate), for a box standing for several of which only some are
-// ticked.
+// A row's checkbox. `partlyTicked` shows a dash, for a box standing for several.
 function TickBox({ label, ticked, partlyTicked = false, disabled, onChange }: {
   label: string
   ticked: boolean

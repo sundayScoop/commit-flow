@@ -24,10 +24,7 @@ import RolesBackLink from './RolesBackLink.tsx'
 import { changeRoleRepos, deleteRoles, getRole, type RoleWrite } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
-// The page at /admin-dashboard/roles/repo/<name> or /admin-dashboard/roles/global/<name>, opened from a role's row on
-// the Roles page (see roleHrefs.ts). It shows the role's name and description, which can't be
-// changed. For a role in specific repositories, it changes which repos the role is in. Any role can be deleted. Under
-// that, its policies, each to manage (RolePoliciesSection).
+// The Edit Role page: change the repos a role is in, delete it, or manage its policies.
 export default function EditRolePage({ role }: { role: RoleKey }) {
   return (
     <main className="page">
@@ -40,8 +37,7 @@ export default function EditRolePage({ role }: { role: RoleKey }) {
   )
 }
 
-// Loads the role, shows it to edit, and says how the last save or delete went. After either, the role is loaded
-// again, so the form starts over from what TideCloak now has.
+// Loads the role, and reloads it after each save or delete.
 function EditRole({ role }: { role: RoleKey }) {
   const current = useAdminLoad((admin, signal) => getRole(admin, role, signal))
   const [writes, setWrites] = useState<RoleWrite[] | null>(null)
@@ -98,8 +94,7 @@ type EditRoleFormProps = {
   result: ReactNode
 }
 
-// The role's name and description, shown but not changed; for a role in specific repositories, the repos it's in, to
-// change and save; and Delete. Both Save and Delete ask first, saying what will happen.
+// The role's details and repos, with Save and Delete, which both ask first.
 function EditRoleForm({ role, current, saving, deleting, onSave, onDelete, result }: EditRoleFormProps) {
   const form = useForm<{ repos: readonly string[] }>({ repos: reposOf(current) }, ({ repos }) => ({ repos: validatePicks(repos) }))
   const [asking, setAsking] = useState<'save' | 'delete' | null>(null)

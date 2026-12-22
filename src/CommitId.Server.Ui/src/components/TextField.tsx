@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'value' | 'onChange'> & {
   label: string
-  /** Keep the label for screen readers only, where the context makes the field plain (e.g. a modal's title). */
+  /** Keep the label for screen readers only. */
   hideLabel?: boolean
   value: string
   /** Left out for a field shown but not edited (pass readOnly too). */
@@ -13,8 +13,7 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'value'
   trailing?: ReactNode
 }
 
-// A labelled text input with its error message wired up for screen readers.
-// Any other input attribute (name, autoComplete, onBlur...) passes straight through.
+// A labelled text input with its error message. Other input attributes pass straight through.
 export default function TextField({ label, hideLabel = false, value, onChange, error, trailing, ...inputProps }: TextFieldProps) {
   const id = useId()
   const errorId = `${id}-error`

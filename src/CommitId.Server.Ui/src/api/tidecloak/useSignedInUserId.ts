@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTideCloak } from '@tidecloak/react'
 
-/**
- * The TideCloak user id of whoever is signed in (their access token's `sub`), or null while signed out or not yet
- * known. For the UI only, e.g. to stop admins deleting themselves; the server never trusts it.
- */
+/** The signed-in user's id, or null. For the UI only; the server never trusts it. */
 export function useSignedInUserId(): string | null {
   const { authenticated, getToken } = useTideCloak()
   const [id, setId] = useState<string | null>(null)
@@ -26,7 +23,7 @@ export function useSignedInUserId(): string | null {
   return authenticated ? id : null
 }
 
-// The `sub` claim of a JWT, read without checking the signature (the server checks it on every request).
+// Reads a JWT's `sub` claim without checking the signature, which is the server's job.
 function subjectOf(token: string | null): string | null {
   const payload = token?.split('.')[1]
   if (!payload) return null

@@ -7,8 +7,7 @@ import RepoRoleList from '../roles/RepoRoleList.tsx'
 /** What every tab of the page is given: the repo it is about. */
 export type ManageAccessTabProps = { repoName: string }
 
-// The page's tabs, in display order; the first one opens by default. Each opens at
-// /admin-dashboard/manage-access/<repo>#<id>, and shows how many things it lists.
+// The page's tabs, in order; the first opens by default.
 const TABS = [
   { id: 'roles', label: 'Roles', Component: RepoRoleList, Badge: RepoRoleCount },
   { id: 'policies', label: 'Policies', Component: PolicyList, Badge: PolicyCount },

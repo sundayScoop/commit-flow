@@ -1,10 +1,7 @@
 import LineIcon, { type IconName } from '../../../components/LineIcon.tsx'
 import { isGate, type StepKind } from '../policyFlow.ts'
 
-// A kind of step's mark: a small icon, or a gate's operator, in a square edged in the kind's colour (the
-// step-kind-<kind> classes in app.css). The same on its card in Add a step (StepSummary) and on its box in the
-// diagram (StepNode), so the two read as one. Decorative, so hidden from screen readers: the kind's
-// name is always beside it.
+// A kind of step's icon, or a gate's operator, the same wherever the kind is shown.
 export default function StepMark({ kind }: { kind: StepKind }) {
   return (
     <span className="step-mark" aria-hidden="true">

@@ -11,8 +11,7 @@ type RolePolicyCellProps = {
   policies: readonly Policy[]
 }
 
-// A table of roles' cell for one role and action (rolePolicyColumns.tsx): a chip for the role's policy in each place it
-// applies, as it has its own in each. Each chip names its place when there are several.
+// A table cell with a role's policies for one action, one per place it applies.
 export default function RolePolicyCell({ role, action, policies }: RolePolicyCellProps) {
   return (
     <span className="policy-chips">
@@ -35,9 +34,7 @@ type PolicyChipProps = {
   place: string | null
 }
 
-// If there's a policy for the request, how many approvals it needs ("1 approval required"), opening Edit Policy. If not,
-// "Create Policy", opening that page with its flow starting from that request. Above the row's own link, where a row
-// opens a page (app.css), so the chip is what's clicked. Each names its policy for screen readers, as a table has many.
+// A link to a policy, saying how many approvals it needs, or to create it if there's none.
 function PolicyChip({ request, policies, place }: PolicyChipProps) {
   const policy = policyFor(policies, request)
   const prefix = place && `${place}: `

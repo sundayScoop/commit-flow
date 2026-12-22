@@ -3,13 +3,9 @@ import { roleKeyText } from '../roles/role.ts'
 import { scopesOf, type Approval, type RoleChange } from './approval.ts'
 import type { ApprovalGrouping } from './groupApprovals.ts'
 
-// Groupings of requests that change one of the app's roles (see roles/role.ts). Add Role and Edit Role file one
-// request per repository: these show them as one.
+// Groupings for role changes, which are filed as one request per repository.
 
-/**
- * A role being put in repositories: its new realm roles, by the role's GUID, which each new one's description
- * carries. "Create role developer" for a new role, "Add 2 repos to role developer" for one that exists.
- */
+/** A role being added to repositories. */
 export const roleAdditions: ApprovalGrouping = {
   id: 'role-additions',
   groupOf: approval => {
@@ -23,10 +19,7 @@ export const roleAdditions: ApprovalGrouping = {
   },
 }
 
-/**
- * A role being taken out of repositories: its realm roles being deleted, by the role's name (and kind: in specific
- * repositories, or global). "Remove 2 repos from role developer".
- */
+/** A role being removed from repositories. */
 export const roleRemovals: ApprovalGrouping = {
   id: 'role-removals',
   groupOf: approval => {

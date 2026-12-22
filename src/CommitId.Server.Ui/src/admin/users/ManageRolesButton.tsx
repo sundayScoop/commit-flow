@@ -20,9 +20,7 @@ import { assignRole, listUserRoleNames } from './userRolesApi.ts'
 // Roles per page in the modal: few enough that it fits on the screen without scrolling.
 const ROLE_PAGE_SIZE = 8
 
-// A row's "Manage Roles" button, and the modal it opens: find roles, within a repo or global, and give them to the
-// user; a role the user has already says so instead. The modal stays open, so several can be given in a row; one
-// waiting for approval comes with a way to the Approvals page.
+// Opens a modal to find roles and give them to a user.
 export default function ManageRolesButton({ user }: { user: TideCloakUser }) {
   const [open, setOpen] = useState(false)
 
@@ -47,15 +45,13 @@ function ManageRolesModal({ user, onClose }: { user: TideCloakUser; onClose: () 
   const roles = useAdminSearch(searchRoles, { pageSize: ROLE_PAGE_SIZE })
   // Roles the user had when the modal opened, by realm role name: their rows don't offer Assign.
   const held = useAdminLoad((admin, signal) => listUserRoleNames(admin, user.id, signal))
-  // Roles given while the modal is open, by realm role name, so their row says how it went instead of offering
-  // Assign again.
+  // Roles given while the modal is open, so their rows say how it went.
   const [assigned, setAssigned] = useState<ReadonlyMap<string, WriteOutcome>>(new Map())
   const assign = useAdminAction((admin, role: Role) => assignRole(admin, user.id, role), {
     onDone: (outcome, role) => setAssigned(previous => new Map(previous).set(role.realmRoleName, outcome)),
   })
 
-  // An Assign button; or, if the user has the role, or was given it here, that they have it or how giving it went.
-  // Assign waits for the user's roles to load, so it isn't offered for one they have.
+  // A role's Assign button, or its status if the user has it.
   function action(role: Role) {
     const outcome = assigned.get(role.realmRoleName)
     const hadIt = held.state.status === 'loaded' && held.state.data.has(role.realmRoleName)

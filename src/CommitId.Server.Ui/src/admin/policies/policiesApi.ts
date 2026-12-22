@@ -11,18 +11,12 @@ import {
 } from './policy.ts'
 import { findProblems } from './policyFlow.ts'
 
-// PLACEHOLDER: until policies have a server, they are kept in this browser's localStorage, so each browser has its
-// own. The functions are shaped like a real API module's (async, paged, refusing what the rules refuse), so moving
-// to a server means rewriting this file only: give them the client as their first argument (as reposApi.ts does),
-// and pass it in where they are called (PolicyList, usePolicies, the policy editor's pages, createRole in
-// roles/rolesApi.ts).
+// PLACEHOLDER: policies are kept in this browser's localStorage until they have a server. The functions are shaped
+// like a real API module's, so moving to a server should mostly mean rewriting this file.
 
 const STORAGE_KEY = 'commitid.role-policies'
 
-/**
- * The policies that apply in a repo (appliesInRepo) whose request's role name contains `query` (case-insensitive), in
- * comparePolicies' order; an empty query lists them all.
- */
+/** Searches the policies that apply in a repo, by role name. */
 export async function searchRepoPolicies(repoName: string, query: string, page: PageRequest): Promise<Page<Policy>> {
   const needle = query.toLowerCase()
   const matches = readPolicies()
@@ -32,7 +26,7 @@ export async function searchRepoPolicies(repoName: string, query: string, page: 
   return pageOf(matches, page)
 }
 
-/** Why createPolicy refused a policy: its request (that role, there, asking for that action) has a policy already. */
+/** Thrown when a request has a policy already. */
 export class RequestTakenError extends Error {
   constructor(request: PolicyRequest) {
     super(requestTakenMessage(request))
@@ -50,10 +44,7 @@ export async function getPolicy(id: string): Promise<Policy | null> {
   return readPolicies().find(policy => policy.id === id) ?? null
 }
 
-/**
- * Creates a policy. Rejects one with an incomplete flow, and with a RequestTakenError one whose request (its role
- * asking for its action) has a policy already.
- */
+/** Creates a policy, if its flow is complete and its request has none yet. */
 export async function createPolicy(policy: NewPolicy): Promise<Policy> {
   const policies = readPolicies()
   const created: Policy = { id: crypto.randomUUID(), ...checked(policy, policies) }
@@ -61,10 +52,7 @@ export async function createPolicy(policy: NewPolicy): Promise<Policy> {
   return created
 }
 
-/**
- * Replaces a policy's flow with this one. Rejects what createPolicy rejects (its request may be the one it had, but
- * no other policy's), and a policy that's no longer there.
- */
+/** Replaces a policy's flow, under the same rules as creating one. */
 export async function updatePolicy({ id, ...policy }: Policy): Promise<Policy> {
   const policies = readPolicies()
   if (!policies.some(existing => existing.id === id)) throw new Error('That policy is no longer there.')
@@ -73,7 +61,7 @@ export async function updatePolicy({ id, ...policy }: Policy): Promise<Policy> {
   return updated
 }
 
-// The policy to save; throws if its flow is incomplete, or its request is one of `others`' already.
+// The policy to save; throws if it breaks a rule.
 function checked({ flow }: NewPolicy, others: readonly Policy[]): NewPolicy {
   const incomplete = findProblems(flow)[0]?.message
   if (incomplete) throw new Error(incomplete)

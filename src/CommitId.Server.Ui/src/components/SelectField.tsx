@@ -11,8 +11,7 @@ type SelectFieldProps<V extends string> = Omit<SelectHTMLAttributes<HTMLSelectEl
   error?: string | null
 }
 
-// A labelled dropdown, styled like TextField. Typed by its values, so onChange gets one of them, not any string.
-// Any other select attribute (name, disabled...) passes straight through.
+// A labelled dropdown, typed by its values. Other select attributes pass straight through.
 export default function SelectField<V extends string>({ label, value, options, onChange, error, ...selectProps }: SelectFieldProps<V>) {
   const id = useId()
   const errorId = `${id}-error`

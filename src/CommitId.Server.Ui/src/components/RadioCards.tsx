@@ -16,9 +16,7 @@ type RadioCardsProps<V extends string> = {
   onChange: (value: V) => void
 }
 
-// A labelled choice of one option among a few, each shown as a card with a line saying what it means. Native radio
-// buttons inside, so the arrow keys and screen readers work as they do on any radio group. Typed by its values, so
-// onChange gets one of them, not any string.
+// Picks one of a few options, each explained on a card.
 export default function RadioCards<V extends string>({ label, options, value, onChange }: RadioCardsProps<V>) {
   const labelId = useId()
   const name = useId()

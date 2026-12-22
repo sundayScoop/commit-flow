@@ -17,9 +17,7 @@ type TabsProps<Id extends string> = {
   onSelect: (id: Id) => void
 }
 
-// Accessible tabs (WAI-ARIA tabs pattern, automatic activation): arrow keys, Home and End move between
-// tabs and select them; only the selected panel is rendered.
-// Controlled: the caller owns the selected id, so it can keep it in state, the URL, or anywhere else.
+// Accessible tabs with keyboard support. The caller owns which one is selected.
 export default function Tabs<Id extends string>({ label, items, selectedId, onSelect }: TabsProps<Id>) {
   const tabRefs = useRef(new Map<Id, HTMLButtonElement>())
   const selected = items.find(item => item.id === selectedId) ?? items[0]

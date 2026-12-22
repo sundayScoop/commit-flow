@@ -17,15 +17,11 @@ type DataTableProps<Row> = {
   columns: readonly Column<Row>[]
   /** Buttons for a row (e.g. Delete), in a last column of their own at the right end. */
   actions?: (row: Row) => ReactNode
-  /**
-   * Makes each row open a page: a click anywhere on it follows the link, and an arrow at its right end says so.
-   * Keyboard and screen reader users reach the row as a link named by `label`.
-   */
+  /** Makes each row a link to a page. */
   rowLink?: (row: Row) => RowLink
 }
 
-// A table of rows, one column per entry in `columns`. To add a column, add an entry; to add a row button, return
-// it from `actions`; to make rows open a page, give `rowLink`.
+// A table, described by its columns, with optional row buttons and row links.
 export default function DataTable<Row>({ rows, rowKey, columns, actions, rowLink }: DataTableProps<Row>) {
   return (
     <table className="table">
@@ -58,8 +54,7 @@ export default function DataTable<Row>({ rows, rowKey, columns, actions, rowLink
   )
 }
 
-// The row's link: no visible text of its own, but stretched over the whole row (app.css, .row-link-target), so the
-// row is what's clicked; the row shows its focus.
+// The row's link, stretched over the whole row by app.css.
 function RowLinkAnchor({ link }: { link: RowLink }) {
   return (
     <a className="row-link-target" href={link.href}>

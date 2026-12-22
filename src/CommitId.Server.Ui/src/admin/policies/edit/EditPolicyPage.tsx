@@ -4,9 +4,7 @@ import RolesBackLink from '../../roles/RolesBackLink.tsx'
 import PolicyEditorPage from '../create/PolicyEditorPage.tsx'
 import { getPolicy } from '../policiesApi.ts'
 
-// The page at /admin-dashboard/policies/<id>, opened from a role's policy for an action (RolePolicyCell.tsx,
-// ManagePolicyLink.tsx), or from a row of a repo's Policies tab (PolicyList.tsx): the policy's flow, in the same editor
-// as Create Policy, to change and save over it.
+// The Edit Policy page: loads a policy and opens it in the editor.
 export default function EditPolicyPage({ id }: { id: string }) {
   const { state } = useLoad(() => getPolicy(id), { loadInitially: true })
 

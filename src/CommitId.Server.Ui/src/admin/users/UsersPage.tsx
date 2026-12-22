@@ -11,20 +11,18 @@ import DeleteUserButton from './DeleteUserButton.tsx'
 import TideLinkCell from './TideLinkCell.tsx'
 import UserTable, { type UserColumn } from './UserTable.tsx'
 
-// The Users page's own columns: whether each user has linked a Tide account, or a link for them to do it; and
-// giving them roles, which is how a user reaches a repo.
+// The Users page's own columns: the Tide link, and roles.
 const USERS_PAGE_COLUMNS: readonly UserColumn[] = [
   { header: 'Tide', cell: user => <TideLinkCell user={user} /> },
   { header: 'Roles', cell: user => <ManageRolesButton user={user} /> },
 ]
 
-// The page at /admin-dashboard/users, from the side menu: the users in TideCloak, paged, and searchable by name,
-// username or email; a link to add one (AddUserPage), giving them roles, and deleting them.
+// The Users page: find, add and delete users, and give them roles.
 export default function UsersPage() {
   const users = useAdminSearch(searchUsers)
   const signedInUserId = useSignedInUserId()
 
-  // A change waiting for approval doesn't show in the list yet, so only an applied one is worth reloading for.
+  // A change waiting for approval isn't in the list yet, so there's nothing to reload.
   function reloadIfApplied(outcome: WriteOutcome) {
     if (outcome === 'applied') users.reload()
   }

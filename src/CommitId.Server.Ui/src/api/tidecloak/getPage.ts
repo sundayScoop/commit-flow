@@ -1,11 +1,7 @@
 import type { HttpClient, QueryParams } from '../httpClient.ts'
 import type { Page, PageRequest } from '../paging.ts'
 
-/**
- * GETs one page of a TideCloak list. Its list endpoints page with `first` (offset) and `max` (limit) and
- * mostly have no count, so this asks for one item more than `max`: whether it comes back says if there is
- * a next page.
- */
+/** Gets one page of a TideCloak list. There's no total count, so it asks for one extra item to see if there's more. */
 export async function getPage<T>(
   admin: HttpClient,
   path: string,

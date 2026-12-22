@@ -19,11 +19,11 @@ import LoginPage from './pages/LoginPage.tsx'
 import { route } from './routing/route.ts'
 
 /**
- * Every page of the app. To add one: add an entry here, then (if it belongs in the side menu) a link in
- * layout/navigation.ts. Link to it with href() from routing/href.ts, which only accepts paths listed here.
+ * Every page of the app. To add one, add an entry here, and a link in layout/navigation.ts if it belongs in the
+ * menu.
  *
- * Pages need a signed-in user and sit beside the side menu, unless the entry says otherwise. A `:name` segment
- * is a parameter, passed to `render` decoded; so is the query string, as its second argument.
+ * Pages need a signed-in user and show the side menu, unless the entry says otherwise. `render` is given the path's
+ * `:name` parameters and the query string.
  */
 export const ROUTES = [
   route({ path: '/', access: 'public', layout: 'none', render: () => <LandingPage /> }),
@@ -37,7 +37,7 @@ export const ROUTES = [
   route({ path: '/admin-dashboard/users/new', render: () => <AddUserPage /> }),
   route({ path: '/admin-dashboard/approvals', render: () => <ApprovalsPage /> }),
   route({ path: '/admin-dashboard/roles', render: () => <RolesPage /> }),
-  // ?repo=<name>: opened from that repo's Roles tab, which the back link returns to; the form picks it (roleHrefs.ts).
+  // ?repo=<name>: the repo it was opened from.
   route({ path: '/admin-dashboard/roles/new', render: (_, query) => <AddRolePage fromRepo={openedFromRepo(query)} /> }),
   route({
     path: '/admin-dashboard/roles/repo/:name',
@@ -47,8 +47,7 @@ export const ROUTES = [
     path: '/admin-dashboard/roles/global/:name',
     render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
-  // ?role=<name>&repo=<name>&action=<action>, no repo for a global role: the request the new policy's flow starts with
-  // (policyHrefs.ts).
+  // ?role=<name>&repo=<name>&action=<action>: the request the policy is for. No repo means a global role.
   route({
     path: '/admin-dashboard/policies/new',
     render: (_, query) => <CreatePolicyPage request={requestFromQuery(query)} />,

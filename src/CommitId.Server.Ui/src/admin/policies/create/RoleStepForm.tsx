@@ -16,8 +16,7 @@ type RoleStepFormProps = {
   onBack: () => void
 }
 
-// Sets up a step made by someone holding a role, in place of the buttons in Add a step (AddStepPanel): which role, and
-// the button that adds it, greyed until one is picked.
+// Sets up a step made by someone holding a role: which role, then add it.
 export default function RoleStepForm({ kind, roles, onAdd, onBack }: RoleStepFormProps) {
   const [role, setRole] = useState('')
   // Whether adding was tried with no role picked: says what's missing, until one is.

@@ -1,5 +1,4 @@
-// A thin indeterminate progress bar: something is loading, with no telling how far along it is.
-// Sized by its container; see .loading-bar in app.css.
+// A bar showing that something is loading.
 export default function LoadingBar() {
   return (
     <div className="loading-bar" role="progressbar" aria-label="Loading">

@@ -6,7 +6,7 @@ export type OptionGroup = { label: string; options: readonly string[] }
 
 type RadioListFieldProps = {
   label: string
-  /** The groups, top to bottom; one with nothing to show is left out. An option is in one group only. */
+  /** The groups, top to bottom. An option is in one group only. */
   groups: readonly OptionGroup[]
   /** The picked option, or '' for none. */
   value: string
@@ -17,9 +17,8 @@ type RadioListFieldProps = {
   autoFocus?: boolean
 }
 
-// A labelled choice of one option from a list in groups, with a box above it that filters the list as you type. Native
-// radio buttons, so the arrow keys and screen readers work as they do on any radio group. To pick several, use
-// MultiSelectField; for a few options that need explaining, RadioCards.
+// Picks one option from a filtered list in groups. For several, use MultiSelectField; for a few that need
+// explaining, RadioCards.
 export default function RadioListField({
   label,
   groups,

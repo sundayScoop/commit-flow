@@ -1,11 +1,6 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
 
-/**
- * While `active`, calls `onOutsidePress` when a press (mouse, touch or pen) lands outside `ref`'s element: how a
- * dropdown closes when the user moves on. Focus is left where the press landed.
- *
- *   useOutsidePress(anchor, open, () => setOpen(false))
- */
+/** While `active`, calls `onOutsidePress` when a press lands outside `ref`, e.g. to close a dropdown. */
 export function useOutsidePress(ref: RefObject<HTMLElement | null>, active: boolean, onOutsidePress: () => void) {
   const pressedOutside = useEffectEvent(onOutsidePress)
 

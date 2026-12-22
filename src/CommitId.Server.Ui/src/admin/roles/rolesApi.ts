@@ -24,43 +24,29 @@ import {
   type RoleScope,
 } from './role.ts'
 
-// Roles, within a repository or global (see role.ts). Screens call these, never the role API directly. `admin` is
-// the client from useTideCloakAdmin().
+// Finding, creating and deleting roles. Screens call these, never the realm role API directly.
 
-/**
- * How creating or deleting one role's realm role went. 'exists': creating found one by that name already, so
- * nothing was done. Never thrown: every outcome, failures included, comes back as one of these.
- *
- * `defaultPolicy`, for a role created whose name comes with a policy (policies/defaultPolicies.ts): how adding it went.
- */
+/** How creating or deleting one realm role went. Failures are returned, never thrown. */
 export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultPolicy?: DefaultPolicyResult } & (
   | { outcome: WriteOutcome }
   | { outcome: 'exists' }
   | { outcome: 'failed'; error: unknown }
 )
 
-/** How adding a role's default policy went. 'exists': the role has a policy there already, which stays. */
+/** How adding a role's default policy went. */
 export type DefaultPolicyResult =
   | { outcome: 'added' | 'exists' }
   | { outcome: 'failed'; error: unknown }
 
 /**
- * The realm roles this app's are among: the roles within repositories ("repo::<repo>::<role>"), and global roles
- * ("g-repo::<role>"). Each comes with its TideCloak id; rolesIn and existingRoleFrom (role.ts) read which are roles.
- *
- * One search finds them all: TideCloak matches `search` anywhere in a name, and "repo::" is in every one of these
- * ("g-repo::" has it too). Searching for "g-repo::" as well would list each global role twice.
+ * Every realm role that could be one of the app's. "repo::" is in the global names too, so one search finds both
+ * kinds.
  */
 export function listAppRealmRoles(admin: HttpClient, signal?: AbortSignal): Promise<RealmRole[]> {
   return listRolesMatching(admin, 'repo::', signal)
 }
 
-/**
- * The roles within a repo (developer, qa, ...; not the global ones) whose name starts with `query`
- * (case-insensitive), in reading order (compareRoles); an empty query lists them all. Each is a group of its one realm
- * role in this repo (groupRoles), as the Roles page lists roles. Fetches every match and pages here, as TideCloak's
- * search also matches descriptions and other repos' roles.
- */
+/** Searches a repo's own roles, by the start of their name. Paged here, as TideCloak's search matches too much. */
 export async function searchRepoRoles(
   admin: HttpClient,
   repoName: string,
@@ -70,12 +56,12 @@ export async function searchRepoRoles(
   return pageOf(await repoRolesStartingWith(admin, repoName, query, page.signal), page)
 }
 
-/** Every role within a repo (not the global ones), in reading order: what searchRepoRoles lists for an empty query. */
+/** Every role a repo has of its own. */
 export function listRepoRoles(admin: HttpClient, repoName: string, signal?: AbortSignal): Promise<RoleGroup[]> {
   return repoRolesStartingWith(admin, repoName, '', signal)
 }
 
-// The roles within a repo whose name starts with `query` (case-insensitive), as groups (see searchRepoRoles).
+// A repo's own roles whose name starts with `query`.
 async function repoRolesStartingWith(
   admin: HttpClient,
   repoName: string,
@@ -88,12 +74,7 @@ async function repoRolesStartingWith(
   return groupRoles(roles)
 }
 
-/**
- * Every role, within repos or global, as one group of all its realm roles (groupRoles): developer in repos c and d is
- * one. Those whose name, or the name of a repo they're in, starts with `query` (case-insensitive), in reading order;
- * an empty query lists them all. Given `repoName`, only the roles within that repo, not the global ones. For the
- * Roles page (RolesPage.tsx).
- */
+/** Searches every role, one entry per role, by the start of its name or a repo's; within `repoName` if given. */
 export async function searchRoleGroups(
   admin: HttpClient,
   query: string,
@@ -108,11 +89,7 @@ export async function searchRoleGroups(
   return pageOf(groups, page)
 }
 
-/**
- * Every realm role within any repo or global, each on its own, whose name or repo starts with `query`
- * (case-insensitive), in reading order (compareRoles); an empty query lists them all. For picking a role to give
- * someone (users/ManageRolesButton.tsx): a user is given a role in one repo at a time.
- */
+/** Searches roles one place at a time, for giving them to a user. */
 export async function searchRoles(admin: HttpClient, query: string, page: PageRequest): Promise<Page<Role>> {
   const prefix = query.toLowerCase()
   const roles = await listAppRoles(admin, page.signal)
@@ -129,26 +106,14 @@ function startsWithQuery(name: string, scopes: readonly RoleScope[], prefix: str
   return [name, ...repoNamesIn(scopes)].some(each => each.toLowerCase().startsWith(prefix))
 }
 
-/**
- * The roles that can act on a request made in `scope` (rolesActingIn), by name: what a policy's approvals pick from.
- *
- * TideCloak can search realm roles by name, but a role's name sits behind repo::<repo>:: or g-repo::, so this fetches
- * every role and narrows them here.
- */
+/** The roles that can act on a request made in `scope`, for a policy's approvals. */
 export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, signal?: AbortSignal): Promise<NamedRole[]> {
   return rolesActingIn(await listAppRoles(admin, signal), scope)
 }
 
 /**
- * Creates a role of one name in each place asked (a repo, or global), each described as given, or with its automatic
- * description when that's empty (automaticRoleDescription), then the role's GUID (see role.ts). Each is its own
- * request: with governance on, its own change request, existing only once approved. One failing doesn't stop the
- * others. The name must be valid (see validateRoleName). A role that existed already is left as it is.
- *
- * The GUID is the role's own if it exists already, e.g. in other repositories, so it stays one role across them: one
- * search before creating. Otherwise it's a new one.
- *
- * A role whose name comes with a policy gets one in each place it's created (createRole).
+ * Creates a role in each place asked, with its default policy if it has one. A role that exists elsewhere keeps its
+ * GUID. One failure doesn't stop the others.
  */
 export async function createRoles(admin: HttpClient, { name, description, scopes }: NewRoles): Promise<RoleWrite[]> {
   const kind = scopes.every(scope => scope.kind === 'repo') ? 'repo' : 'global'
@@ -156,16 +121,13 @@ export async function createRoles(admin: HttpClient, { name, description, scopes
   return Promise.all(scopes.map(scope => createRole(admin, { name, description, guid }, scope)))
 }
 
-/**
- * The realm roles behind a role (see RoleKey), in reading order: one per repository that has it, or the global one.
- * None if it doesn't exist. One search finds them: each one's name ends "::<name>".
- */
+/** The realm roles behind a role; none if it doesn't exist. */
 export async function getRole(admin: HttpClient, { name, kind }: RoleKey, signal?: AbortSignal): Promise<ExistingRole[]> {
   return rolesIn(await listRolesMatching(admin, ROLE_NAME_SEPARATOR + name, signal))
     .filter(role => role.name === name && role.scope.kind === kind)
 }
 
-/** A role's realm roles to create and delete (changeRoleRepos), with what the created ones are made with. */
+/** What to change about where a role is. */
 export type RoleRepoChanges = {
   name: string
   /** The description written for the role, or '' for each realm role's automatic one. */
@@ -178,12 +140,7 @@ export type RoleRepoChanges = {
   remove: readonly Role[]
 }
 
-/**
- * Puts a role in more repositories and takes it out of others: creates its realm role in each repository in `add`,
- * described as given (or automatically, when that's empty) and with the role's GUID, and deletes each of `remove`
- * (whoever holds one loses it). Each is its own request, all at once; one failing doesn't stop the others. A
- * role whose name comes with a policy gets one in each repository it's put in (createRole).
- */
+/** Adds a role to some repositories and removes it from others. One failure doesn't stop the others. */
 export function changeRoleRepos(admin: HttpClient, { name, description, guid, add, remove }: RoleRepoChanges): Promise<RoleWrite[]> {
   return Promise.all([
     ...add.map(repoName => createRole(admin, { name, description, guid }, { kind: 'repo', repoName })),
@@ -191,17 +148,15 @@ export function changeRoleRepos(admin: HttpClient, { name, description, guid, ad
   ])
 }
 
-/** Deletes these roles' realm roles (whoever holds one loses it), all at once; one failing doesn't stop the others. */
+/** Deletes these realm roles. One failure doesn't stop the others. */
 export function deleteRoles(admin: HttpClient, roles: readonly Role[]): Promise<RoleWrite[]> {
   return Promise.all(roles.map(role => deleteRole(admin, role)))
 }
 
-// What each of a role's realm roles is made with: the description written for the role ('' for each one's
-// automatic description), and the role's GUID.
+// What each of a role's realm roles is made with.
 type RoleToMake = { name: string; description: string; guid: string }
 
-// Creates the role in one place, and there the policy its name comes with, if any: also when it's waiting for approval, so
-// the policy is ready when the role is approved.
+// Creates a role in one place. Its default policy is added even if the role awaits approval, so it's ready in time.
 async function createRole(admin: HttpClient, { name, description, guid }: RoleToMake, scope: RoleScope): Promise<RoleWrite> {
   const role = roleIn(name, scope)
   try {

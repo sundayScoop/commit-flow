@@ -2,8 +2,7 @@ import { usePendingCount } from './usePendingCount.ts'
 
 type Urgency = 'low' | 'medium' | 'high'
 
-// The count on the Approvals link in the side menu: how many changes are waiting for approval, coloured by how
-// big the pile is. Hidden at zero, and while the count is unknown.
+// The number of changes waiting for approval, on the Approvals menu link.
 export default function ApprovalsBadge() {
   const count = usePendingCount()
   if (!count) return null

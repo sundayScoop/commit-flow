@@ -1,11 +1,6 @@
-// What a repository's name can be, independent of any screen. No React and no network in here.
-//
-// Repositories are kept in CommitId.Server's database (api/commitid/repos.ts). Users reach one through
-// a role, one within it (developer, qa, ...: realm roles "repo::<repo>::<role>") or a global one
-// ("g-repo::<role>"). See roles/role.ts, which owns every kind of role.
+// What a repository's name can be, independent of any screen.
 
-// Letters, digits, '.', '_' and '-': the characters Git hosts accept in a repository name. No ':', so a role's
-// "repo::<repo>::<role>" (roles/role.ts) can't be read two ways.
+// What Git hosts accept in a name. No ':', which separates the parts of a role's name (roles/role.ts).
 const NAME_CHARS = /^[A-Za-z0-9._-]+$/
 
 /** Why `name` is not a usable repository name, or null if it is. Expects a trimmed name. */

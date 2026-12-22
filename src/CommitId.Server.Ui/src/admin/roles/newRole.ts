@@ -12,7 +12,7 @@ export type NewRoleFields = {
   /** Optional: left empty, each role gets its automatic description. */
   description: string
   appliesTo: AppliesTo
-  /** The repositories picked, used when appliesTo is 'repo'. Kept while 'global' is chosen, for switching back. */
+  /** The repositories picked. Kept while 'global' is chosen, for switching back. */
   repos: readonly string[]
 }
 
@@ -28,15 +28,12 @@ export function validateNewRole(fields: NewRoleFields): FieldErrors<NewRoleField
   }
 }
 
-/** The roles to create: the name in each repository picked, or one global role. Expects fields validateNewRole accepts. */
+/** The roles to create, from valid fields. */
 export function toNewRoles(fields: NewRoleFields): NewRoles {
   return { name: fields.name.trim(), description: fields.description.trim(), scopes: scopesOf(fields) }
 }
 
-/**
- * The Description field's placeholder: the automatic description the role gets if the field is left empty, or an
- * example of it when several roles are made; null until the name and a place are known.
- */
+/** The Description field's placeholder: what the role gets if it's left empty. */
 export function descriptionPlaceholder(fields: NewRoleFields): string | null {
   return automaticDescriptionExample(fields.name.trim(), scopesOf(fields))
 }

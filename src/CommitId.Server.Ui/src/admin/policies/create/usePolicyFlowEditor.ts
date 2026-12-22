@@ -14,22 +14,17 @@ import { edgeOf, flowGraph, linkOf, newStepNode, onConnectors, toPolicyFlow, typ
 /** What usePolicyFlowEditor returns: hand it to PolicyFlowCanvas. */
 export type PolicyFlowEditor = ReturnType<typeof usePolicyFlowEditor>
 
-/**
- * How the diagram is brought into view, as it opens and as a step is added: the whole flow, never shrunk below 80%,
- * where the steps' text gets too small to read (a flow too wide for that is centred, to pan across), nor enlarged.
- * (A bare number as padding would be pixels.)
- */
+/** How the diagram is fitted into view: all of it, but never too small to read. */
 export const FLOW_FIT: FitViewOptions = { padding: '10%', minZoom: 0.8, maxZoom: 1 }
 
-/** Why a link is refused that doesn't run from an output to an input, e.g. one between two outputs. */
+/** Why a link that doesn't run from an output to an input is refused. */
 const OUTPUT_TO_INPUT = "Connect a step's output (right) to another step's input (left)."
 
 /**
- * The state of a policy flow being drawn, starting from `initialFlow`, whose request can't be deleted (flowGraph.ts):
- * its steps and links (as React Flow nodes and edges), the domain flow they make, and what's still wrong with it. Links
- * are checked against the rules in policyFlow.ts as they are drawn, so the diagram never holds one the rules refuse.
+ * The state of a flow being drawn: its steps and links, and what's still wrong with it. Links are checked against
+ * the rules as they are drawn.
  *
- * Uses useReactFlow, so call it inside a <ReactFlowProvider>.
+ * Call it inside a <ReactFlowProvider>.
  */
 export function usePolicyFlowEditor(initialFlow: PolicyFlow) {
   const [initial] = useState(() => flowGraph(initialFlow))
@@ -71,7 +66,7 @@ export function usePolicyFlowEditor(initialFlow: PolicyFlow) {
       void fitView({ ...FLOW_FIT, duration: 200 })
     },
 
-    /** For React Flow's isValidConnection: whether the rules allow a link, checked while it is being drawn. */
+    /** Checks a link while it is being drawn. */
     isValidConnection: (connection: Connection | Edge) => check(connection).ok,
 
     /** For React Flow's onConnect: adds a link the rules allow. */

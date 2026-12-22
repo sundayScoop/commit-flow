@@ -8,8 +8,7 @@ type SubmitButtonProps = {
   children: ReactNode
 }
 
-// A form's submit button. While busy it is aria-disabled, not disabled: a disabled button drops focus out of the
-// form. It doesn't stop a second submit by itself; useAction does.
+// A form's submit button. While busy it's aria-disabled, not disabled, so it keeps the focus.
 export default function SubmitButton({ busy, busyLabel, children }: SubmitButtonProps) {
   return (
     <button className="btn btn-primary" type="submit" aria-disabled={busy}>

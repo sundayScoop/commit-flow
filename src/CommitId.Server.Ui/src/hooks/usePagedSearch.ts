@@ -16,30 +16,22 @@ export type PagedSearchState<T> =
 
 export type PagedSearchOptions = {
   pageSize?: number
-  /**
-   * Load the first page of an empty search (the whole list) as soon as this is true, e.g. once TideCloak
-   * has started. Left false, nothing loads until search() is called.
-   */
+  /** List everything as soon as this is true. Left false, nothing loads until search() is called. */
   loadInitially?: boolean
 }
 
 /** What usePagedSearch returns; hand it to SearchResults. */
 export type PagedSearch<T> = ReturnType<typeof usePagedSearch<T>>
 
-/**
- * State for a searchable, paged list: run a search, move between pages, reload after a change.
- * Starting a load cancels the one still running, so results never arrive out of order.
- * The actions start a load and return at once; its outcome, error included, lands in `state`.
- */
+/** A searchable, paged list. A new load cancels the last, so results never arrive out of order. */
 export function usePagedSearch<T>(loadPage: PageLoader<T>, { pageSize = 20, loadInitially = false }: PagedSearchOptions = {}) {
   const [state, setState] = useState<PagedSearchState<T>>({ status: 'idle' })
   const inFlight = useRef<AbortController | null>(null)
 
   useEffect(() => () => inFlight.current?.abort(), []) // nothing lands after the list closes
 
-  // When loadInitially turns true. An effect event, so the effect reruns only on that switch, not each render.
-  // No "already loaded" guard: StrictMode's trial unmount aborts the first load (cleanup above), and its
-  // remount must be free to start it again.
+  // An effect event, so the effect reruns only when loadInitially changes. No "already loaded" guard: StrictMode's
+  // remount must be free to load again.
   const loadFirstPage = useEffectEvent(() => load('', 0))
   useEffect(() => {
     if (loadInitially) loadFirstPage()
@@ -59,8 +51,7 @@ export function usePagedSearch<T>(loadPage: PageLoader<T>, { pageSize = 20, load
         if (!controller.signal.aborted) setState({ status: 'failed', query, pageIndex, error })
       },
     )
-    // An aborted load (superseded by a newer one, or the list closed) never touches state: whatever came
-    // back, even if it arrived just before the abort, belongs to a request nobody is waiting for.
+    // An aborted load never touches state: nobody is waiting for it.
   }
 
   const current = state.status === 'idle' ? { query: '', pageIndex: 0 } : state

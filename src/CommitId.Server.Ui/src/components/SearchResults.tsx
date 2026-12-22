@@ -8,10 +8,7 @@ type SearchResultsProps<T> = {
   search: PagedSearch<T>
   /** Renders a page of items; called only when there is at least one. */
   children: (items: T[]) => ReactNode
-  /**
-   * What to show when nothing matches; `query` is '' for an unfiltered list. A string is shown as a message;
-   * return elements to lay it out yourself, e.g. a message with an action.
-   */
+  /** What to show when nothing matches; `query` is '' for an unfiltered list. */
   empty: (query: string) => ReactNode
   /** For error messages, completing "Could not ...", e.g. "list repos". */
   action: string
@@ -19,8 +16,7 @@ type SearchResultsProps<T> = {
   forbidden: string
 }
 
-// The result area under a SearchBar: the items with paging, an empty or error message, and a loading bar
-// across the top while a request is out. During a load the previous page stays up, faded, until replaced.
+// A search's results, with paging and its loading, empty and error states.
 export default function SearchResults<T>({ search, children, empty, action, forbidden }: SearchResultsProps<T>) {
   const { state, shown, loading } = search
 

@@ -15,10 +15,7 @@ import { roleKeyText, shortScopeLabel, type RoleGroup } from './role.ts'
 import { ROLE_GROUP_COLUMNS } from './roleColumns.ts'
 import { addRoleHref, editRoleHref } from './roleHrefs.ts'
 
-/**
- * Finds a page of roles to list, one row per role: one of rolesApi.ts's searches. `repoName` is the repo picked in
- * the list's repo filter, or null for any (always, for a list without one).
- */
+/** Finds a page of roles, in `repoName` if one is picked in the filter. */
 export type RoleSearch = (
   admin: HttpClient,
   query: string,
@@ -34,19 +31,16 @@ type RoleListProps = {
   noRoles: string
   /** Show a repo dropdown in the search bar, to list only one repo's roles (RepoFilterField). */
   repoFilter?: boolean
-  /** Make each row open its role's Edit Role page. Only the Roles page does: roles are edited from there. */
+  /** Make each row open its role's Edit Role page. */
   editLinks?: boolean
   /** The repo whose Roles tab this list is, if it is one: Add Role picks it, and leads back to it. */
   repoName?: string
 }
 
-// Roles, searchable and paged, one row per role with the places it applies and its policies (one per action: how many
-// approvals it needs, or Create Policy: rolePolicyColumns.tsx), and a link to add one (AddRolePage). Which roles is up
-// to the caller: every one, with every repo it's in, on the Roles page (RolesPage.tsx); a repo's own on its Manage
-// Access page (RepoRoleList.tsx).
+// A searchable list of roles with their policies, shared by the Roles page and a repo's Roles tab.
 export default function RoleList({ search, searchPlaceholder, noRoles, repoFilter, editLinks, repoName }: RoleListProps) {
   const [pickedRepo, setPickedRepo] = useState<string | null>(null)
-  // What the search reads the repo from: picking one searches at once, before the new state has rendered.
+  // A ref, as picking a repo searches at once, before the new state has rendered.
   const searchedRepo = useRef<string | null>(null)
   const roles = useAdminSearch((admin, query, page) => search(admin, query, page, searchedRepo.current))
   const policies = usePolicies()

@@ -4,17 +4,11 @@ import { useState } from 'react'
 export type FieldErrors<Fields> = Partial<Record<keyof Fields, string | null>>
 
 /**
- * The state of a form's fields, with validation. Errors stay hidden until the user first tries to submit, not
- * from the first keystroke; after that they update as the user types.
+ * A form's fields and validation. Errors stay hidden until the first try to submit.
  *
  *   const form = useForm({ name: '' }, ({ name }) => ({ name: name.trim() ? null : 'Enter a name.' }))
  *   <TextField label="Name" {...form.field('name')} />
- *   async function onSubmit() {
- *     const fields = form.validated()        // shows the errors; null if there are any
- *     if (fields && await save(fields)) form.reset()
- *   }
- *
- * `validate` is a pure function of the fields, so it can be shared with, and tested apart from, the view.
+ *   const fields = form.validated() // shows the errors; null if there are any
  */
 export function useForm<Fields extends object>(initial: Fields, validate: (fields: Fields) => FieldErrors<Fields>) {
   const [fields, setFields] = useState(initial)
@@ -31,10 +25,7 @@ export function useForm<Fields extends object>(initial: Fields, validate: (field
     fields,
     set,
 
-    /**
-     * Props for the field's input, to spread onto TextField or SelectField: its value, onChange and (once shown)
-     * error.
-     */
+    /** Props to spread onto the field's input. */
     field<K extends keyof Fields>(key: K) {
       return {
         value: fields[key],

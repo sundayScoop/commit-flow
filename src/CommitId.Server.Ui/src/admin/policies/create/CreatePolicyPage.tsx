@@ -5,10 +5,8 @@ import { flowStartingWith, type PolicyRequest } from '../policy.ts'
 import { ACTION_NAMES } from '../policyFlow.ts'
 import PolicyEditorPage from './PolicyEditorPage.tsx'
 
-// The page at /admin-dashboard/policies/new?role=<role>&repo=<repo>&action=<action> (no repo for a global role), opened
-// from Create Policy beside a role with no policy for an action (RolePolicyCell.tsx, policyHrefs.ts). Its flow starts as
-// that request linked to an Execute step: add any approvals, and save it. Opened without a role and an action, there's
-// nothing to create.
+// The Create Policy page. A policy is always created for a request (a role, a place and an action), given in the
+// URL.
 export default function CreatePolicyPage({ request }: { request: PolicyRequest | null }) {
   return request ? <NewPolicyPage request={request} /> : <NoRequestPage />
 }

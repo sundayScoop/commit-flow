@@ -9,7 +9,7 @@ type PagerProps = {
   busy?: boolean
 }
 
-// Previous / Next paging for lists with no total count. Renders nothing when everything fits on one page.
+// Previous and Next, for lists with no total count.
 export default function Pager({ pageIndex, hasPrevious, hasNext, onPrevious, onNext, busy = false }: PagerProps) {
   if (!hasPrevious && !hasNext) return null
 

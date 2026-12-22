@@ -13,8 +13,7 @@ type RolePoliciesSectionProps = {
   scopes: readonly RoleScope[]
 }
 
-// A role's Policies, on its Edit Role page: for each place it applies and action it can ask for, whether it has a
-// policy ("Set" or "Not set"), and Manage Policy.
+// A role's policies on its Edit Role page, one row per place and action.
 export default function RolePoliciesSection({ role, scopes }: RolePoliciesSectionProps) {
   const { state } = usePolicies()
   const headingId = useId()

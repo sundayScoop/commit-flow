@@ -3,7 +3,7 @@ import { replaceLocationHash, useLocationHash } from '../hooks/useLocationHash.t
 import { tabId } from './tabIds.ts'
 import Tabs from './Tabs.tsx'
 
-/** One tab of a SectionTabs page. `Props` is what every section of that page is given, e.g. { repoName }. */
+/** One tab of a SectionTabs page. `Props` is what every tab is given. */
 export type Section<Props extends object = object> = {
   /** Stable id: the URL hash that opens it (/page#id), and part of element ids. */
   id: string
@@ -11,10 +11,7 @@ export type Section<Props extends object = object> = {
   label: string
   /** The section's content. */
   Component: ComponentType<Props>
-  /**
-   * Shown on the tab after its label, e.g. a count; renders nothing when there is nothing to show. Mounted with
-   * the page, whichever tab is open, so it can keep itself up to date.
-   */
+  /** Shown after the label, e.g. a count. Mounted even while its tab is closed. */
   Badge?: ComponentType<Props>
 }
 
@@ -32,8 +29,7 @@ export default function SectionTabs<Props extends object>({ label, sections, pro
   const hash = useLocationHash()
   const selectedId = sections.some(section => section.id === hash) ? hash : sections[0].id
 
-  // A link that switched tab was inside the tab that just closed, so focus went with it: put it on the new tab,
-  // rather than leave keyboard users at the top of the page. (Not on first render: that would take focus on load.)
+  // A link inside the closing tab takes the focus with it, so move the focus to the new tab.
   const shownId = useRef(selectedId)
   useEffect(() => {
     if (shownId.current === selectedId) return

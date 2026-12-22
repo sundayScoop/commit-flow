@@ -13,8 +13,7 @@ type RoleFieldProps = {
   autoFocus?: boolean
 }
 
-// Picks one role by name, repos' roles apart from the global ones, or says why there are none to pick. A role that is
-// both is among the repos', as the diagram marks only roles that are nothing but global (StepNode).
+// Picks one role by name, with global-only roles listed apart.
 export default function RoleField({ roles, ...field }: RoleFieldProps) {
   if (roles.status === 'loading') return <p className="message">Loading roles...</p>
   if (roles.status === 'failed') {

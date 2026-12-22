@@ -7,7 +7,7 @@ export const ROLE_COLUMNS: readonly Column<Role>[] = [
   { header: 'Applies to', cell: role => scopeLabel(role.scope) },
 ]
 
-/** The columns of a table of roles, one row per role (RoleGroup): its name, and every place it applies, e.g. "c · d". */
+/** Columns for a table with one row per role, listing every place it applies. */
 export const ROLE_GROUP_COLUMNS: readonly Column<RoleGroup>[] = [
   { header: 'Role', cell: group => group.name },
   { header: 'Applies to', cell: group => group.scopes.map(scopeLabel).join(' · ') },

@@ -15,7 +15,7 @@ type AddRepoPageProps = {
   initialName: string
 }
 
-// The page at /admin-dashboard/repos/new, opened from Add Repo on the Git Repos page: a new repo's name and URL.
+// The Add Repo page: a new repo's name and URL.
 export default function AddRepoPage({ initialName }: AddRepoPageProps) {
   return (
     <main className="page">

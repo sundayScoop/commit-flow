@@ -1,7 +1,6 @@
 import { href } from '../routing/href.ts'
 
-// The page at /, for anyone: points to sign-in and the docs.
-// Styled to the Tide style guide: a dark teal hero with white text and a white fill button (see styles/app.css).
+// The landing page, for anyone: points to sign-in and the docs.
 export default function LandingPage() {
   return (
     <main className="hero">

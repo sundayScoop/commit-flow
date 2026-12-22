@@ -1,10 +1,7 @@
 import { useTideCloak } from '@tidecloak/react'
 import type { EnclaveSigner } from './changeRequests.ts'
 
-/**
- * Signs change requests in the Tide enclave as the signed-in admin, for approveChangeRequests(). Opens one Tide
- * approval window for all of them, where the admin reviews each and signs or declines it.
- */
+/** Signs change requests in a Tide approval window, as the signed-in admin. */
 export function useEnclaveSigner(): EnclaveSigner {
   const { approveTideRequests } = useTideCloak()
 

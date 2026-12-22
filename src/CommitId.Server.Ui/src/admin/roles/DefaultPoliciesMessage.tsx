@@ -3,8 +3,7 @@ import { listText } from '../../components/listText.ts'
 import { roleLabel } from './role.ts'
 import type { DefaultPolicyResult, RoleWrite } from './rolesApi.ts'
 
-// How adding the default policies of roles just created went, for those that come with one: a line for each kind of
-// outcome, naming its roles. Part of RoleWritesMessage.
+// Says how adding new roles' default policies went.
 export default function DefaultPoliciesMessage({ writes }: { writes: readonly RoleWrite[] }) {
   const rolesWith = (outcome: DefaultPolicyResult['outcome']) =>
     writes.filter(({ defaultPolicy }) => defaultPolicy?.outcome === outcome).map(({ role }) => roleLabel(role))

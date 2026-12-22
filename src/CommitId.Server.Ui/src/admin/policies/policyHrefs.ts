@@ -4,10 +4,7 @@ import { validateRoleName, type RoleScope } from '../roles/role.ts'
 import { policyFor, type Policy, type PolicyRequest } from './policy.ts'
 import { POLICY_ACTION_IDS, type PolicyAction } from './policyFlow.ts'
 
-// The URLs of the Create Policy and Edit Policy pages. Create Policy is given the request the new policy is for, as a
-// policy is only created for a role in one place:
-//   /admin-dashboard/policies/new?role=developer&repo=commit-id&action=sign-commit
-// with no repo for a global role. Kept apart from the pages, so the screens that link to them don't import them.
+// The URLs of the policy pages. Kept apart from the pages, so linking to them doesn't import them.
 
 const ROLE_PARAM = 'role'
 const REPO_PARAM = 'repo'
@@ -25,16 +22,13 @@ export function editPolicyHref({ id }: Policy): string {
   return href('/admin-dashboard/policies/:id', { id })
 }
 
-/**
- * Where to manage the policy for `request` (a role asking for an action): its Edit Policy page, or, when the role has
- * no policy for that action, Create Policy starting with that request.
- */
+/** Where to manage a request's policy: Edit Policy, or Create Policy if it has none. */
 export function managePolicyHref(policies: readonly Policy[], request: PolicyRequest): string {
   const policy = policyFor(policies, request)
   return policy ? editPolicyHref(policy) : newPolicyHref(request)
 }
 
-/** The request Create Policy's query string says to start with; null if none, or not a role, a place and an action. */
+/** Reads the request from Create Policy's query string; null if it isn't a valid one. */
 export function requestFromQuery(query: URLSearchParams): PolicyRequest | null {
   const role = query.get(ROLE_PARAM)
   const scope = scopeFrom(query.get(REPO_PARAM))

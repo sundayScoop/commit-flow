@@ -33,10 +33,7 @@ export type RowState =
 export type Outcome =
   | { kind: 'approved'; approval: Approval; result: ApprovalResult }
   | { kind: 'denied'; approval: Approval }
-  /**
-   * From approving several at once (ticked rows, or a group, which `title` names): what each approval did, and how
-   * many weren't approved (each row shows why).
-   */
+  /** From approving several at once. */
   | { kind: 'approved-several'; title?: string; approved: { approval: Approval; result: ApprovalResult }[]; failed: number }
   /** From denying a group: how many were denied, and how many weren't (each row shows why). */
   | { kind: 'denied-several'; title: string; denied: number; failed: number }
@@ -96,7 +93,7 @@ export function useApprovals() {
     setRows(previous => new Map(previous).set(id, state))
   }
 
-  // Runs one action on one request: marks its row busy, then shows how it went and reloads the list.
+  // Runs one action on one request, showing its progress on its row.
   async function act(approval: Approval, action: 'approve' | 'deny', run: () => Promise<Outcome>) {
     const { id } = approval.changeRequest
     if (busy.current.has(id)) return
@@ -114,7 +111,7 @@ export function useApprovals() {
     reload()
   }
 
-  // The start of an action on several requests at once: those not busy already, marked busy with `state`.
+  // Marks several requests busy, skipping those that already are.
   function begin(candidates: readonly Approval[], state: RowState): Approval[] {
     const chosen = candidates.filter(approval => !busy.current.has(approval.changeRequest.id))
     for (const id of idsOf(chosen)) busy.current.add(id)
@@ -123,8 +120,7 @@ export function useApprovals() {
     return chosen
   }
 
-  // The end of one: each row shows how it went. The ones that went through are unticked; the ones that didn't keep
-  // their error and stay ticked, to try again.
+  // Shows how each went. Failed ones stay ticked, to try again.
   function finish(chosen: readonly Approval[], action: 'approve' | 'deny', errors: ReadonlyMap<string, unknown>) {
     setRows(previous => {
       const next = new Map(previous)
@@ -135,7 +131,7 @@ export function useApprovals() {
     for (const id of idsOf(chosen)) busy.current.delete(id)
   }
 
-  // Approves several requests together: one Tide window signs all that need it. `title` names a group.
+  // Approves several requests together, signed in one Tide window.
   async function approveMany(candidates: readonly Approval[], title?: string) {
     const chosen = begin(candidates, APPROVING)
     if (chosen.length === 0) return
@@ -157,7 +153,7 @@ export function useApprovals() {
     reload()
   }
 
-  // Denies several requests, one after another, each only if it is still pending. `title` names their group.
+  // Denies several requests, one after another.
   async function denyMany(candidates: readonly Approval[], title: string) {
     const chosen = begin(candidates, DENYING)
     if (chosen.length === 0) return
@@ -179,7 +175,7 @@ export function useApprovals() {
 
   return {
     list,
-    /** The list as the page shows it: requests on their own, and groups of them (see groupApprovals.ts). */
+    /** The list as shown: single requests and groups. */
     items,
     outcome,
     rowState: (approval: Approval): RowState => rows.get(approval.changeRequest.id) ?? IDLE,
@@ -223,7 +219,7 @@ export function useApprovals() {
 
     /** Approves every request in the group: one Tide window signs all that need it. */
     approveGroup: (group: ApprovalGroup) => approveMany(group.members, group.title),
-    /** Denies every request in the group that is still pending. The view asks the admin to confirm first. */
+    /** Denies every pending request in the group. The view confirms first. */
     denyGroup: (group: ApprovalGroup) => denyMany(group.members, group.title),
   }
 }

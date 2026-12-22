@@ -1,28 +1,21 @@
 import { encodedPath, HttpError, type HttpClient } from '../httpClient.ts'
 import type { TideCloakUser } from './users.ts'
 
-// Linking TideCloak users to Tide accounts. A user created in TideCloak has no Tide account until they open an
-// invite link and link one; only then can they sign in with Tide. Each function takes the admin client from
-// useTideCloakAdmin().
-//
-// With governance on, linking writes the user's tideUserKey attribute through a change request of its own, so a
-// user shows as linked only once that is approved.
+// Linking users to Tide accounts, which they need before they can sign in with Tide. With governance on, a link
+// shows only once it's approved.
 
-/**
- * The attributes that let TideCloak make invite links for a user: it refuses ("the 'tideInvitable' attribute is
- * not set to true") for anyone without them. createUser sets them on every user it creates.
- */
+/** What a user needs before TideCloak will make them an invite link. */
 export const TIDE_INVITABLE_ATTRIBUTES: Readonly<Record<string, string[]>> = { tideInvitable: ['true'] }
 
 /** How long an invite link works: 12 hours, TideCloak's default. */
 export const INVITE_LIFESPAN_SECONDS = 12 * 60 * 60
 
-/** Has the user linked a Tide account? Needs the full representation: brief ones leave attributes out. */
+/** Has the user linked a Tide account? Needs the full representation. */
 export function isTideLinked(user: TideCloakUser): boolean {
   return Boolean(user.attributes?.tideUserKey?.[0])
 }
 
-/** An invite link for a user to link their Tide account. Anyone holding it can link an account to that user. */
+/** A link for a user to link their Tide account. Anyone holding it can use it. */
 export type TideInvite = {
   url: string
   expiresAt: Date
@@ -40,7 +33,7 @@ export class UserNotCommittedError extends Error {
 export type InviteReturn = {
   /** The client (app) to send them to: its client id, e.g. tidecloak.json's "resource". */
   clientId: string
-  /** The page to land on. It must match one of that client's valid redirect URIs, or TideCloak won't go there. */
+  /** The page to land on. It must be one of the client's valid redirect URIs. */
   redirectUri: string
 }
 
@@ -50,7 +43,7 @@ export type CreateTideInviteOptions = {
   signal?: AbortSignal
 }
 
-/** Makes a new invite link for the user. Each call makes a fresh link; earlier ones keep working until they expire. */
+/** Makes a new invite link. Earlier ones keep working until they expire. */
 export async function createTideInvite(
   admin: HttpClient,
   userId: string,
@@ -59,7 +52,7 @@ export async function createTideInvite(
   if (!(await isUserCommitted(admin, userId, signal))) throw new UserNotCommittedError()
 
   const url = await admin.post<unknown>('/tideAdminResources/get-required-action-link', ['link-tide-account-action'], {
-    // The OIDC spellings, client_id and redirect_uri: TideCloak ignores clientId and redirectUri without a word.
+    // TideCloak silently ignores the camelCase spellings.
     query: {
       userId,
       lifespan: INVITE_LIFESPAN_SECONDS,
@@ -72,8 +65,7 @@ export async function createTideInvite(
   return { url: url.trim(), expiresAt: new Date(Date.now() + INVITE_LIFESPAN_SECONDS * 1000) }
 }
 
-// Whether the user's creation has been approved. A server without this check (404) is taken as yes: the link
-// request then reports any problem itself.
+// Has the user's creation been approved? Assumes so if the server has no such check.
 async function isUserCommitted(admin: HttpClient, userId: string, signal?: AbortSignal): Promise<boolean> {
   try {
     const reply = await admin.get<{ committed?: boolean } | undefined>(

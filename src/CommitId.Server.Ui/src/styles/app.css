@@ -162,8 +162,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: rgba(255, 255, 255, 0.1);
   border-left-color: var(--tide-teal-200);
 }
-/* A count at the right end of a menu link, e.g. pending approvals: the link is flex, so margin-left: auto
-   pushes it across. */
+/* A count at the right end of a menu link. */
 .side-nav-badge {
   margin-left: auto;
   display: inline-flex;
@@ -199,10 +198,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   margin-bottom: var(--tide-space-6);
 }
 .page .error { color: var(--tide-danger); }
-/* A small link above a page's heading, back to where it was opened from. Pulled up into the page's top padding by its
-   own height (one 1.5em line) and the space under it, so the heading sits at the same height as on pages without one. A
-   block as wide as its text: an inline one would sit in a line of text, which keeps its height whatever the link's
-   margin. */
+/* The link above a page's heading. Pulled up into the top padding, so the heading stays level with other pages'. */
 .back-link {
   display: block;
   width: fit-content;
@@ -236,8 +232,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .tabs {
   display: flex;
   gap: var(--tide-space-2);
-  /* The line under the tabs is a shadow, not a border, so the selected tab's underline sits on it
-     without a negative margin, which would make the scrolling strip overflow vertically. */
+  /* A shadow, not a border, so the selected tab's underline can sit on it without the strip overflowing. */
   box-shadow: inset 0 -1px 0 var(--tide-border);
   margin-bottom: var(--tide-space-8);
   overflow-x: auto;
@@ -257,7 +252,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .tab:hover { color: var(--tide-text-strong); }
 .tab:focus-visible { outline-offset: -2px; } /* inside the tab: the strip's overflow would clip it */
 .tab[aria-selected="true"] { color: var(--tide-text-brand); border-bottom-color: var(--tide-teal-800); }
-/* How many things a tab lists, after its label (components/TabCount.tsx): grey, or teal on the open tab. */
+/* A count after a tab's label (components/TabCount.tsx). */
 .tab-count {
   display: inline-block;
   min-width: 22px;
@@ -285,10 +280,9 @@ a:hover, a:focus-visible { opacity: 0.8; }
   font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans);
   color: var(--tide-text-strong);
 }
-/* Text-like inputs only: a checkbox or radio button in a field (RadioCards, MultiSelectField) keeps its own size. */
+/* Text-like inputs only: checkboxes and radio buttons keep their own size. */
 .field input:where(:not([type="checkbox"], [type="radio"])), .field select {
-  /* Fills the field, and lets it shrink: left to itself an input won't go below its built-in ~20 characters,
-     which would push a search bar's button off a phone screen. */
+  /* Lets the input shrink on a narrow screen. */
   width: 100%;
   height: 48px;
   padding: 0 var(--tide-space-4);
@@ -299,7 +293,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: var(--tide-white);
 }
 .field select { cursor: pointer; }
-/* Shown but not edited (e.g. the Edit Role page's name): greyed, so it doesn't look like it takes typing. */
+/* Shown but not edited: greyed, so it doesn't look editable. */
 .field input[readonly] { background: var(--tide-surface-subtle); }
 .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--tide-danger); }
 .field-error { margin: 0; font-size: var(--tide-text-small); color: var(--tide-danger); }
@@ -324,7 +318,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: var(--tide-warning-bg);
 }
 
-/* Choice cards (components/RadioCards.tsx): side by side, stacked when there's no room; the chosen one tinted. */
+/* Choice cards (components/RadioCards.tsx). */
 .radio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--tide-space-3); }
 .radio-card {
   display: flex;
@@ -348,8 +342,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .radio-card-description { display: block; margin-top: var(--tide-space-1); font-size: var(--tide-text-tiny); color: var(--tide-text-muted); }
 
-/* Multi-select (components/MultiSelectField.tsx): a box like an input, holding the picks as chips and a filter box;
-   its list drops down over what's under it. */
+/* Multi-select (components/MultiSelectField.tsx): a box like an input, with a drop-down list. */
 .multi-select { position: relative; }
 .multi-select-box {
   display: flex;
@@ -455,7 +448,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .radio-list-option:has(input:checked) { background: var(--tide-surface-tint); font-weight: var(--tide-weight-semibold); }
 .radio-list-option input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--tide-teal-800); }
 
-/* A picked item, with its button to remove it: the repo-name look of .tag, square like the inputs. */
+/* A picked item, with its button to remove it. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -482,7 +475,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .message { margin: 0 0 var(--tide-space-4); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
 .message.error { color: var(--tide-danger); }
 .message strong { color: var(--tide-text-strong); font-weight: var(--tide-weight-semibold); }
-/* A change sent for approval (admin/shared/PendingApprovalMessage.tsx): the message, its link under it. */
+/* A change waiting for approval (admin/shared/PendingApprovalMessage.tsx). */
 .pending-approval {
   display: flex;
   flex-direction: column;
@@ -498,16 +491,14 @@ a:hover, a:focus-visible { opacity: 0.8; }
   border: 1px solid var(--tide-warning-border);
 }
 .modal .pending-approval { margin-bottom: 0; } /* the box's own gap spaces it */
-/* Several messages in a column, spaced by the gap alone; a button among them (e.g. "Go to Approvals") keeps its width. */
+/* Several messages in a column. */
 .message-stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-3); }
 .message-stack .message, .message-stack .pending-approval { margin: 0; }
 
 /* A button at the end of a message, e.g. "Would you like to add x? [Add]". */
 .message-action { margin-left: var(--tide-space-3); vertical-align: middle; }
 
-/* A form that is a page's main content: its fields one under another at a
-   readable width, its button under them (not stretched), and how the last try went under that. The gap spaces
-   them, messages included, so messages drop their own margin. */
+/* A form that is a page's main content. */
 .page-form { display: flex; flex-direction: column; gap: var(--tide-space-5); max-width: 640px; }
 .page-form .message { margin: 0; }
 /* 40px like the other in-app form buttons (e.g. the pager's), not the landing page's 56px. */
@@ -524,7 +515,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   max-width: 640px;
   margin-bottom: var(--tide-space-6);
 }
-/* min-width: 0 lets the field shrink below the input's natural width, so the button stays inside a narrow box. */
+/* Lets the field shrink, so the button stays inside a narrow box. */
 .search-form > .field { flex: 1; min-width: 0; }
 .search-form .btn { height: 48px; } /* level with the input */
 
@@ -540,16 +531,14 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .toolbar > .search-form { flex: 1 1 320px; min-width: 0; margin-bottom: 0; }
 /* Level with the search input. */
 .toolbar > .btn { height: 48px; }
-/* The Roles page's repo dropdown (admin/roles/RepoFilterField.tsx), in the search bar between the text field and
-   Search; why the repos didn't load, under it. The bar is as much wider as the dropdown, and wraps on a narrow
-   screen, the text field on a line of its own. */
+/* The search bar's repo dropdown (admin/roles/RepoFilterField.tsx), which wraps on a narrow screen. */
 .search-form:has(> .repo-filter) { max-width: calc(640px + 200px + var(--tide-space-3)); flex-wrap: wrap; }
 .search-form:has(> .repo-filter) > .field { flex: 1 1 160px; }
 .search-form > .repo-filter { flex: 0 1 200px; min-width: 160px; display: flex; flex-direction: column; gap: var(--tide-space-2); }
 .repo-filter .message { margin: 0; }
 
 /* ---------- Search results (components/SearchResults.tsx, Pager.tsx, LoadingBar.tsx) ---------- */
-/* The loading bar sits over the results' top edge, so it takes no space and nothing jumps when it comes and goes. */
+/* The loading bar sits over the results' top edge, so nothing moves when it comes and goes. */
 .search-results { position: relative; }
 .search-results > .loading-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
 /* The previous page, still up while the next one loads. */
@@ -581,8 +570,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .table .table-actions { width: 1%; white-space: nowrap; text-align: right; }
 .table td.table-actions { padding-top: var(--tide-space-2); padding-bottom: var(--tide-space-2); }
 
-/* A row that opens a page (DataTable's rowLink): its link, with no visible text, is stretched over the whole row,
-   so a click anywhere on it follows the link. The row shows the link's focus. Row buttons sit above it. */
+/* A row that opens a page (DataTable's rowLink): its link is stretched over the whole row, with the row's buttons
+   above it. */
 .table tbody tr.row-link { position: relative; }
 .row-link-target::after { content: ''; position: absolute; inset: 0; }
 .row-link-target:focus-visible { outline: none; }
@@ -593,11 +582,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .row-link:is(:hover, :has(.row-link-target:focus-visible)) .table-arrow svg { color: var(--tide-teal-800); }
 .table tr.row-link .table-actions > *, .table tr.row-link td a:not(.row-link-target) { position: relative; z-index: 1; }
 
-/* A role's policy for an action, in a table of roles (admin/policies/RolePolicyCell.tsx), as a link to it: teal with a
-   tick for one that's set ("1 approval required"), orange with a plus for one that isn't ("Create Policy"). Light, so a
-   table of them stays quiet; the text is still dark enough to read (WCAG AA), on the row's hover tint too.
-   Exactly as tall as a line of the row's text (its line height, less the chip's 1px border top and bottom), so a row
-   with one is as tall as a row without. */
+/* A link to a role's policy (admin/policies/RolePolicyCell.tsx): teal when set, orange when not. As tall as a line
+   of text, so it doesn't make its row taller. */
 .policy-chip {
   display: inline-flex;
   align-items: center;
@@ -627,8 +613,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 
 /* A column of row checkboxes, first in the table (admin/approvals): just wide enough for the box. */
 .table .table-select { width: 1%; padding-right: 0; }
-/* Drawn here rather than by the browser, whose boxes have rounded corners: square, like the buttons and inputs.
-   Ticked: teal with a white tick. Some ticked (the header's box, indeterminate): teal with a white dash. */
+/* Drawn here, as the browser's own boxes have rounded corners. */
 .table-select input {
   appearance: none;
   display: grid;
@@ -662,27 +647,25 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .table-select input:disabled { opacity: 0.5; cursor: default; }
 /* A ticked row, its details row with it: tinted, and kept tinted under the pointer. */
 .table tbody tr.row-selected, .table tbody tr.row-selected:hover { background: var(--tide-teal-100); }
-/* On a tinted row (ticked, or under the pointer) a tag would fade into the row: it turns white instead. */
+/* On a tinted row a tag turns white, or it would fade in. */
 .table tbody tr:hover .tag, .table tbody tr.row-selected .tag { background: var(--tide-surface-page); }
 
 /* A row's main text, with a small link-style button under it (e.g. "Details"). */
 .row-title { display: block; }
 
-/* A row opened up: its details sit in the next row, spanning the table, joined to it without a line between. */
+/* A row opened up: its details sit in the next row, with no line between. */
 .table tr.row-expanded td { border-bottom-color: transparent; }
 .table tr.row-details td { padding-top: 0; }
 .table tr.row-details .message { margin: 0; }
 .table tbody tr.row-details:not(.row-selected):hover { background: none; }
 .table tr.row-details .message .link-button { margin-left: var(--tide-space-1); }
 
-/* A group of change requests in one row (admin/approvals/groupApprovals.ts). Opened, its requests follow it, each
-   in its own row: a bar down the left edge joins them to the group's row, and their text is set in a little. */
+/* A group of change requests: a bar down the left joins the opened requests to their group. */
 .table tr.row-group-open > td:first-child,
 .table tr.row-member > td:first-child { box-shadow: inset 3px 0 0 var(--tide-teal-500); }
 .table tr.row-member:not(.row-details) > td:nth-child(2) { padding-left: calc(var(--tide-space-4) + var(--tide-space-4)); }
 
-/* A change request's raw content, in its details row (admin/approvals). Long values wrap rather than widen the
-   table, so opening it never moves the columns. */
+/* A change request's raw content. Wraps, so opening it never moves the columns. */
 .change-details {
   max-height: 320px;
   overflow: auto;
@@ -727,7 +710,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* A toolbar holding a line of text, with a small button at its right end (admin/approvals). */
 .toolbar-summary { align-items: center; margin-bottom: var(--tide-space-4); }
 .toolbar-summary .message { margin: 0; }
-/* Pushed to the right end of the bar, e.g. Refresh; buttons before it stay with the text they follow. */
+/* Pushed to the right end of the bar. */
 .toolbar > .toolbar-end { margin-left: auto; }
 .toolbar > .btn-small { height: 32px; } /* nothing to line up with, unlike a button beside a search input */
 
@@ -760,28 +743,23 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .modal-close:hover { color: var(--tide-text-strong); background: var(--tide-surface-subtle); }
 .modal .message { margin: 0; }
-/* A search inside a modal (e.g. Manage Roles): the modal's gap spaces it, not the search bar's own margin. */
+/* A search inside a modal: the modal's gap spaces it. */
 .modal .search-form { margin-bottom: 0; }
-/* A table inside a modal keeps its column widths while its rows change (e.g. Assign becoming "Awaiting approval"),
-   rather than sizing columns to their content: the actions column has room for a small button or a short status,
-   and the others share the rest. Long names wrap rather than widen a column. */
+/* A table inside a modal keeps its column widths while its rows change. */
 .modal .table { table-layout: fixed; }
 .modal .table .table-actions { width: 10rem; }
 .modal .table td { overflow-wrap: anywhere; }
 .modal .field-row .btn { height: 48px; } /* level with the input */
-/* The modal's buttons, at the bottom right, the main one last. 40px like the other in-app form buttons, whatever
-   size they are elsewhere (e.g. the small "Go to Approvals" link). */
+/* The modal's buttons, at the bottom right. */
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--tide-space-2); flex-wrap: wrap; }
 .modal-actions .btn { height: 40px; padding: 0 var(--tide-space-6); font-size: var(--tide-text-small); }
 
 /* ---------- Create Policy and Edit Policy pages (admin/policies/create) ---------- */
-/* The same room above the heading as other pages, but less below, so the diagram can reach down the window. */
+/* Less room below than other pages, so the diagram can reach down the window. */
 .page.flow-page { padding-bottom: var(--tide-space-8); }
 
-/* The page's parts (PolicyEditorPage.tsx): the heading with Save across the top of the left column, and under it the
-   diagram, with Add a step beside it, the two level at the top and bottom. One column when narrow (Responsive, below).
-   As tall as the window less the page's top and bottom padding (80px and 32px), the diagram taking what the heading
-   leaves: a heading of more lines makes it shorter, not the page longer. Never squashed below about 360px. */
+/* The editor page's layout (PolicyEditorPage.tsx): the diagram with Add a step beside it, filling the window. One
+   column when narrow. */
 .flow-editor {
   height: max(482px, calc(100vh - 112px));
   display: grid;
@@ -795,7 +773,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .flow-head { grid-area: head; }
 .flow-canvas-area { grid-area: canvas; align-self: stretch; }
-/* As tall as it needs, but no taller than the diagram: past that its panel scrolls (or the list in it, below). */
+/* No taller than the diagram: past that its panel scrolls. */
 .flow-sidebar {
   grid-area: side;
   display: flex;
@@ -805,10 +783,9 @@ a:hover, a:focus-visible { opacity: 0.8; }
 
 /* The heading, with Save at its right end (SavePolicyButton.tsx). */
 .flow-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--tide-space-4); }
-/* At the row's top, not centred: where a narrow screen's smaller heading is shorter than Save, it stays level with
-   other pages' headings. */
+/* At the top, not centred, to stay level with other pages' headings. */
 .page .flow-heading h1 { align-self: flex-start; margin: 0; }
-/* What the policy is for, picked out in the heading: tinted like a tag, in the heading's own type. */
+/* What the policy is for, picked out in the heading. */
 .heading-highlight {
   padding: 0 var(--tide-space-2);
   color: var(--tide-text-brand);
@@ -827,8 +804,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
   font-size: var(--tide-text-small);
 }
 
-/* The diagram, and under it the line saying why a link was refused (PolicyFlowCanvas.tsx). The line sits in the
-   page's bottom padding, so it comes and goes without moving anything or making the page scroll. */
+/* The diagram, and why a link was refused. That line sits in the page's bottom padding, so nothing moves when it
+   shows. */
 .flow-canvas-area { position: relative; }
 .flow-canvas-area > [role="status"] { position: absolute; top: 100%; left: 0; right: 0; padding-top: var(--tide-space-1); }
 .flow-canvas-area .message { margin: 0; }
@@ -856,8 +833,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .flow-canvas .react-flow__controls { border: 1px solid var(--tide-border); }
 .flow-canvas .react-flow__controls-button { width: 32px; height: 32px; }
-/* Bigger than React Flow's 6px, so they're easy to grab. An output is in its step's colour, an input in that of the
-   kind of step it takes (its own step-kind-* class). */
+/* Connection points: big enough to grab, in the colour of the kind of step they're for. */
 .flow-canvas .react-flow__handle { width: 12px; height: 12px; border: 2px solid var(--step-accent); }
 /* A gate's connector after its free one. */
 .flow-canvas .react-flow__handle.is-upcoming { background: var(--tide-grey-300); border-color: var(--tide-grey-300); }
@@ -865,14 +841,12 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .flow-canvas .react-flow__handle.connectingto { background: var(--tide-danger); border-color: var(--tide-danger); }
 .flow-canvas .react-flow__handle.connectingto.valid { background: var(--tide-success); border-color: var(--tide-success); }
 
-/* One colour per kind of step (gates share that of the approvals they combine): the same on its card in Add a step, its
-   box in the diagram, and the inputs it goes in. */
+/* One colour per kind of step, the same wherever the kind is shown. */
 .step-kind-request { --step-accent: var(--tide-teal-400); }
 .step-kind-approval, .step-kind-and, .step-kind-or { --step-accent: var(--tide-gold-400); }
 .step-kind-execute { --step-accent: var(--tide-teal-800); }
 
-/* A kind of step's mark (StepMark.tsx), on its card and its box: its icon, or a gate's operator, in a small square
-   edged in its colour. */
+/* A kind of step's icon (StepMark.tsx). */
 .step-mark {
   flex: none;
   display: inline-flex;
@@ -909,11 +883,9 @@ a:hover, a:focus-visible { opacity: 0.8; }
   font-size: var(--tide-text-small);
   color: var(--tide-text-body);
 }
-/* The request, wider for its sentence, so it reads in two or three lines rather than a tall block. Still clear of
-   the Execute column (flowGraph.ts's COLUMN_X). */
+/* The request is wider, for its sentence, but still clear of the Execute column (COLUMN_X in flowGraph.ts). */
 .flow-step.step-kind-request { width: 288px; }
-/* Selected: edged dark and tinted, like the picked card in Add a step. Keyboard focus is the outline around it (the
-   app's :focus-visible, on React Flow's wrapper), so the two never look alike. */
+/* Selected. Keyboard focus is an outline instead, so the two never look alike. */
 .flow-step.is-selected { border-color: var(--tide-teal-800); border-top-color: var(--step-accent); background: var(--tide-surface-tint); }
 /* A tag would fade into the tint: it turns white, as on a ticked table row. */
 .flow-step.is-selected .tag { background: var(--tide-white); }
@@ -930,10 +902,10 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .flow-step-kind .step-mark svg { width: 12px; height: 12px; }
 /* A role, however long, wraps inside the step. */
 .flow-step .tag { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
-/* What a request or an approval says, with roles and repos as tags: spaced for the tags in its lines. */
+/* A step's sentence, spaced for the tags in its lines. */
 .flow-step-sentence { line-height: 1.7; }
 
-/* Named inputs down the left edge (an Execute step's), each row holding its handle on the step's edge. */
+/* Named inputs down the step's left edge. */
 .flow-step-inputs {
   align-self: stretch;
   display: flex;
@@ -961,8 +933,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   gap: 0;
   padding: var(--tide-space-2) var(--tide-space-4);
 }
-/* Its connectors, down its left edge, each row holding its handle there. A row's height is flowGraph.ts's
-   CONNECTOR_HEIGHT too: change both. */
+/* A gate's connectors, down its left edge. The row height must match CONNECTOR_HEIGHT in flowGraph.ts. */
 .flow-gate-connectors { align-self: stretch; margin-left: calc(-1 * var(--tide-space-4)); }
 .flow-gate-connector { position: relative; width: var(--tide-space-4); height: 20px; }
 .flow-step-gate-name {
@@ -973,7 +944,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   color: var(--tide-text-strong);
 }
 
-/* Add a step, in the sidebar: the buttons (StepKindPicker.tsx), or one step's form (RoleStepForm.tsx). */
+/* Add a step, in the sidebar. */
 .flow-panel {
   display: flex;
   flex-direction: column;
@@ -988,8 +959,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .flow-panel .field input[type="search"], .flow-panel .btn { height: 40px; }
 .flow-panel .message { margin: 0; }
 .flow-panel > * { flex-shrink: 0; } /* short of room, the panel scrolls rather than squash them */
-/* Beside the diagram, a step's list of roles is as long as it needs. Once the panel is as tall as the diagram, the list
-   alone scrolls, so the Add button stays in view. Not on a short window, which would leave the list no room. */
+/* When there's room, only the list of roles scrolls, so the Add button stays in view. */
 @media (min-width: 1025px) and (min-height: 641px) {
   .flow-panel > .field { flex-shrink: 1; min-height: 0; }
   .flow-panel .radio-list { max-height: none; }
@@ -1008,8 +978,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .step-picker-options { display: grid; gap: var(--tide-space-2); }
 
-/* A kind of step's card (StepSummary.tsx): a button in the picker; tinted above the step's own form (RoleStepForm.tsx).
-   Square, like the inputs. */
+/* A kind of step's card (StepSummary.tsx). */
 .step-card {
   display: flex;
   align-items: center;
@@ -1022,7 +991,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   color: var(--tide-teal-800);
   text-align: left;
 }
-/* One to add: lightly tinted, so it's easy to find on the white panel, and more so when pointed at. */
+/* One to add: tinted, so it's easy to find. */
 button.step-card {
   border-color: var(--tide-teal-200);
   background: color-mix(in srgb, var(--tide-teal-50) 50%, white);
@@ -1043,8 +1012,7 @@ button.step-card:hover { background: var(--tide-teal-50); }
 /* ---------- Responsive (guide sections 4.3 and 5.3; media queries take literal values) ---------- */
 @media (max-width: 1024px) {
   h1 { font-size: var(--tide-text-h2); }
-  /* Create policy in one column, Add a step between the heading and the diagram, so the two are in view together.
-     The panel goes compact: its groups side by side, and their buttons too where they fit. */
+  /* The policy editor in one column, with a more compact Add a step. */
   .flow-editor {
     height: auto;
     grid-template-columns: minmax(0, 1fr);

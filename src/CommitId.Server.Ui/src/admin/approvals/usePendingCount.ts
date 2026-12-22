@@ -7,18 +7,15 @@ import { pendingCount } from './pendingCount.ts'
 const POLL_INTERVAL_MS = 10_000
 
 /**
- * How many changes are waiting for approval (see approval.ts), checked now and every 10 seconds while someone
- * is signed in; null until known. Each check starts 10 seconds after the last one ended, so slow answers never
- * pile up, and checks are skipped while the browser tab is hidden. Use it in one place (the side menu's
- * Approvals badge): every caller polls.
+ * Keeps the pending count up to date by polling while signed in; null until known. Use it in one place, as every
+ * caller polls.
  */
 export function usePendingCount(): number | null {
   const admin = useTideCloakAdmin()
   const { authenticated } = useTideCloak()
   const count = useSyncExternalStore(pendingCount.subscribe, pendingCount.get)
 
-  // An effect event: `admin` changes with every token refresh, and the poll should use the latest without
-  // restarting.
+  // An effect event, so the poll uses the latest client without restarting.
   const check = useEffectEvent((signal: AbortSignal) => countApprovals(admin, signal))
 
   useEffect(() => {

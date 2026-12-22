@@ -6,10 +6,7 @@ import { connectorCount, connectorId, type FlowNode } from './flowGraph.ts'
 import { GlobalRolesContext } from './globalRolesContext.ts'
 import StepMark from './StepMark.tsx'
 
-// One step in the diagram, whatever its kind: its mark and name as on its card in Add a step (StepMark), then who makes
-// it (no one makes an Execute step). Its handles come from the rules: an input handle on the left for each of
-// STEP_INPUTS[kind], named when there is more than one, and an output handle on the right unless it ends the flow. A
-// gate's one input has a growing list of them instead (GateConnectors).
+// One step in the diagram. Its connection points follow the flow's rules (STEP_INPUTS).
 export default function StepNode({ id, data: { step }, selected }: NodeProps<FlowNode>) {
   const inputs = STEP_INPUTS[step.kind]
   const gate = isGate(step.kind)
@@ -61,7 +58,7 @@ type InputHandleProps = {
   upcoming?: boolean
 }
 
-// In the colour of the kind of step it's for: the first it takes, as a gate only passes on approvals.
+// An input's connection point, coloured for the kind of step it takes.
 function InputHandle({ input, index = 0, upcoming = false }: InputHandleProps) {
   return (
     <Handle
@@ -74,8 +71,7 @@ function InputHandle({ input, index = 0, upcoming = false }: InputHandleProps) {
   )
 }
 
-// A gate's connectors down its left edge: one per link, a free one, and a greyed one, which turns normal as the free
-// one is taken. A link dropped on the greyed one is taken too, and drawn to the free one (onConnectors in flowGraph.ts).
+// A gate's connection points. There is always a free one, so the list grows as links are added.
 function GateConnectors({ gateId, input }: { gateId: string; input: StepInput }) {
   const linked = useNodeConnections({ id: gateId, handleType: 'target' }).length
   const count = connectorCount(input, linked)

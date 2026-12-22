@@ -21,8 +21,7 @@ type PolicyEditorPageProps = {
   policy?: Policy
 }
 
-// A page to draw a policy's flow on and save it: what the Create Policy and Edit Policy pages show once they have a
-// flow. The provider is for the editor, which moves React Flow's viewport to bring each new step into view.
+// The page for drawing and saving a policy's flow, shared by Create Policy and Edit Policy.
 export default function PolicyEditorPage(props: PolicyEditorPageProps) {
   return (
     <main className="page flow-page">
@@ -33,12 +32,10 @@ export default function PolicyEditorPage(props: PolicyEditorPageProps) {
   )
 }
 
-// The heading with Save, Add a step, and the diagram, in that order (and the keyboard's). Wide, Add a step sits beside
-// the diagram, under the heading's row; narrow, between the heading and the diagram (.flow-editor's grid in app.css).
+// Lays out the heading, Add a step and the diagram.
 function PolicyEditor({ title, initialFlow, policy }: PolicyEditorPageProps) {
   const editor = usePolicyFlowEditor(initialFlow)
-  // The roles steps pick from depend on where the request is made (rolesActingIn in roles/role.ts). Every flow opens
-  // with its request, which can't be changed here, so neither can its scope.
+  // The request can't change here, so neither can the roles that may act on it.
   const scope = requestOf(initialFlow)?.scope ?? { kind: 'global' }
   const { state: roles } = useAdminLoad((admin, signal) => listRolesActingIn(admin, scope, signal))
   const globalRoles = useMemo(() => {

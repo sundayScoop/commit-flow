@@ -12,9 +12,8 @@ type RouterProps = {
   SiteLayout: ComponentType<{ children: ReactNode }>
 }
 
-// Picks the page for the browser's path and wraps it as its route says: the side menu or none, and a sign-in check.
-// Every page is a full load (links are plain <a> tags, and CommitId.Server answers any path with index.html), so
-// the URL is read once, as the page loads.
+// Shows the page for the browser's path, with its layout and sign-in check. Every page is a full load, so the URL
+// is read once.
 export default function Router({ routes, notFound, loginPath, SiteLayout }: RouterProps) {
   const found = findRoute(routes, window.location.pathname)
   const page = found ? found.route.render(found.params, new URLSearchParams(window.location.search)) : notFound

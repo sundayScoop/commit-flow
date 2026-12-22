@@ -11,8 +11,7 @@ type RepoFilterFieldProps = {
   onChange: (repoName: string | null) => void
 }
 
-// "Any repo" or one repo, picked from every repo: narrows a list to one repo's own roles (RoleList.tsx). Offers only
-// "Any repo" until the repos have loaded.
+// Narrows a list to one repo, or any.
 export default function RepoFilterField({ value, onChange }: RepoFilterFieldProps) {
   const server = useHttpClient('')
   const { isInitializing } = useTideCloak()

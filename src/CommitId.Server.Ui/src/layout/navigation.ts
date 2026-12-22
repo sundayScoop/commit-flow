@@ -11,7 +11,7 @@ export type NavEntry = NavLink | { group: string; links: NavLink[] }
 /** The menu, top to bottom. */
 export const SITE_NAV: readonly NavEntry[] = [
   { label: 'Home', href: '/home' },
-  // Shown to every user: TideCloak refuses what an account isn't allowed to do, and each page says so.
+  // Shown to every user: TideCloak refuses what they aren't allowed to do.
   {
     group: 'Admin',
     links: [
@@ -24,7 +24,7 @@ export const SITE_NAV: readonly NavEntry[] = [
   {
     group: 'Governance',
     links: [
-      // Approvals carries the pending-change count in the menu: its badge is wired in App.tsx's MENU_BADGES.
+      // Its badge is wired in App.tsx.
       { label: 'Approvals', href: '/admin-dashboard/approvals' },
     ],
   },
@@ -32,10 +32,7 @@ export const SITE_NAV: readonly NavEntry[] = [
   { label: 'Update', href: '/update' },
 ]
 
-/**
- * The href of the menu link for where the browser is: the link for this page, or else the longest link this
- * page's path sits under. Null on a page outside the menu.
- */
+/** The menu link for the current page, or the closest one above it; null outside the menu. */
 export function currentNavHref(path: string): string | null {
   const here = normalizePath(path)
   const hrefs = SITE_NAV.flatMap(entry => ('group' in entry ? entry.links : [entry])).map(link => link.href)

@@ -26,10 +26,7 @@ export type RoleStepKind = 'request' | 'approval'
 export const POLICY_ACTION_IDS = ['sign-commit', 'sign-release-tag'] as const
 export type PolicyAction = (typeof POLICY_ACTION_IDS)[number]
 
-/**
- * One step, as the admin set it up. `role` is a role's name, e.g. "developer" (see roles/role.ts). A request's `scope`
- * is where that role applies, and its `action` what the role asks to do.
- */
+/** One step, as the admin set it up. */
 export type Step =
   | { kind: 'request'; role: string; scope: RoleScope; action: PolicyAction }
   | { kind: 'approval'; role: string }
@@ -37,16 +34,16 @@ export type Step =
 
 export type FlowStep = Step & { id: string }
 
-/** A link from one step's output to an input of another: `input` is one of STEP_INPUTS[to's kind]'s ids. */
+/** A link from one step's output to one of another's inputs. */
 export type FlowLink = { from: string; to: string; input: string }
 
 export type PolicyFlow = { steps: readonly FlowStep[]; links: readonly FlowLink[] }
 
 type StepKindInfo = {
   label: string
-  /** Set for a step made by someone holding a role: the label for picking it, e.g. "Which role needs to approve?". */
+  /** The label for picking its role; only for steps made by someone holding one. */
   roleLabel?: string
-  /** Set for a step with an output (every kind but Execute, which ends the flow): what it should lead to. */
+  /** What it should lead to; only for steps with an output. */
   leadsTo?: string
 }
 
@@ -58,7 +55,7 @@ export const STEP_KINDS: Record<StepKind, StepKindInfo> = {
   execute: { label: 'Execute' },
 }
 
-/** What each action's policies are called, e.g. in a column heading, or before "for developer (a)" (policyLabel). */
+/** What each action's policies are called. */
 export const POLICY_ACTIONS: Record<PolicyAction, string> = {
   'sign-commit': 'Git Commit Policy',
   'sign-release-tag': 'Release Tag Policy',
@@ -78,7 +75,7 @@ export function hasOutput(kind: StepKind): boolean {
   return STEP_KINDS[kind].leadsTo !== undefined
 }
 
-/** An AND or OR gate (Require All and Require Any, to the admin): it combines approvals, and no one makes it. */
+/** A gate combines approvals: Require All (AND) or Require Any (OR). */
 export function isGate(kind: StepKind): kind is 'and' | 'or' {
   return kind === 'and' || kind === 'or'
 }
@@ -206,17 +203,14 @@ export function findProblems(flow: PolicyFlow): FlowProblem[] {
   return problems
 }
 
-/**
- * How many approvals the flow's Execute step waits for: an Approval step is one, an AND gate needs all of its inputs'
- * (their sum), and an OR gate any one of them (the fewest). 0 when the Execute step needs no approval, or there's none.
- */
+/** The fewest approvals that let the flow execute; 0 if it needs none. */
 export function approvalsNeeded(flow: PolicyFlow): number {
   const execute = flow.steps.find(step => step.kind === 'execute')
   const [approval] = execute ? linksInto(flow, execute.id, 'approval') : []
   return approval ? approvalsFrom(flow, approval.from) : 0
 }
 
-// How many approvals the output of step `stepId` stands for. A flow has no loops (checkLink), so this ends.
+// How many approvals a step's output stands for. Flows have no loops, so this ends.
 function approvalsFrom(flow: PolicyFlow, stepId: string): number {
   const step = flow.steps.find(each => each.id === stepId)
   if (step?.kind === 'approval') return 1

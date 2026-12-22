@@ -5,11 +5,9 @@ import { scopeLabel, shortScopeLabel } from '../roles/role.ts'
 import { isUserChange, userDetailsLabel, type Approval } from './approval.ts'
 import type { Outcome } from './useApprovals.ts'
 
-// How the Approvals page words change requests, and what approving or denying them did. No React and no network in
-// here.
+// How the Approvals page words change requests and their outcomes.
 
-// "Create role: developer (commit-id)", "Create role: developer (global)", "Grant roles: commit-id for Alice Smith",
-// "Create user: Alice Smith (alice)"
+// A request in words, e.g. "Create role: developer (commit-id)".
 export function describe(approval: Approval): string {
   const action = actionLabel(approval.changeRequest.actionType)
   const who = subject(approval)
@@ -21,8 +19,7 @@ export function describe(approval: Approval): string {
   return `${action}: ${places}${who ? ` for ${who}` : ''}`
 }
 
-// Who the change is about: the user being created or deleted, or whose repo access changes. null for a change to
-// a role itself.
+// Who the change is about; null for a change to a role itself.
 export function subject(approval: Approval): string | null {
   const { changeRequest } = approval
   if (approval.kind === 'user-account') {
@@ -72,9 +69,7 @@ export function outcomeText(outcome: Outcome): string {
   }
 }
 
-// A group all approved: "Approved and applied: Add 2 repos to role developer." Otherwise each part, e.g. "Approved
-// and applied: 2 changes. Your approval is recorded on 1 change; it applies once enough admins have approved.
-// 1 change was not approved: its row below says why.", after the group's title if it is one.
+// How approving several went.
 function approvedSeveralText({ title, approved, failed }: Extract<Outcome, { kind: 'approved-several' }>): string {
   const applied = approved.filter(({ result }) => result.committed).length
   const recorded = approved.length - applied
@@ -93,7 +88,7 @@ function approvedSeveralText({ title, approved, failed }: Extract<Outcome, { kin
   return sentences.join(' ')
 }
 
-// "Denied: Remove 2 repos from role developer.", or, when some weren't, how many were and weren't.
+// How denying several went.
 function deniedSeveralText({ title, denied, failed }: Extract<Outcome, { kind: 'denied-several' }>): string {
   if (failed === 0) return `Denied: ${title}.`
   const sentences = [`${title}.`]

@@ -1,11 +1,9 @@
-// A small JSON HTTP client for calls made as the signed-in user. Framework-free: React code gets one from
-// useHttpClient(), which supplies TideCloak's fetch and token. Every API module builds on this.
+// The JSON HTTP client every API module builds on, for calls made as the signed-in user. React code gets one from
+// useHttpClient().
 //
-// How DPoP works here: TideCloak's fetch turns a request into a DPoP request (Authorization: DPoP <token>
-// plus a signed DPoP proof, with nonce retries) only when the request carries exactly
-// `Authorization: Bearer <the token it currently holds>`. Anything else goes out untouched, and a
-// DPoP-bound token sent as plain Bearer is rejected with 401. So the client asks for the current token
-// on every request and sets that header. Never send requests around this client with the browser's fetch.
+// TideCloak's fetch adds the DPoP proof only when a request carries exactly `Authorization: Bearer <its current
+// token>`, so the client asks for the token on every request. Never go around it with the browser's fetch: the
+// server would answer 401.
 
 export type HttpMethod = 'GET' | 'POST' | 'DELETE'
 
@@ -29,10 +27,7 @@ export type HttpResponse<T> = {
 }
 
 export type HttpClient = {
-  /**
-   * The full response: use it when the status matters, e.g. 201 against 202.
-   * Rejects with HttpError for a non-2xx status, like the methods below.
-   */
+  /** The full response, for when the status matters, e.g. 201 against 202. */
   send<T>(method: HttpMethod, path: string, options?: RequestOptions): Promise<HttpResponse<T>>
   /** Resolves with the parsed JSON response, or undefined for an empty one (e.g. 201 or 204). */
   request<T>(method: HttpMethod, path: string, options?: RequestOptions): Promise<T>
@@ -82,10 +77,7 @@ export class NotSignedInError extends Error {
   }
 }
 
-/**
- * Builds a path with every interpolated value URL-encoded, so ids and names cannot break out of their
- * segment: encodedPath`/roles/${'repo::a::dev'}` is "/roles/repo%3A%3Aa%3A%3Adev".
- */
+/** Builds a path with every value URL-encoded, so ids and names can't break out of their segment. */
 export function encodedPath(strings: TemplateStringsArray, ...values: (string | number)[]): string {
   return strings.reduce((out, s, i) => out + s + (i < values.length ? encodeURIComponent(values[i]) : ''), '')
 }
@@ -152,7 +144,7 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-/** The human-readable part of an error body. Keycloak-style servers send {"errorMessage"} or {"error"}. */
+/** The human-readable part of an error body, as Keycloak-style servers send it. */
 export function serverMessage(body: unknown): string | undefined {
   if (typeof body === 'string') return body.slice(0, 200) || undefined
   if (body && typeof body === 'object') {

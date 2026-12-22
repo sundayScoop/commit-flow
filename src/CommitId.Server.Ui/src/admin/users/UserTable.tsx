@@ -21,7 +21,7 @@ type UserTableProps = {
   actions: (user: TideCloakUser) => ReactNode
 }
 
-// A page of users: name, username, email and developer email, plus the columns and row buttons the screen adds.
+// A page of users, plus any columns and buttons the screen adds.
 export default function UserTable({ users, extraColumns, actions }: UserTableProps) {
   return <DataTable rows={users} rowKey={user => user.id} columns={[...USER_COLUMNS, ...extraColumns]} actions={actions} />
 }

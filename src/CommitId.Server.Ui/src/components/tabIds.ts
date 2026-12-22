@@ -1,4 +1,4 @@
-// Element ids of a Tabs item's button and panel, shared so a page can reach them (e.g. focus a tab).
+// Element ids of a tab and its panel, shared so a page can reach them.
 
 /** The id of the tab button for item `id`. */
 export const tabId = (id: string) => `tab-${id}`

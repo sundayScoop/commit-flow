@@ -1,14 +1,8 @@
 import type { Approval } from './approval.ts'
 
-// Putting change requests together on the Approvals page, so that requests made by one action (a role added to
-// three repositories is three requests) read, and are approved or denied, as one. No React and no network in here.
-//
-// Each way of grouping is an ApprovalGrouping; the page uses every one listed in groupings.ts.
+// Groups change requests made by one action, so they read, and are approved or denied, as one.
 
-/**
- * A way of putting requests together. To add one: write it (as roleGroupings.ts does), then list it in
- * groupings.ts.
- */
+/** A way of grouping requests. To add one, write it and list it in groupings.ts. */
 export type ApprovalGrouping = {
   /** Unique among the groupings, e.g. 'role-additions'. */
   id: string
@@ -33,9 +27,8 @@ export type ApprovalListItem =
   | { kind: 'group'; group: ApprovalGroup }
 
 /**
- * The list as the page shows it, in the same order. Requests a grouping puts together become one entry, where the
- * first of them was. A request goes to the first grouping (in the order given) that takes it. A group of one is
- * just that request: it is shown on its own.
+ * Groups the list, keeping its order. The first grouping that takes a request wins; a group of one is shown on its
+ * own.
  */
 export function groupApprovals(approvals: readonly Approval[], groupings: readonly ApprovalGrouping[]): ApprovalListItem[] {
   // Which group each request is in, if any, and each group's requests, in list order.

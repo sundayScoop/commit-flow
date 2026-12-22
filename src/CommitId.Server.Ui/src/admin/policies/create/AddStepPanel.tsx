@@ -14,12 +14,10 @@ type AddStepPanelProps = {
   onAdd: (step: Step) => void
 }
 
-// Beside the diagram: a button for each kind of step that can be added now (StepKindPicker). One that needs nothing more
-// is added at once; one made by a role swaps the panel for its own form (RoleStepForm), and adding it, or All steps,
-// swaps back.
+// Add a step: pick a kind, then set it up if it needs a role.
 export default function AddStepPanel({ roles, flow, onAdd }: AddStepPanelProps) {
   const [settingUp, setSettingUp] = useState<AddableRoleKind | null>(null)
-  // The kind last set up: its button takes the focus when the buttons come back, or it would be lost.
+  // The kind last set up: its button gets the focus back.
   const [lastSetUp, setLastSetUp] = useState<AddableRoleKind | null>(null)
 
   function pick(kind: AddableKind) {

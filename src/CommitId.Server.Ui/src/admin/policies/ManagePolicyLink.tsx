@@ -8,9 +8,7 @@ type ManagePolicyLinkProps = {
   policies: readonly Policy[]
 }
 
-// "Manage Policy", for a role and an action: opens the policy the role asks for that action through, or, when it has
-// none, Create Policy with its flow starting from that request (policyHrefs.ts). Named for the role, place and action
-// too, as a table has one for each.
+// Opens the policy for a request, or Create Policy if it has none.
 export default function ManagePolicyLink({ request, policies }: ManagePolicyLinkProps) {
   return (
     <a className="btn btn-secondary btn-small" href={managePolicyHref(policies, request)}>

@@ -9,18 +9,14 @@ import {
   type StepKind,
 } from '../policyFlow.ts'
 
-// The policy flow as React Flow's nodes and edges, and back. No rendering in here.
+// Converts a policy's flow to React Flow's nodes and edges, and back, and decides where steps go.
 //
-// Each step is a node of type 'step' (see StepNode.tsx), its Step in `data`. Each link is an edge whose target
-// handle is one of the input's connectors (connectorId); an output has a single handle, so it needs no id.
-//
-// An input that takes several links (a gate's) has a connector for each, one free for the next link, and one more
-// greyed, to show there's room for another. Which connector a link is on means nothing to the policy: they fill from
-// the top, in the order the links were drawn (onConnectors).
+// An input that takes several links shows a connector for each, plus spare ones. Which connector a link is on means
+// nothing to the policy.
 
 export type FlowNode = Node<{ step: Step }, 'step'>
 
-/** The domain flow the diagram shows: what the rules in policyFlow.ts check, and what a policy saves. */
+/** The flow the diagram shows, as the rules check it and a policy saves it. */
 export function toPolicyFlow(nodes: readonly FlowNode[], edges: readonly Edge[]): PolicyFlow {
   return {
     steps: nodes.map(node => ({ ...node.data.step, id: node.id })),
@@ -38,12 +34,12 @@ function inputIdOf(connector: string): string {
   return connector.split(':')[0]
 }
 
-/** How many connectors an input shows: one per link to it (`linked`), a free one and a greyed one, up to its max. */
+/** How many connectors an input shows: one per link, plus spares, up to its max. */
 export function connectorCount(input: StepInput, linked: number): number {
   return Math.min(input.max, linked + 2)
 }
 
-/** The edges with each one on a connector of its own, so that removing one leaves no gap above the others. */
+/** Gives each edge its own connector, leaving no gaps. */
 export function onConnectors(edges: readonly Edge[]): Edge[] {
   // How many edges each input has so far, by its step and id.
   const linkedSoFar = new Map<string, number>()
@@ -57,16 +53,13 @@ export function onConnectors(edges: readonly Edge[]): Edge[] {
   })
 }
 
-/** The link a connection (or edge) would make; null without a target handle, which every input has. */
+/** The link a connection makes, or null if it isn't on an input. */
 export function linkOf(connection: Connection | Edge): FlowLink | null {
   const { source, target, targetHandle } = connection
   return targetHandle ? { from: source, to: target, input: inputIdOf(targetHandle) } : null
 }
 
-/**
- * The diagram of a flow, which has no positions: its steps placed as if added in the order a flow runs (the request,
- * approvals, gates, then Execute; see placeFor), and its links. The request can't be deleted: the policy is for it.
- */
+/** Draws a saved flow, which has no positions of its own. The request can't be deleted: the policy is for it. */
 export function flowGraph(flow: PolicyFlow): { nodes: FlowNode[]; edges: Edge[] } {
   const nodes: FlowNode[] = []
   for (const step of [...flow.steps].sort((a, b) => LAYOUT[a.kind].order - LAYOUT[b.kind].order)) {
@@ -77,7 +70,7 @@ export function flowGraph(flow: PolicyFlow): { nodes: FlowNode[]; edges: Edge[] 
   return { nodes, edges: flow.links.map(edgeOf) }
 }
 
-/** The edge that draws a link, on its input's first connector: onConnectors gives each edge its own. */
+/** The edge that draws a link. onConnectors then picks its connector. */
 export function edgeOf({ from, to, input }: FlowLink): Edge {
   return { id: `${from}-${to}-${input}`, source: from, target: to, targetHandle: connectorId(input, 0) }
 }
@@ -95,10 +88,8 @@ export function newStepNode(id: string, step: Step, existing: readonly FlowNode[
   }
 }
 
-// New steps go in columns, left to right in the order the flow runs: requests and approvals, gates, Execute
-// steps. The admin can drag them anywhere after. The columns are as close as the steps' width (176px, in app.css)
-// allows, so a whole flow fits a narrow diagram without being shrunk past reading. The request is wider (288px), and
-// reaches under the gates' column; it sits at the top, above the approvals the gates are level with.
+// Steps are placed in columns, left to right in the order the flow runs. The spacing goes with the step widths in
+// app.css.
 const COLUMN_X = [0, 240, 380]
 const ROW_GAP = 32
 /** The height each link adds to a gate, as it adds a connector (.flow-gate-connector in app.css). */
@@ -107,12 +98,9 @@ const CONNECTOR_HEIGHT = 20
 type StepLayout = {
   /** Its column, an index of COLUMN_X. */
   column: number
-  /** When a saved flow's steps are placed: as Add a step allows, approvals after the request, gates after approvals. */
+  /** The order steps are placed in when a saved flow is drawn. */
   order: number
-  /**
-   * Its height (a gate's without links) until React Flow has measured it, as a whole saved flow is placed before any
-   * step is.
-   */
+  /** An estimate, used until React Flow has measured the step. */
   height: number
 }
 
@@ -124,8 +112,7 @@ const LAYOUT: Record<StepKind, StepLayout> = {
   execute: { column: 2, order: 3, height: 120 },
 }
 
-// Below the others in its column. The first gate instead goes level with the middle of the approvals it will join, so
-// their links to it don't cross the request's link along the top.
+// Places a step below the others in its column, or the first gate level with the approvals it will join.
 function placeFor(kind: StepKind, height: number, existing: readonly FlowNode[]): XYPosition {
   const { column } = LAYOUT[kind]
   const x = COLUMN_X[column]

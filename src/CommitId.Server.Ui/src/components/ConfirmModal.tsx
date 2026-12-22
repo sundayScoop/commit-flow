@@ -17,8 +17,7 @@ type ConfirmModalProps = {
   onClose: () => void
 }
 
-// A modal that asks before something is done: what will happen, Cancel, and the confirming button. It only asks;
-// the caller does the thing and shows how it went. (ConfirmWriteButton asks and does, for a single write.)
+// A modal that asks before something is done. The caller does it.
 export default function ConfirmModal({ title, question, confirmLabel, tone = 'primary', onConfirm, onClose }: ConfirmModalProps) {
   return (
     <Modal title={title} onClose={onClose}>

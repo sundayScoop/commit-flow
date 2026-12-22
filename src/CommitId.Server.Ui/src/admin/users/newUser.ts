@@ -1,4 +1,4 @@
-// The Add User form's rules, independent of any screen: what it accepts, and what it sends TideCloak.
+// The Add User form's rules.
 import type { NewTideCloakUser } from '../../api/tidecloak/users.ts'
 import type { FieldErrors } from '../../hooks/useForm.ts'
 
@@ -15,7 +15,7 @@ export type NewUserFields = {
 
 export const EMPTY_NEW_USER: NewUserFields = { name: '', username: '', email: '', developerEmail: '' }
 
-// Deliberately loose: TideCloak has the final say. This only catches typing slips before a round trip.
+// Deliberately loose: it only catches typos, and TideCloak has the final say.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** What's wrong with each field, if anything (for useForm). */
@@ -33,11 +33,7 @@ function optionalEmailError(typed: string): string | null {
   return email && !EMAIL.test(email) ? 'Enter an email address like name@example.com.' : null
 }
 
-/**
- * The user to create. TideCloak keeps a first and a last name, so the name is split at its first space:
- * "Mary Ann Smith" becomes first name "Mary", last name "Ann Smith". Empty fields are left out. Every user is
- * created enabled.
- */
+/** The user to create. The name is split at its first space, as TideCloak keeps first and last names. */
 export function toNewTideCloakUser(fields: NewUserFields): NewTideCloakUser {
   const [firstName = '', ...rest] = fields.name.trim().split(/\s+/)
   const lastName = rest.join(' ')

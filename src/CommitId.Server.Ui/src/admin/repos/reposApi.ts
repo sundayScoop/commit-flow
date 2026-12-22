@@ -4,11 +4,9 @@ import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import { isRoleWithin, rolesIn } from '../roles/role.ts'
 import { listAppRealmRoles } from '../roles/rolesApi.ts'
 
-// Repositories in CommitId.Server's database, searched and paged here, as the server returns them all. `server` is the
-// client from useHttpClient(''), and `admin` the one from useTideCloakAdmin(). Adding one: addRepo in
-// api/commitid/repos.ts.
+// Finding repositories. The server returns them all, so they are searched and paged here.
 
-/** Repositories whose name starts with `query` (case-insensitive), by name; an empty query lists them all. */
+/** Searches repositories by the start of their name. */
 export async function searchRepos(server: HttpClient, query: string, page: PageRequest): Promise<Page<Repo>> {
   return pageOf(startingWith(await listRepos(server, page.signal), query), page)
 }
@@ -18,7 +16,7 @@ export async function listRepos(server: HttpClient, signal?: AbortSignal): Promi
   return (await getRepos(server, signal)).sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** A repo, with the names of the roles within it, e.g. ['developer', 'qa']: not the global ones, which every repo has. */
+/** A repo with the names of its own roles. */
 export type RepoWithRoles = Repo & { roles: readonly string[] }
 
 /** The repos searchRepos finds, each with its roles, which come from TideCloak, in reading order. */

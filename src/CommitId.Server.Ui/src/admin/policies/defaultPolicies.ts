@@ -1,13 +1,12 @@
 import type { Role } from '../roles/role.ts'
 import { flowStartingWith, type NewPolicy } from './policy.ts'
 
-// The policies that come with a role when it is added to a repo, or made global (see createRole in
-// roles/rolesApi.ts), by role name. No React and no network in here.
+// The policies some roles come with when they are created, by role name.
 
 type RolePlace = Pick<Role, 'name' | 'scope'>
 
 const DEFAULT_POLICIES: ReadonlyMap<string, (role: RolePlace) => NewPolicy> = new Map([
-  // A developer asks to sign a git commit, and it is signed with no approval. Release tags aren't covered.
+  // Developers can sign commits without approval.
   ['developer', ({ name, scope }: RolePlace): NewPolicy => ({
     flow: flowStartingWith({ role: name, scope, action: 'sign-commit' }),
   })],

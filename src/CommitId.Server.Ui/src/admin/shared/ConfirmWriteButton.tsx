@@ -16,7 +16,7 @@ export type ConfirmWriteButtonProps = {
   title: string
   /** What will happen, shown before anything is done. */
   question: ReactNode
-  /** The confirming button's text, e.g. "Delete user", and its text while the change runs, e.g. "Deleting...". */
+  /** The confirming button's text, and its text while the change runs. */
   confirmLabel: string
   busyLabel: string
   /** Makes the change, with the admin client. */
@@ -27,12 +27,11 @@ export type ConfirmWriteButtonProps = {
   /** If it fails: completing "Could not ...", e.g. "delete Alice Smith"; and the message for a 403. */
   failedAction: string
   forbidden: string
-  /** The modal closed after the change was made or sent for approval, e.g. to reload the list if it applied. */
+  /** The modal closed after the change was made or sent for approval. */
   onDone?: (outcome: WriteOutcome) => void
 }
 
-// A button (e.g. a row's "Delete") that asks in a modal before making a change, makes it, and says how it went.
-// For any admin write that can't be undone: deleting, removing access, ... The confirming button is red.
+// A button that asks before making a change that can't be undone, makes it, and says how it went.
 export default function ConfirmWriteButton({ label, 'aria-label': ariaLabel, onDone, ...modal }: ConfirmWriteButtonProps) {
   const [open, setOpen] = useState(false)
 
@@ -68,7 +67,7 @@ type ConfirmWriteModalProps = Omit<ConfirmWriteButtonProps, 'label' | 'aria-labe
 function ConfirmWriteModal({ title, question, confirmLabel, busyLabel, run, applied, pending, failedAction, forbidden, onClose }: ConfirmWriteModalProps) {
   const change = useAdminAction<void, WriteOutcome>(admin => run(admin))
   const { state } = change
-  // Reported when the modal closes, not as it happens: a reload could take the row, and this modal, away at once.
+  // Reported on close, not at once: a reload could remove the row, and this modal with it.
   const onModalClose = () => onClose(state.status === 'done' ? state.result : undefined)
   const asking = state.status === 'idle' || state.status === 'running'
 

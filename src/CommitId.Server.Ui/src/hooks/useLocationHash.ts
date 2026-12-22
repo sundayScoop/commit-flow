@@ -1,8 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-// The URL's #fragment (without the '#') as React state: components re-render when it changes, whether through a
-// link (e.g. <a href="/admin-dashboard/manage-access/a#roles"> while already on that page) or through
-// replaceLocationHash.
+// The URL's #fragment as React state.
 
 const listeners = new Set<() => void>()
 

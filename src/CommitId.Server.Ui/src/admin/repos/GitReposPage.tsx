@@ -15,8 +15,7 @@ const REPO_COLUMNS: readonly Column<RepoWithRoles>[] = [
   { header: 'Roles', cell: repo => repo.roles.join(' · ') || 'None' },
 ]
 
-// The page at /admin-dashboard/repos, from the side menu: the repositories, searchable and paged, and a link
-// to add one (AddRepoPage). Each one shows its URL and roles, and its row opens its Manage Access page.
+// The Git Repos page: every repo, each opening its Manage Access page.
 export default function GitReposPage() {
   const server = useHttpClient('')
   const repos = useAdminSearch<RepoWithRoles>((admin, query, page) => searchReposWithRoles(server, admin, query, page))
@@ -46,13 +45,13 @@ function manageAccessLink({ name }: RepoWithRoles): RowLink {
   return { href: manageAccessHref(name), label: `Manage access to ${name}` }
 }
 
-// Opens the repo in a new tab. Only a web address is a link: a browser can't open an SSH one (git@github.com:...).
+// The repo's URL, as a link if a browser can open it.
 function RepoUrl({ url }: { url: string }) {
   if (!/^https?:\/\//i.test(url)) return url
   return <a href={url} target="_blank" rel="noreferrer">{url}</a>
 }
 
-// Shown when a search finds nothing. If the search is a valid repo name, offers to add a repo by that name.
+// Shown when nothing is found; offers to add a repo by the name searched for.
 function NoReposMessage({ query }: { query: string }) {
   if (!query) return <p className="message">There are no repos yet. Add one to get started.</p>
 

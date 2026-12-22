@@ -9,8 +9,7 @@ import { useAdminAction } from '../shared/useAdminAction.ts'
 import WriteOutcomeMessage from '../shared/WriteOutcomeMessage.tsx'
 import { EMPTY_NEW_USER, toNewTideCloakUser, validateNewUser } from './newUser.ts'
 
-// The page at /admin-dashboard/users/new, opened from Add User on the Users page: a new user's name, username,
-// email and developer email.
+// The Add User page: a new user's name, username and emails.
 export default function AddUserPage() {
   return (
     <main className="page">

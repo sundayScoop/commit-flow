@@ -4,10 +4,7 @@ import { useTideCloakAdmin } from '../../api/tidecloak/useTideCloakAdmin.ts'
 import { useLoad } from '../../hooks/useLoad.ts'
 
 /**
- * useLoad over TideCloak's admin API: loads one thing (e.g. a role, for its edit page) as soon as TideCloak has
- * started (signed out, that shows the sign-in prompt), and again on reload(). `load` is given the admin client first,
- * so an api/ function that takes (admin, ..., signal) fits in a one-line arrow. For a searchable, paged list, use
- * useAdminSearch instead.
+ * useLoad for TideCloak's admin API: loads one thing as soon as TideCloak has started.
  *
  *   const role = useAdminLoad((admin, signal) => getRole(admin, key, signal))
  */

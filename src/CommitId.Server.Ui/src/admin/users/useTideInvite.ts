@@ -10,8 +10,7 @@ export type TideInviteState =
 
 export type CopyState = 'idle' | 'copied' | 'failed'
 
-// State of the "Tide link" modal: makes an invite link for the user as it opens, and copies it on request.
-// The link brings them back to this app's home page once they've linked their account.
+// Makes an invite link for a user to link their Tide account, and copies it on request.
 export function useTideInvite(userId: string) {
   const admin = useTideCloakAdmin()
   const { getConfig } = useTideCloak()
@@ -23,7 +22,7 @@ export function useTideInvite(userId: string) {
     createTideInvite(admin, userId, { returnTo: returnToThisApp(getConfig().resource), signal }))
 
   useEffect(() => {
-    // No reset to 'creating' here: the modal mounts afresh for each user it opens for, starting in that state.
+    // No reset to 'creating': the modal mounts afresh for each user.
     const controller = new AbortController()
     create(controller.signal).then(
       invite => {
@@ -50,8 +49,7 @@ export function useTideInvite(userId: string) {
   return { state, copy, copyLink }
 }
 
-// This app's home page, as the client it signs in with (tidecloak.json's "resource"); its origin is one of that
-// client's valid redirect URIs. Undefined before TideCloak's config has loaded: the link then just doesn't return.
+// Where the invite sends the user afterwards: this app's home page.
 function returnToThisApp(clientId: unknown): InviteReturn | undefined {
   if (typeof clientId !== 'string' || !clientId) return undefined
   return { clientId, redirectUri: `${window.location.origin}/` }

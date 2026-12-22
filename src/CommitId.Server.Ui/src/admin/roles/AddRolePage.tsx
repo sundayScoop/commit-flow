@@ -13,15 +13,11 @@ import { createRoles } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
 type AddRolePageProps = {
-  /**
-   * The repo whose Roles tab this was opened from: picked already, and where the back link leads. Null when opened
-   * from elsewhere.
-   */
+  /** The repo whose Roles tab this was opened from, if any: already picked in the form. */
   fromRepo: string | null
 }
 
-// The page at /admin-dashboard/roles/new, opened from Add Role on the Roles page, or on a repo's Roles tab (which
-// picks that repo; see roleHrefs.ts): a role's name and description, and the repos it's for, or every repo.
+// The Add Role page: a role's name, description, and where it applies.
 export default function AddRolePage({ fromRepo }: AddRolePageProps) {
   return (
     <main className="page">
@@ -46,7 +42,7 @@ function AddRoleForm({ fromRepo }: AddRolePageProps) {
     const fields = form.validated()
     if (!fields) return
     const end = await create.run(toNewRoles(fields))
-    // Ready for the next one, in the same repos: roles often come several at a time. Kept as typed if any failed.
+    // Keep the same repos for the next role: they often come several at a time.
     if (end?.status === 'done' && end.result.every(({ outcome }) => outcome !== 'failed')) {
       form.reset()
       form.set('appliesTo', fields.appliesTo)

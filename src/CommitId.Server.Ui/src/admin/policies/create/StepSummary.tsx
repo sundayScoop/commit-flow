@@ -3,8 +3,7 @@ import type { AddableKind } from './newStep.ts'
 import StepMark from './StepMark.tsx'
 import { STEP_DESCRIPTIONS } from './stepOptions.ts'
 
-// What a kind of step's card says: its mark, its name, and what it's for. The same on its button in Add a step
-// (StepKindPicker) and above its form (RoleStepForm), so the one reads as having opened the other.
+// A kind of step's icon, name and purpose, for its card.
 export default function StepSummary({ kind }: { kind: AddableKind }) {
   const description = STEP_DESCRIPTIONS[kind]
   return (

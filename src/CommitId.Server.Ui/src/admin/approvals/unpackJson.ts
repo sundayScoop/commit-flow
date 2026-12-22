@@ -1,7 +1,4 @@
-/**
- * `value` with every string that holds a JSON object or array replaced by what it holds, at any depth.
- * TideCloak's change requests nest JSON inside strings (e.g. a role's REP_JSON), which is hard to search or read.
- */
+/** Unpacks JSON nested inside strings, at any depth, so a change request can be searched and read. */
 export function unpackJson(value: unknown): unknown {
   if (typeof value === 'string') {
     const parsed = parseJsonContainer(value)

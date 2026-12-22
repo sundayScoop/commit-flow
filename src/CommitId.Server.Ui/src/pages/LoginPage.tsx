@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTideCloak } from '@tidecloak/react'
 import { href } from '../routing/href.ts'
 
-// The page at /login, opened by the landing page, by any page that needs a signed-in user, and by
-// `commitid auth login`. Signs in straight away, then sends the browser on to AFTER_LOGIN.
+// The login page: signs in straight away, then goes to the home page.
 export default function LoginPage() {
   return (
     <main className="page">
@@ -13,13 +12,10 @@ export default function LoginPage() {
   )
 }
 
-// Set just before /login sends the browser to TideCloak, cleared once signed in. Finding it set while still
-// signed out means the last attempt came back without a session (cancelled, or failed): show the button
-// instead of redirecting again, or a failing sign-in would loop forever.
+// Remembers that a sign-in was tried. If it came back without a session, show the button rather than loop forever.
 const AUTO_LOGIN_KEY = 'commitid.autoLoginAttempted'
 
-// Where everyone lands once signed in. TideCloak brings the browser back to /login (where sign-in started), and
-// /login sends it on here. replace(), not a link: Back then skips /login rather than bouncing off it.
+// Where everyone lands once signed in.
 const AFTER_LOGIN = href('/home')
 
 function LoginState() {

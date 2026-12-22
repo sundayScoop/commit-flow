@@ -5,10 +5,7 @@ import ApprovalTable from './ApprovalTable.tsx'
 import { changeCount, outcomeText } from './approvalText.ts'
 import { useApprovals } from './useApprovals.ts'
 
-// The page at /admin-dashboard/approvals, from the side menu: changes waiting for approval, to approve or deny:
-// changes to roles (within repositories, and global) and to who has them, and user accounts being created or deleted. Nothing else
-// pending in TideCloak is shown here (see approval.ts). Requests made together, e.g. a role added to several
-// repositories, show as one row that opens up (see groupApprovals.ts).
+// The Approvals page: pending changes to roles and users, to approve or deny.
 export default function ApprovalsPage() {
   const page = useApprovals()
   const { list } = page
@@ -17,8 +14,7 @@ export default function ApprovalsPage() {
     <main className="page">
       <h1>Approvals</h1>
 
-      {/* With rows ticked, the count gives way to what can be done with them: the bar keeps its height, so the
-          table under it doesn't move. */}
+      {/* The bar keeps its height when rows are ticked, so the table doesn't move. */}
       <div className="toolbar toolbar-summary">
         {page.selection.length > 0
           ? (
@@ -72,7 +68,7 @@ type SelectionActionsProps = {
   onClear: () => void
 }
 
-// In the bar above the table while rows are ticked: how many, and approving or unticking them all.
+// Shown while rows are ticked: how many, and what can be done with them.
 function SelectionActions({ count, approving, onApprove, onClear }: SelectionActionsProps) {
   return (
     <>

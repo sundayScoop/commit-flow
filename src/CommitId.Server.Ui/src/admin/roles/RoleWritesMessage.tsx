@@ -8,11 +8,9 @@ import type { RoleWrite } from './rolesApi.ts'
 
 type FailedRoleWrite = Extract<RoleWrite, { outcome: 'failed' }>
 
-// How creating and deleting roles went: a line for each kind of outcome, naming its roles ("Added developer (a) and
-// developer (b).", "Deleting developer (c) is waiting for approval.", ...), then how adding their default policies went.
-// Once anything was changed or sent for approval, the way to the Approvals page ends it.
+// Says how creating and deleting roles went, with a link to Approvals if anything changed.
 export default function RoleWritesMessage({ writes }: { writes: readonly RoleWrite[] }) {
-  // The roles whose write was `action` and ended in `outcome`, as messages name them: "developer (a)".
+  // The roles whose write ended this way.
   const rolesWith = (action: RoleWrite['action'], outcome: RoleWrite['outcome']) =>
     writes.filter(write => write.action === action && write.outcome === outcome).map(({ role }) => roleLabel(role))
   const added = rolesWith('create', 'applied')
@@ -43,7 +41,7 @@ export default function RoleWritesMessage({ writes }: { writes: readonly RoleWri
   )
 }
 
-// The writes of one kind that failed, reported through the first one's error: they come from the same kind of request.
+// The writes of one kind that failed, explained by the first one's error.
 function FailedMessage({ failed }: { failed: FailedRoleWrite[] }) {
   const [first] = failed
   if (!first) return null

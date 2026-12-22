@@ -3,26 +3,21 @@ import { createPortal } from 'react-dom'
 
 type ModalProps = {
   title: string
-  /** The modal was closed (Esc, the close button or a click outside it): the caller stops rendering it. */
+  /** The modal was closed: the caller stops rendering it. */
   onClose: () => void
   children: ReactNode
 }
 
-// A modal dialog: render it to open it, stop rendering it to close it. Built on the browser's own <dialog>
-// (showModal), which keeps focus inside, makes the page behind it inert, closes on Esc, and puts focus back on
-// whatever opened it. Its own buttons close it with closeModal (closeModal.ts).
-// Rendered at the end of <body> (a portal), so it looks the same wherever it's opened from: inside a table cell it
-// would otherwise inherit the cell's text styles (e.g. a row-actions cell's nowrap).
+// A modal dialog, open for as long as it is rendered. Built on the browser's <dialog>, which handles focus and Esc.
+//
+// Its own buttons should close it with closeModal().
 export default function Modal({ title, onClose, children }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  // The content mounts once the dialog is open, so a field in it with autoFocus gets the focus: React focuses it as
-  // it mounts, which does nothing inside a closed dialog, and opening one moves focus to its first button (the ×).
+  // The content mounts once the dialog is open, or autoFocus would do nothing.
   const [opened, setOpened] = useState(false)
 
-  // A layout effect, so the content is in before the first paint. No cleanup that closes it: StrictMode runs
-  // cleanups on purpose, and closing fires onClose, which would shut the modal as it opens. Taking the <dialog> out
-  // of the page when the caller stops rendering it is what closes it.
+  // No cleanup that closes it: StrictMode would run it and shut the modal as it opens.
   useLayoutEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
     // oxlint-disable-next-line react/set-state-in-effect -- the second render is the point: the content mounts once the browser has opened the dialog

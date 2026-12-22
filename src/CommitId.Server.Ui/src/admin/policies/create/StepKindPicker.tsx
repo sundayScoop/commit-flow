@@ -13,8 +13,7 @@ type StepKindPickerProps = {
   autoFocusKind: AddableKind | null
 }
 
-// Add a step's buttons, one per kind of step that can be added now, in groups (stepOptions.ts). A group with none to
-// show is left out, except a placeholder (one with no kinds yet), which says it's under development.
+// A button for each kind of step that can be added now, in groups.
 export default function StepKindPicker({ canAdd, onPick, autoFocusKind }: StepKindPickerProps) {
   const headingId = useId()
   const groups = STEP_GROUPS

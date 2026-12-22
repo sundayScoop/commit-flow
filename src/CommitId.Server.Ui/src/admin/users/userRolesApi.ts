@@ -4,15 +4,9 @@ import { getRealmRole } from '../../api/tidecloak/roles.ts'
 import { grantRealmRoles, listUserRealmRoles } from '../../api/tidecloak/users.ts'
 import type { Role } from '../roles/role.ts'
 
-// Giving users roles (see roles/role.ts): the only way a user reaches a repo. Screens call these, never the role
-// or user API directly. `admin` is the client from useTideCloakAdmin().
+// Giving users roles. Screens call these, never the role or user API directly.
 
-/**
- * Gives the user the role, within a repo or global. With governance on, they hold it only once it's approved.
- *
- * The outcome is checked, not taken from the status code alone: unless the user now holds the role, the grant is
- * reported as waiting for approval.
- */
+/** Gives the user a role. Checks that they now hold it; if not, it's reported as waiting for approval. */
 export async function assignRole(admin: HttpClient, userId: string, role: Role): Promise<WriteOutcome> {
   const realmRole = await getRealmRole(admin, role.realmRoleName)
   const outcome = await grantRealmRoles(admin, userId, [realmRole])
@@ -20,10 +14,7 @@ export async function assignRole(admin: HttpClient, userId: string, role: Role):
   return (await listUserRoleNames(admin, userId)).has(realmRole.name) ? 'applied' : 'pending-approval'
 }
 
-/**
- * The realm roles the user has been given directly, by name (Role.realmRoleName, e.g. "repo::a::developer"): what
- * assignRole gives, and checks for. Not ones the user reaches through a group.
- */
+/** The names of the realm roles given to the user directly, not through a group. */
 export async function listUserRoleNames(admin: HttpClient, userId: string, signal?: AbortSignal): Promise<ReadonlySet<string>> {
   return new Set((await listUserRealmRoles(admin, userId, signal)).map(realmRole => realmRole.name))
 }

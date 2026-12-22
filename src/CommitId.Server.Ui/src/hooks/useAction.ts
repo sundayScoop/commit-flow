@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 
-/** Where an action stands. `input` is what it was last run with, so a message can name it ("Added x."). */
+/** Where an action stands. `input` is what it was last run with. */
 export type ActionState<Input, Result> =
   | { status: 'idle' }
   | { status: 'running'; input: Input }
   | { status: 'done'; input: Input; result: Result }
   | { status: 'failed'; input: Input; error: unknown }
 
-/** What run() ended in: the 'done' or 'failed' state; null when another run was still going, so nothing ran. */
+/** How a run ended; null if another was still going, so nothing ran. */
 export type ActionEnd<Input, Result> = Extract<ActionState<Input, Result>, { status: 'done' | 'failed' }> | null
 
 export type ActionOptions<Input, Result> = {
@@ -19,16 +19,14 @@ export type ActionOptions<Input, Result> = {
 export type Action<Input, Result> = ReturnType<typeof useAction<Input, Result>>
 
 /**
- * Runs an async action (a save, a delete...) at most once at a time, and tracks how it went for the view to show.
- * A second run() while one is going (a double click, Enter pressed twice) does nothing.
+ * Runs an async action, one at a time, and tracks how it went.
  *
  *   const save = useAction((name: string) => saveThing(name), { onDone: reload })
  *   <button onClick={() => void save.run(name)} aria-disabled={save.running}>Save</button>
- *   {save.state.status === 'failed' && <p>...</p>}
  */
 export function useAction<Input, Result>(action: (input: Input) => Promise<Result>, { onDone }: ActionOptions<Input, Result> = {}) {
   const [state, setState] = useState<ActionState<Input, Result>>({ status: 'idle' })
-  // A ref, not `state`: a second click or Enter can arrive before the re-render that would show 'running'.
+  // A ref, as a second click can arrive before the re-render.
   const running = useRef(false)
 
   /** Runs the action. Never rejects: a failure lands in `state` (and in what this resolves with). */

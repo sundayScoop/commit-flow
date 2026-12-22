@@ -8,8 +8,7 @@ import TextField from '../../components/TextField.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useTideInvite, type CopyState } from './useTideInvite.ts'
 
-// The Users table's "Tide" cell: "Linked" for a user who has linked a Tide account; otherwise a button that
-// opens a modal with an invite link for them to do it.
+// Whether a user has linked a Tide account, or a button to invite them to.
 export default function TideLinkCell({ user }: { user: TideCloakUser }) {
   const [open, setOpen] = useState(false)
   const name = displayName(user)
@@ -89,7 +88,7 @@ function CopyMessage({ copy }: { copy: CopyState }) {
   }
 }
 
-// e.g. "9:41 PM" today, or "18 Dec, 9:41 AM" on another day: in the admin's own time zone and format.
+// A short time, with the date if it isn't today.
 function formatTime(date: Date): string {
   const sameDay = date.toDateString() === new Date().toDateString()
   return date.toLocaleString(undefined, sameDay

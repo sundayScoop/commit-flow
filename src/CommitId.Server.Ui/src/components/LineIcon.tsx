@@ -11,8 +11,7 @@ const ICON_PATHS = {
 
 export type IconName = keyof typeof ICON_PATHS
 
-// A square line icon, in the colour of the text around it and sized by CSS. Decorative, so hidden from screen readers:
-// the words beside it say it all.
+// One of the app's icons. Decorative, so hidden from screen readers.
 export default function LineIcon({ name }: { name: IconName }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="square">

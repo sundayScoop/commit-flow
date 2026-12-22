@@ -1,21 +1,16 @@
 import type { RealmRole } from '../../api/tidecloak/roles.ts'
 import { validateRepoName } from '../repos/repo.ts'
 
-// What a role is in this app, independent of any screen. No React and no network in here.
+// What a role is, independent of any screen.
 //
-// A role (developer, qa, ...) applies to one repository, or to every one. Both kinds are TideCloak realm roles,
-// their parts joined by "::":
-// - a role within a repository is "repo::<repo>::<role>", e.g. "repo::commit-id::developer";
-// - a global role is "g-repo::<role>", e.g. "g-repo::developer": whoever holds it has that role in every repository.
-// A role name may have a ':', but never "::" and never at either end (validateRoleName), and a repository name has none
-// (repos/repo.ts), so no realm role name can be read two ways.
+// A role applies in one repository or in every one, and is kept as TideCloak realm roles:
+// - "repo::<repo>::<role>" within a repository;
+// - "g-repo::<role>" globally.
 //
-// A role's realm roles also share a GUID, in << >> at the end of each one's description ("Builds things
-// <<3f2a9c1e-...>>"; see storedDescription), which identifies the role across repositories. A new role gets a new
-// one; a role put in more repositories, from Add Role or Edit Role, keeps its own. A realm role without a GUID isn't one
-// of the app's, whatever its name (existingRoleFrom).
+// A role's realm roles share a GUID, at the end of their descriptions, which ties them together across
+// repositories. A realm role without one isn't one of the app's.
 
-/** Joins the parts of a role's realm role name: "repo" :: "commit-id" :: "developer". Never in a name. */
+/** Joins the parts of a realm role's name, so never allowed within a part. */
 export const ROLE_NAME_SEPARATOR = '::'
 const ROLE_IN_REPO_PREFIX = 'repo::'
 const GLOBAL_ROLE_PREFIX = 'g-repo::'
@@ -43,18 +38,17 @@ export type ExistingRole = Role & {
 }
 
 /**
- * A role as people think of it, apart from the realm roles behind it: "developer, in specific repositories" (one
- * realm role "repo::<repo>::developer" per repository that has it) or "developer, global" ("g-repo::developer").
- * What the Edit Role page edits.
+ * A role as people think of it: one name, either in specific repositories or global, whatever realm roles are
+ * behind it.
  */
 export type RoleKey = { name: string; kind: RoleScope['kind'] }
 
-/** The role a realm role is part of: developer in repo a is part of "developer, in specific repositories". */
+/** The role a realm role is part of. */
 export function roleKeyOf(role: Role): RoleKey {
   return { name: role.name, kind: role.scope.kind }
 }
 
-/** A RoleKey as one string, e.g. "repo developer", to key a map or a list. (No role name has a space.) */
+/** A RoleKey as one string, to key a map or a list. */
 export function roleKeyText({ name, kind }: RoleKey): string {
   return `${kind} ${name}`
 }
@@ -68,8 +62,8 @@ export function isOnlyGlobal({ scopes }: NamedRole): boolean {
 }
 
 /**
- * Who can act on a request made in `scope`, by name, in reading order: for one repository, the roles within it and the
- * global ones; for every repository (global), every role. Of each role's places, only those that count there.
+ * The roles that can act on a request made in `scope`: the repo's own and the global ones, or every role for a
+ * global request.
  */
 export function rolesActingIn(roles: readonly Role[], scope: RoleScope): NamedRole[] {
   const byName = new Map<string, NamedRole>()
@@ -85,10 +79,7 @@ export function rolesActingIn(roles: readonly Role[], scope: RoleScope): NamedRo
 /** Realm roles of one role, together: the role, and the places they're in, in reading order. */
 export type RoleGroup = RoleKey & { scopes: RoleScope[] }
 
-/**
- * Realm roles grouped by the role they're part of (roleKeyOf), in reading order (compareRoles): developer in repos c
- * and d is one group, and a global developer another.
- */
+/** Groups realm roles by the role they're part of. */
 export function groupRoles(roles: readonly Role[]): RoleGroup[] {
   const groups = new Map<string, RoleGroup>()
   for (const role of [...roles].sort(compareRoles)) {
@@ -103,34 +94,31 @@ export function groupRoles(roles: readonly Role[]): RoleGroup[] {
 // "<<GUID>>" at the very end, after a space.
 const GUID_AT_END = / <<([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})>>$/i
 
-/** A realm role's description as TideCloak keeps it: the description, a space, then the role's GUID in << >>. */
+/** A description as TideCloak keeps it, with the role's GUID at the end. */
 export function storedDescription(description: string, guid: string): string {
   return `${description} <<${guid}>>`
 }
 
-/** What storedDescription wrote, read back: the description and the GUID. Null for text with no GUID at its end. */
+/** Reads back what storedDescription wrote; null if there's no GUID. */
 export function readStoredDescription(stored: string): { description: string; guid: string } | null {
   const match = GUID_AT_END.exec(stored)
   return match && { description: stored.slice(0, match.index), guid: match[1] }
 }
 
-/**
- * Roles to create, all with one name and of one kind: one in each of these places, e.g. two repositories, or every
- * repository (global). An empty description means each gets its automatic one (automaticRoleDescription).
- */
+/** Roles to create: one name, in each of these places. An empty description means an automatic one. */
 export type NewRoles = { name: string; description: string; scopes: readonly RoleScope[] }
 
 /** Why `name` is not a usable role name, or null if it is. Expects a trimmed name. */
 export function validateRoleName(name: string): string | null {
   if (!name) return 'Enter a role name.'
   if (!ROLE_NAME_CHARS.test(name)) return "Use only letters, numbers, '.', '_', '-' and ':'."
-  // "::" joins a realm role name's parts, and a ':' at either end would run into it ("g-repo:::dev").
+  // A ':' at either end would run into the separator.
   if (name.includes(ROLE_NAME_SEPARATOR)) return "A role name can't contain '::'."
   if (name.startsWith(':') || name.endsWith(':')) return "A role name can't start or end with ':'."
   return null
 }
 
-/** The realm role for a role: "repo::commit-id::developer", or "g-repo::developer" for a global one. */
+/** The name of the realm role behind a role. */
 export function roleRealmName(name: string, scope: RoleScope): string {
   return scope.kind === 'global'
     ? GLOBAL_ROLE_PREFIX + name
@@ -142,14 +130,7 @@ export function roleIn(name: string, scope: RoleScope): Role {
   return { name, scope, realmRoleName: roleRealmName(name, scope) }
 }
 
-/**
- * The role a realm role stands for, if its name is exactly one of the two formats, and null for anything else:
- * - "repo::<repo>::<role>", a role within a repository;
- * - "g-repo::<role>", a global role.
- * Each name in it must pass the rule a typed one does (validateRepoName, validateRoleName), so a role the app could
- * not have created — "g-repo::dev ops", "repo::..::dev", "repo::a::b::c", "repo::a:::dev" — is never
- * shown. This is the one place the UI reads role names, so every screen listing roles sees only these.
- */
+/** Reads a role from a realm role's name; null if it isn't exactly in the app's format. */
 export function roleFromRealmRole(realmRoleName: string): Role | null {
   if (realmRoleName.startsWith(ROLE_IN_REPO_PREFIX)) {
     const parts = realmRoleName.slice(ROLE_IN_REPO_PREFIX.length).split(ROLE_NAME_SEPARATOR)
@@ -165,17 +146,14 @@ export function roleFromRealmRole(realmRoleName: string): Role | null {
   return null
 }
 
-/**
- * The role a realm role is: one with a role's name (roleFromRealmRole) and a GUID in its description. Null for any
- * other.
- */
+/** Reads a role from a realm role; null if it isn't one of the app's. */
 export function existingRoleFrom({ name, description = '' }: Pick<RealmRole, 'name' | 'description'>): ExistingRole | null {
   const role = roleFromRealmRole(name)
   const stored = readStoredDescription(description)
   return role && stored && { ...role, ...stored }
 }
 
-/** The roles among these realm roles (existingRoleFrom), in reading order (compareRoles). Any other is left out. */
+/** The app's roles among these realm roles, sorted. */
 export function rolesIn(realmRoles: readonly RealmRole[]): ExistingRole[] {
   return realmRoles
     .map(existingRoleFrom)
@@ -198,7 +176,7 @@ export function appliesTo(scope: RoleScope, repoName: string): boolean {
   return scope.kind === 'global' || scope.repoName === repoName
 }
 
-/** Roles in reading order: by name, and for the same name, repositories' roles by repository, then the global one. */
+/** Sorts roles by name, then place, global last. */
 export function compareRoles(a: Role, b: Role): number {
   return a.name.localeCompare(b.name) || compareScopes(a.scope, b.scope)
 }
@@ -226,7 +204,7 @@ export function shortScopeLabel(scope: RoleScope): string {
   return scope.kind === 'global' ? 'global' : scope.repoName
 }
 
-/** A role as a message names it: "developer (commit-id)", or "developer (global)" for a global one. */
+/** A role as messages name it, e.g. "developer (commit-id)" or "developer (global)". */
 export function roleLabel({ name, scope }: Pick<Role, 'name' | 'scope'>): string {
   return `${name} (${shortScopeLabel(scope)})`
 }
@@ -236,10 +214,7 @@ export function automaticRoleDescription(name: string, scope: RoleScope): string
   return scope.kind === 'global' ? `${name} in every Git repository` : `${name} in Git repository ${scope.repoName}`
 }
 
-/**
- * What roles of this name in these places get as their automatic description, for a Description field's
- * placeholder: the description itself for one place, an example ("e.g. ...") for several; null for none.
- */
+/** An example of the automatic description, for a placeholder; null until there's a name and a place. */
 export function automaticDescriptionExample(name: string, scopes: readonly RoleScope[]): string | null {
   const [first, ...more] = scopes
   if (!name || !first) return null

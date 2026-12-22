@@ -16,8 +16,7 @@ type RepoFieldProps = {
   error: string | null
 }
 
-// The Repositories field of the Add Role and Edit Role pages: the repos a role is in, picked from the list. If the
-// repos can't be listed it says why; the ones picked already stay, and can still be taken out.
+// Picks the repos a role is in.
 export default function RepoField({ value, onChange, error }: RepoFieldProps) {
   const server = useHttpClient('')
   const { isInitializing } = useTideCloak()

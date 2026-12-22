@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react'
 
-// Routes as data: a path pattern and what to render for it. No React rendering in here; Router.tsx does that.
-//
-// A pattern is a path whose `:name` segments are parameters, e.g. '/admin-dashboard/manage-access/:repoName'.
-// Their names are worked out from the pattern at compile time, so `render` gets `{ repoName: string }` and
-// href() insists on one.
+// Routes as data: a path pattern and what to render for it. The pattern's `:name` parameters are typed from it.
 
 /** The parameter names in a path pattern: '/a/:x/b/:y' gives 'x' | 'y'. */
 export type ParamNames<Path extends string> =
@@ -35,10 +31,7 @@ export function normalizePath(path: string): string {
   return path.replace(/\/+$/, '') || '/'
 }
 
-/**
- * The parameters if `path` matches `pattern`, decoded; null if it doesn't, or a parameter is badly encoded
- * (e.g. a stray '%': not a path this app made).
- */
+/** The path's parameters if it matches the pattern, or null. */
 export function matchPath(pattern: string, path: string): Record<string, string> | null {
   const want = normalizePath(pattern).split('/')
   const got = normalizePath(path).split('/')
@@ -69,7 +62,7 @@ export function findRoute(routes: readonly Route[], path: string): { route: Rout
   return null
 }
 
-/** The path for a pattern with its parameters filled in, each percent-encoded so any value survives. */
+/** Fills in a pattern's parameters, each percent-encoded. */
 export function fillPath(pattern: string, params: Record<string, string>): string {
   return pattern.replace(/:([^/]+)/g, (_, name: string) => encodeURIComponent(params[name] ?? ''))
 }

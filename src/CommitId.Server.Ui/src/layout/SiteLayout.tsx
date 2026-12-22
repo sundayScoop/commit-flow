@@ -8,15 +8,11 @@ export type MenuBadges = Partial<Record<NavLink['href'], ComponentType>>
 
 type SiteLayoutProps = {
   children: ReactNode
-  /**
-   * Badges on menu links, e.g. the pending-approvals count on Approvals. Wired where the menu is composed
-   * (App.tsx), not in navigation.ts, so the menu itself stays free of features.
-   */
+  /** Badges on menu links. Passed in, so the menu stays free of features. */
   menuBadges?: MenuBadges
 }
 
-// Every page but those with layout 'none' in routes.tsx: the side menu, and the page beside it. On a narrow screen the
-// menu becomes a bar across the top, opened with its Menu button.
+// The frame around signed-in pages: the side menu, which becomes a top bar on narrow screens.
 export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProps) {
   const current = currentNavHref(window.location.pathname)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -70,7 +66,7 @@ export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProp
   )
 }
 
-// onFollow closes the narrow-screen menu, so it isn't open if the browser's Back button brings this page back.
+// onFollow closes the narrow-screen menu, so it isn't still open on Back.
 function NavItem({ link, badges, current, onFollow }: {
   link: NavLink
   badges: MenuBadges

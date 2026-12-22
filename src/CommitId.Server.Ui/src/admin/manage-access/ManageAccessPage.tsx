@@ -11,8 +11,6 @@ export type ManageAccessTabProps = { repoName: string }
 // /admin-dashboard/manage-access/<repo>#<id>, and shows how many things it lists.
 const TABS = [
   { id: 'roles', label: 'Roles', Component: RepoRoleList, Badge: RepoRoleCount },
-  // TODO(scoping): policies are repo-agnostic, so this tab lists every policy, as the Policies page does. Narrow
-  // it to the repo's once it's decided which policies count for a repo.
   { id: 'policies', label: 'Policies', Component: PolicyList, Badge: PolicyCount },
 ] as const satisfies readonly Section<ManageAccessTabProps>[]
 

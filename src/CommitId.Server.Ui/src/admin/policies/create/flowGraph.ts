@@ -61,7 +61,7 @@ const COLUMN: Record<StepKind, number> = { request: 0, approval: 0, and: 1, or: 
 const COLUMN_X = [0, 240, 380]
 const ROW_GAP = 32
 /** Each kind's height until React Flow has measured it, as a whole saved flow is placed before any is. */
-const ESTIMATED_HEIGHT: Record<StepKind, number> = { request: 112, approval: 80, and: 36, or: 36, execute: 120 }
+const ESTIMATED_HEIGHT: Record<StepKind, number> = { request: 132, approval: 80, and: 36, or: 36, execute: 120 }
 // The order a flow is drawn in, as Add a step allows it: approvals need the request, and gates the approvals.
 const ADD_ORDER: Record<StepKind, number> = { request: 0, approval: 1, and: 2, or: 2, execute: 3 }
 

@@ -59,6 +59,24 @@ export function roleKeyText({ name, kind }: RoleKey): string {
   return `${kind} ${name}`
 }
 
+/** A role by its name alone, with every place roles of that name apply, in reading order. */
+export type NamedRole = { name: string; scopes: RoleScope[] }
+
+/**
+ * Who can act on a request made in `scope`, by name, in reading order: for one repository, the roles within it and the
+ * global ones; for every repository (global), every role. Of each role's places, only those that count there.
+ */
+export function rolesActingIn(roles: readonly Role[], scope: RoleScope): NamedRole[] {
+  const byName = new Map<string, NamedRole>()
+  for (const role of [...roles].sort(compareRoles)) {
+    if (scope.kind === 'repo' && !appliesTo(role.scope, scope.repoName)) continue
+    const named = byName.get(role.name)
+    if (named) named.scopes.push(role.scope)
+    else byName.set(role.name, { name: role.name, scopes: [role.scope] })
+  }
+  return [...byName.values()]
+}
+
 /** Realm roles of one role, together: the role, and the places they're in, in reading order. */
 export type RoleGroup = RoleKey & { scopes: RoleScope[] }
 
@@ -167,13 +185,18 @@ export function isRoleWithin(role: Role, repoName: string): boolean {
   return role.scope.kind === 'repo' && role.scope.repoName === repoName
 }
 
+/** Does the scope take in this repository? Its own does, and global does. */
+export function appliesTo(scope: RoleScope, repoName: string): boolean {
+  return scope.kind === 'global' || scope.repoName === repoName
+}
+
 /** Roles in reading order: by name, and for the same name, repositories' roles by repository, then the global one. */
 export function compareRoles(a: Role, b: Role): number {
   return a.name.localeCompare(b.name) || compareScopes(a.scope, b.scope)
 }
 
-/** Scopes in reading order: repositories by name, then global. */
-function compareScopes(a: RoleScope, b: RoleScope): number {
+/** Scopes in reading order: repositories by name, then global. 0 only for the same scope. */
+export function compareScopes(a: RoleScope, b: RoleScope): number {
   if (a.kind === 'global' || b.kind === 'global') return Number(a.kind === 'global') - Number(b.kind === 'global')
   return a.repoName.localeCompare(b.repoName)
 }
@@ -191,7 +214,7 @@ export function scopeLabel(scope: RoleScope): string {
 }
 
 /** A role as a message names it: "developer (commit-id)", or "developer (All repos)" for a global one. */
-export function roleLabel({ name, scope }: Role): string {
+export function roleLabel({ name, scope }: Pick<Role, 'name' | 'scope'>): string {
   return `${name} (${scopeLabel(scope)})`
 }
 

@@ -1,26 +1,19 @@
 import type { AddableKind } from './newStep.ts'
 
-// The Add a step form's cards (StepKindPicker.tsx): one per kind of step it adds (not the request, which every flow
-// opens with), in groups in the order a flow runs, with what each is for. Words only: which can be added when is
-// newStep.ts's. No React in here.
+// How Add a step presents the kinds of step it adds (not the request, which every flow opens with): their groups, and
+// what each is for. Their names are STEP_KINDS' (policyFlow.ts), and which can be added when is newStep.ts's. No React
+// in here.
 
-export type StepOption = {
-  title: string
-  /** What the step is for; none for a gate, whose title says it. */
-  description?: string
-  /** The Add button's words while it is picked. */
-  addLabel: string
+/** What a kind of step is for; none for a gate, whose name says it. */
+export const STEP_DESCRIPTIONS: Partial<Record<AddableKind, string>> = {
+  approval: 'Additional approvers required for the execution',
+  execute: 'Under a specific user context',
 }
 
-export const STEP_OPTIONS: Record<AddableKind, StepOption> = {
-  approval: { title: 'Approval', description: 'Additional approvers required for the execution', addLabel: 'Add approval step' },
-  and: { title: 'Gate', addLabel: 'Add AND gate' },
-  or: { title: 'Gate', addLabel: 'Add OR gate' },
-  execute: { title: 'Execute', description: 'Under a specific user context', addLabel: 'Add execute step' },
-}
-
-/** The cards' groups, top to bottom. */
-export const STEP_OPTION_GROUPS: readonly { label: string; kinds: readonly AddableKind[] }[] = [
+/** The groups, top to bottom. One with no kinds yet is a placeholder, shown as under development */
+export const STEP_GROUPS: readonly { label: string; kinds: readonly AddableKind[] }[] = [
   { label: 'Approve', kinds: ['approval', 'and', 'or'] },
+  { label: 'Notify', kinds: [] },
+  { label: 'Other', kinds: [] },
   { label: 'Run', kinds: ['execute'] },
 ]

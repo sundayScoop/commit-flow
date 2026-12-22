@@ -1,63 +1,71 @@
 import { useId } from 'react'
-import { classNames } from '../../../components/classNames.ts'
-import { isGate } from '../policyFlow.ts'
+import LineIcon from '../../../components/LineIcon.tsx'
+import { needsRole } from '../policyFlow.ts'
 import type { AddableKind } from './newStep.ts'
-import StepMark from './StepMark.tsx'
-import { STEP_OPTION_GROUPS, STEP_OPTIONS } from './stepOptions.ts'
+import { STEP_GROUPS } from './stepOptions.ts'
+import StepSummary from './StepSummary.tsx'
 
 type StepKindPickerProps = {
-  value: AddableKind
-  onChange: (kind: AddableKind) => void
-  /** Why a kind can't be picked yet, read out with its card (which is disabled); null when it can. */
+  /** Why a kind can't be added now, read out with its button (which is greyed); null when it can. */
   unavailableReason: (kind: AddableKind) => string | null
-  /** Shown under the cards, and announced with the picked one; null when the pick is fine. */
-  error: string | null
+  onPick: (kind: AddableKind) => void
+  /** The kind whose button takes the focus as the buttons appear; null for none. */
+  autoFocusKind: AddableKind | null
 }
 
-// The kinds of step as cards, in groups (stepOptions.ts): the one picked is the one Add a step adds. A kind that
-// can't be added yet is greyed. Native radio buttons, hidden, so the arrow keys and screen readers work as on any
-// radio group; the card shows which is picked and which has focus.
-export default function StepKindPicker({ value, onChange, unavailableReason, error }: StepKindPickerProps) {
-  const name = useId()
-  const errorId = `${name}-error`
+// Add a step's buttons, one per kind of step, in groups (stepOptions.ts).
+export default function StepKindPicker({ unavailableReason, onPick, autoFocusKind }: StepKindPickerProps) {
+  const headingId = useId()
 
   return (
-    <div className="step-picker">
-      {STEP_OPTION_GROUPS.map(group => (
-        <fieldset key={group.label} className="step-picker-group">
-          <legend className="step-picker-legend">{group.label}</legend>
-          <div className="step-picker-options">
-            {group.kinds.map(kind => {
-              const { title, description } = STEP_OPTIONS[kind]
-              const reason = unavailableReason(kind)
-              const picked = kind === value
-              return (
-                <label key={kind} className={classNames('step-option', `step-kind-${kind}`, isGate(kind) && 'step-option-gate')}>
-                  <input
-                    className="visually-hidden"
-                    type="radio"
-                    name={name}
-                    value={kind}
-                    checked={picked}
-                    disabled={reason !== null}
-                    onChange={() => onChange(kind)}
-                    aria-invalid={picked && error ? true : undefined}
-                    aria-describedby={picked && error ? errorId : undefined}
-                  />
-                  <StepMark kind={kind} />
-                  <span>
-                    <span className="step-option-title">{title}</span>
-                    {description && <span className="step-option-description">{description}</span>}
-                    {/* The greyed card says enough on screen; a screen reader hears why it's unavailable. */}
-                    {reason && <span className="visually-hidden">{reason}</span>}
-                  </span>
-                </label>
-              )
-            })}
-          </div>
-        </fieldset>
-      ))}
-      {error && <p id={errorId} className="field-error">{error}</p>}
-    </div>
+    <section className="flow-panel" aria-labelledby={headingId}>
+      <h2 id={headingId} className="flow-panel-title">Add a step</h2>
+      <div className="step-picker">
+        {STEP_GROUPS.map(group => (
+          <fieldset key={group.label} className="step-picker-group">
+            <legend className="step-picker-legend">{group.label}</legend>
+            {group.kinds.length === 0 && <p className="message">Under development</p>}
+            <div className="step-picker-options">
+              {group.kinds.map(kind => (
+                <StepKindButton
+                  key={kind}
+                  kind={kind}
+                  unavailable={unavailableReason(kind)}
+                  onClick={() => onPick(kind)}
+                  autoFocus={kind === autoFocusKind}
+                />
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+type StepKindButtonProps = {
+  kind: AddableKind
+  /** Why it can't be added now; null when it can. */
+  unavailable: string | null
+  onClick: () => void
+  autoFocus: boolean
+}
+
+// Ends in an arrow when it opens the step's form, or a plus when it adds the step at once. aria-disabled, not disabled,
+// so it keeps the focus when adding its step is what makes it unavailable (Execute).
+function StepKindButton({ kind, unavailable, onClick, autoFocus }: StepKindButtonProps) {
+  return (
+    <button
+      className={`step-card step-kind-${kind}`}
+      type="button"
+      aria-disabled={unavailable !== null}
+      onClick={unavailable === null ? onClick : undefined}
+      autoFocus={autoFocus}
+    >
+      <StepSummary kind={kind} />
+      {/* The greyed button says enough on screen; a screen reader hears why it's unavailable. */}
+      {unavailable && <span className="visually-hidden">{unavailable}</span>}
+      <LineIcon path={needsRole(kind) ? 'M9 6l6 6-6 6' : 'M12 5v14M5 12h14'} />
+    </button>
   )
 }

@@ -4,8 +4,9 @@ import { href } from '../../../routing/href.ts'
 import { flowStartingWith, type PolicyRequest } from '../policy.ts'
 import PolicyEditor from './PolicyEditor.tsx'
 
-// The page at /admin-dashboard/policies/new?role=<role>&action=<action>, opened from Set Policy for a role with no
-// policy for an action (RolePolicyCell.tsx, policyHrefs.ts): a policy is only created for a role. Its flow starts with
+// The page at /admin-dashboard/policies/new?role=<role>&repo=<repo>&action=<action> (no repo for a global role), opened
+// from Set Policy for a role with no policy for an action (RolePolicyCell.tsx, policyHrefs.ts): a policy is only created
+// for a role in one place. Its flow starts with
 // that request, which stays in place and can't be deleted; draw the rest, and save it (SavePolicyButton). Opened
 // without a role and an action, there's nothing to create.
 export default function CreatePolicyPage({ request }: { request: PolicyRequest | null }) {

@@ -1,5 +1,6 @@
 import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import {
+  appliesInRepo,
   comparePolicies,
   policyFor,
   requestOf,
@@ -13,38 +14,33 @@ import { findProblems } from './policyFlow.ts'
 // PLACEHOLDER: until policies have a server, they are kept in this browser's localStorage, so each browser has its
 // own. The functions are shaped like a real API module's (async, paged, refusing what the rules refuse), so moving
 // to a server means rewriting this file only: give them the client as their first argument (as reposApi.ts does),
-// and pass it in where they are called (PolicyList, usePolicies, the policy editor's pages, createRoles in
+// and pass it in where they are called (PolicyList, usePolicies, the policy editor's pages, createRole in
 // roles/rolesApi.ts).
 
-const STORAGE_KEY = 'commitid.policies'
+const STORAGE_KEY = 'commitid.role-policies'
 
 /**
- * The policies whose request's role name contains `query` (case-insensitive), by role then action (comparePolicies);
- * an empty query lists them all.
+ * The policies whose request's role name contains `query` (case-insensitive), in comparePolicies' order;
+ * an empty query lists them all. Given `repoName`, only those that apply in that repo (appliesInRepo).
  */
-export async function searchPolicies(query: string, page: PageRequest): Promise<Page<Policy>> {
+export async function searchPolicies(query: string, page: PageRequest, repoName?: string): Promise<Page<Policy>> {
   const needle = query.toLowerCase()
   const matches = readPolicies()
+    .filter(policy => repoName === undefined || appliesInRepo(policy, repoName))
     .filter(policy => requestOf(policy.flow)?.role.toLowerCase().includes(needle))
     .sort(comparePolicies)
   return pageOf(matches, page)
 }
 
-/** Why createPolicy refused a policy: its request (that role asking for that action) has a policy already. */
+/** Why createPolicy refused a policy: its request (that role, there, asking for that action) has a policy already. */
 export class RequestTakenError extends Error {
-  readonly request: PolicyRequest
-  /** The policy the role asks for that action through. */
-  readonly policy: Policy
-
-  constructor(request: PolicyRequest, policy: Policy) {
+  constructor(request: PolicyRequest) {
     super(requestTakenMessage(request))
     this.name = 'RequestTakenError'
-    this.request = request
-    this.policy = policy
   }
 }
 
-/** Every policy, by role then action (comparePolicies). */
+/** Every policy, in comparePolicies' order. */
 export async function listPolicies(): Promise<Policy[]> {
   return readPolicies().sort(comparePolicies)
 }
@@ -83,8 +79,7 @@ function checked({ flow }: NewPolicy, others: readonly Policy[]): NewPolicy {
   if (incomplete) throw new Error(incomplete)
 
   const request = requestOf(flow)
-  const taken = request && policyFor(others, request)
-  if (taken) throw new RequestTakenError(request, taken)
+  if (request && policyFor(others, request)) throw new RequestTakenError(request)
   return { flow }
 }
 

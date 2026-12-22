@@ -396,8 +396,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .multi-select-bar:first-child { border-bottom: 1px solid var(--tide-border); }
 .multi-select-bar:last-child { border-top: 1px solid var(--tide-border); background: var(--tide-surface-subtle); }
-.multi-select-options { max-height: 280px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-.multi-select-option {
+.option-list { max-height: 280px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.option-row {
   display: flex;
   align-items: center;
   gap: var(--tide-space-3);
@@ -407,10 +407,30 @@ a:hover, a:focus-visible { opacity: 0.8; }
   color: var(--tide-text-body);
   cursor: pointer;
 }
-.multi-select-option:hover { background: var(--tide-surface-subtle); }
-.multi-select-option:has(input:checked) { background: var(--tide-surface-tint); }
-.multi-select-option input { margin: 0; accent-color: var(--tide-teal-800); }
-.multi-select-empty { margin: 0; padding: var(--tide-space-4) var(--tide-space-3); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
+.option-row:hover { background: var(--tide-surface-subtle); }
+.option-row:has(input:checked) { background: var(--tide-surface-tint); }
+.option-row input { margin: 0; accent-color: var(--tide-teal-800); }
+.option-empty { margin: 0; padding: var(--tide-space-4) var(--tide-space-3); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
+
+/* A line under an option's name (components/SearchPickField.tsx). */
+.option-note { display: block; font: var(--tide-text-tiny) / 1.4 var(--tide-font-sans); color: var(--tide-text-muted); overflow-wrap: anywhere; }
+
+/* Search and pick (components/SearchPickField.tsx): the matches under the search box, or the pick in its place. */
+.search-pick-list { max-height: 240px; border: 1px solid var(--tide-border); background: var(--tide-white); }
+.search-pick-list .option-row { width: 100%; border: 0; background: none; text-align: left; }
+.search-pick-list .option-row:hover { background: var(--tide-surface-subtle); }
+.search-pick-list .option-row:focus-visible { outline-offset: -2px; } /* the list would clip it */
+.search-pick-status { margin: 0; font-size: var(--tide-text-tiny); color: var(--tide-text-muted); }
+.search-pick-status:empty { display: none; }
+.search-pick-picked {
+  display: flex;
+  align-items: center;
+  gap: var(--tide-space-3);
+  padding: var(--tide-space-2) var(--tide-space-3);
+  border: 1px solid var(--tide-teal-800);
+  background: var(--tide-surface-tint);
+}
+.option-text { flex: 1; min-width: 0; font-family: var(--tide-font-mono); font-size: 13px; color: var(--tide-text-body); overflow-wrap: anywhere; }
 
 /* A picked item, with its button to remove it: the repo-name look of .tag, square like the inputs. */
 .chip {
@@ -565,6 +585,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: color-mix(in srgb, var(--tide-teal-50) 50%, white);
   transition: background-color 200ms ease;
 }
+/* A role's chips for one action, one per place it applies, one under another. */
+.policy-chips { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-1); vertical-align: top; }
 .policy-chip:hover { background: var(--tide-teal-50); }
 .policy-chip svg { flex: none; width: 12px; height: 12px; }
 .policy-chip-unset {
@@ -830,7 +852,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .step-mark svg { width: 16px; height: 16px; }
 /* On the tint of a picked card or a selected step: white, edged dark. */
-.step-option:has(input:checked) .step-mark, .flow-step.is-selected .step-mark {
+.step-card.is-picked .step-mark, .flow-step.is-selected .step-mark {
   border-color: var(--tide-teal-800) var(--tide-teal-800) var(--tide-teal-800) var(--step-accent);
   background: var(--tide-white);
 }
@@ -915,13 +937,11 @@ a:hover, a:focus-visible { opacity: 0.8; }
   background: var(--tide-white);
 }
 .flow-panel-title { font-size: var(--tide-text-medium); line-height: var(--tide-leading-heading); }
-.flow-panel .field select, .flow-panel .btn { height: 40px; }
+.flow-panel .field input[type="search"], .flow-panel .btn { height: 40px; }
 .flow-panel .message { margin: 0; }
 
-/* Add a step's cards (StepKindPicker.tsx): one per kind of step, in labelled groups. Square, like the inputs; the
-   picked one tinted like a .radio-card, one that can't be added yet greyed. AND and OR share a row. */
+/* Add a step's buttons (StepKindPicker.tsx): one per kind of step, in labelled groups. */
 .step-picker { display: flex; flex-direction: column; gap: var(--tide-space-4); }
-.step-picker .field-error { margin: 0; }
 .step-picker-group { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .step-picker-legend {
   margin-bottom: var(--tide-space-2);
@@ -931,51 +951,42 @@ a:hover, a:focus-visible { opacity: 0.8; }
   text-transform: uppercase;
   color: var(--tide-text-muted);
 }
-.step-picker-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tide-space-2); }
+.step-picker-options { display: grid; gap: var(--tide-space-2); }
 
-.step-option {
-  position: relative; /* holds its hidden radio button */
-  grid-column: 1 / -1;
+/* A kind of step's card (StepSummary.tsx): a button in the picker, greyed when it can't be added now; tinted above the
+   step's own form (RoleStepForm.tsx). Square, like the inputs. */
+.step-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--tide-space-3);
+  width: 100%;
   padding: var(--tide-space-3);
   border: 1px solid var(--tide-border);
+  border-radius: var(--tide-radius-sharp);
   background: var(--tide-white);
-  cursor: pointer;
+  color: var(--tide-teal-800);
+  text-align: left;
 }
-.step-option:hover { border-color: var(--tide-input-border); }
-.step-option:has(input:focus-visible) { outline: 2px solid var(--tide-focus); outline-offset: 2px; }
-.step-option:has(input:disabled) { border-color: var(--tide-line-200); background: var(--tide-surface-subtle); cursor: default; }
-/* After the greyed look, so the picked card still shows as picked when its step can't be added any more (a gate,
-   its approvals deleted from the diagram): it says why, and adding it says so too. */
-.step-option:has(input:checked) { border-color: var(--tide-teal-800); background: var(--tide-surface-tint); }
-/* A gate: half a row, its operator above its title. */
-.step-option-gate { grid-column: auto; flex-direction: column; gap: var(--tide-space-2); }
-.step-option:has(input:disabled) .step-mark { color: var(--tide-text-muted); }
+button.step-card { cursor: pointer; }
+button.step-card:hover { border-color: var(--tide-input-border); }
+.step-card.is-picked { border-color: var(--tide-teal-800); background: var(--tide-surface-tint); }
+button.step-card[aria-disabled="true"] { border-color: var(--tide-line-200); background: var(--tide-surface-subtle); cursor: default; }
+.step-card-text { flex: 1; min-width: 0; }
+.step-card-title { display: block; font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans); color: var(--tide-text-strong); }
+.step-card-description { display: block; margin-top: 2px; font: var(--tide-text-tiny) / 1.4 var(--tide-font-sans); color: var(--tide-text-muted); }
+/* What clicking it does: opens the step's form, or adds it. */
+.step-card > svg { flex: none; width: 16px; height: 16px; }
+.step-card[aria-disabled="true"] :is(.step-mark, .step-card-title), .step-card[aria-disabled="true"] > svg { color: var(--tide-text-muted); }
 
-.step-option-title { display: block; font: var(--tide-weight-medium) var(--tide-text-small) / 1.4 var(--tide-font-sans); color: var(--tide-text-strong); }
-.step-option-description { display: block; margin-top: 2px; font-size: var(--tide-text-tiny); line-height: 1.4; color: var(--tide-text-muted); }
-.step-option:has(input:disabled) .step-option-title { color: var(--tide-text-muted); }
-
-/* Under the cards: what the picked kind needs (an approval's role), and the button that adds it. The button is
-   pinned to the bottom of a box tall enough for the role field, so it stays put from kind to kind (a gate needs no
-   field). 141px: the 68px field, the 40px button, the gap, the padding, and the line above. */
-.step-form-details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tide-space-4);
-  min-height: 141px;
-  padding-top: var(--tide-space-4);
-  border-top: 1px solid var(--tide-line-200);
-}
-.step-form-details > .btn { margin-top: auto; }
+/* "All steps", above a step's form: back to the buttons. */
+.step-back { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--tide-space-1); }
+.step-back svg { width: 14px; height: 14px; }
 
 /* ---------- Responsive (guide sections 4.3 and 5.3; media queries take literal values) ---------- */
 @media (max-width: 1024px) {
   h1 { font-size: var(--tide-text-h2); }
   /* Create policy in one column, Add a step between the heading and the diagram, so the two are in view together.
-     The panel goes compact: its groups side by side, and what a step needs on one row with the Add button. */
+     The panel goes compact: its groups side by side, and their buttons too where they fit. */
   .flow-editor {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "side" "canvas";
@@ -987,10 +998,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
     gap: var(--tide-space-3);
     align-items: start;
   }
-  .step-picker > .field-error { grid-column: 1 / -1; }
-  .step-form-details { flex-direction: row; align-items: flex-end; min-height: 0; }
-  .step-form-details > .field { flex: 1; min-width: 0; }
-  .step-form-details > .btn { flex: none; }
+  .step-picker-options { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
 @media (max-width: 768px) {
   /* The side menu becomes a bar across the top; its Menu button shows and hides the links. */
@@ -1019,9 +1027,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 
 @media (max-width: 560px) {
-  /* Too narrow for the panel's groups side by side, or its fields beside the button: back to one column. */
+  /* Too narrow for the panel's groups side by side: back to one column. */
   .step-picker { display: flex; align-items: stretch; }
-  .step-form-details { flex-direction: column; align-items: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {

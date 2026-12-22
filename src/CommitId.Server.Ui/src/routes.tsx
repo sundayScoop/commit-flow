@@ -49,7 +49,7 @@ export const ROUTES = [
     render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
   route({ path: '/admin-dashboard/policies', render: () => <PoliciesPage /> }),
-  // ?role=<name>&action=<action>: the request the new policy's flow starts with (policyHrefs.ts).
+  // ?role=<name>&repo=<name>&action=<action>, no repo for a global role: the request the new policy's flow starts with (policyHrefs.ts).
   route({ path: '/admin-dashboard/policies/new', render: (_, query) => <CreatePolicyPage request={requestFromQuery(query)} /> }),
   // After /new, which would otherwise be read as a policy's id.
   route({ path: '/admin-dashboard/policies/:id', render: ({ id }) => <EditPolicyPage id={id} /> }),

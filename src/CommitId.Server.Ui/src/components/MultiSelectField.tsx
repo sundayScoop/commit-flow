@@ -159,10 +159,10 @@ export default function MultiSelectField({ label, options, value, onChange, item
               </button>
             </div>
             {shown.length > 0 ? (
-              <ul className="multi-select-options">
+              <ul className="option-list">
                 {shown.map(option => (
                   <li key={option}>
-                    <label className="multi-select-option">
+                    <label className="option-row">
                       <input type="checkbox" checked={value.includes(option)} onChange={() => toggle(option)} />
                       {option}
                     </label>
@@ -170,7 +170,7 @@ export default function MultiSelectField({ label, options, value, onChange, item
                 ))}
               </ul>
             ) : (
-              <p className="multi-select-empty">{emptyText()}</p>
+              <p className="option-empty">{emptyText()}</p>
             )}
             <div className="multi-select-bar">
               <button type="button" className="link-button" disabled={value.length === 0} onClick={() => onChange([])}>

@@ -47,13 +47,14 @@ function InputHandle({ input }: { input: StepInput }) {
   return <Handle type="target" position={Position.Left} id={input.id} title={input.label} />
 }
 
-// Who makes the step; for the request, as a sentence with the action it asks for.
+// Who makes the step; for the request, as a sentence with where, and the action it asks for.
 function StepDetail({ step }: { step: Step }) {
   switch (step.kind) {
     case 'request':
       return (
         <span className="flow-step-sentence">
-          When a request with role <span className="tag">{step.role}</span> asks to execute{' '}
+          When a request with role <span className="tag">{step.role}</span> {step.scope.kind === 'repo' ? <>in <span className="tag">{step.scope.repoName}</span></> : 'in any repo'}{' '}
+          asks to execute{' '}
           <span className="flow-step-detail">{POLICY_ACTIONS[step.action]}</span>
         </span>
       )

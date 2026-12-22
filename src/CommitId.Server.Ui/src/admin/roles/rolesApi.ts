@@ -4,18 +4,19 @@ import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { createRealmRole, deleteRealmRole, listRolesMatching, type RealmRole } from '../../api/tidecloak/roles.ts'
 import { defaultPolicyFor } from '../policies/defaultPolicies.ts'
 import { createPolicy, RequestTakenError } from '../policies/policiesApi.ts'
-import type { NewPolicy, Policy } from '../policies/policy.ts'
 import {
   automaticRoleDescription,
   groupRoles,
   isRoleWithin,
   repoNamesIn,
   roleIn,
+  rolesActingIn,
   roleRealmName,
   rolesIn,
   ROLE_NAME_SEPARATOR,
   storedDescription,
   type ExistingRole,
+  type NamedRole,
   type NewRoles,
   type Role,
   type RoleGroup,
@@ -29,25 +30,18 @@ import {
 /**
  * How creating or deleting one role's realm role went. 'exists': creating found one by that name already, so
  * nothing was done. Never thrown: every outcome, failures included, comes back as one of these.
+ *
+ * `defaultPolicy`, for a role created whose name comes with a policy (policies/defaultPolicies.ts): how adding it went.
  */
-export type RoleWrite = { role: Role; action: 'create' | 'delete' } & (
+export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultPolicy?: DefaultPolicyResult } & (
   | { outcome: WriteOutcome }
   | { outcome: 'exists' }
   | { outcome: 'failed'; error: unknown }
 )
 
-/**
- * How creating roles went: each one, in the order asked; and for a name that comes with a policy
- * (policies/defaultPolicies.ts), how adding that went.
- */
-export type CreateRolesResult = {
-  writes: RoleWrite[]
-  defaultPolicy?: DefaultPolicyResult
-}
-
-/** How adding a role's default policy went. 'exists': the role requests through a policy already, which stays. */
+/** How adding a role's default policy went. 'exists': the role has a policy there already, which stays. */
 export type DefaultPolicyResult =
-  | { outcome: 'added' | 'exists'; policy: Policy }
+  | { outcome: 'added' | 'exists' }
   | { outcome: 'failed'; error: unknown }
 
 /**
@@ -136,19 +130,13 @@ function startsWithQuery(name: string, scopes: readonly RoleScope[], prefix: str
 }
 
 /**
- * The distinct names of every role, within any repo or global (developer, qa, ...), that start with `query`
- * (case-insensitive); an empty query lists them all. Policies are repo-agnostic, and a policy's steps pick a role
- * by name (policies/create/CreatePolicyPage.tsx).
+ * The roles that can act on a request made in `scope` (rolesActingIn), by name: what a policy's approvals pick from.
  *
  * TideCloak can search realm roles by name, but a role's name sits behind repo::<repo>:: or g-repo::, so this fetches
- * every role and reduces them here.
+ * every role and narrows them here.
  */
-export async function searchRoleNames(admin: HttpClient, query: string, page: PageRequest): Promise<Page<string>> {
-  const names = new Set((await listAppRoles(admin, page.signal)).map(role => role.name))
-  const matches = [...names]
-    .filter(name => name.toLowerCase().startsWith(query.toLowerCase()))
-    .sort((a, b) => a.localeCompare(b))
-  return pageOf(matches, page)
+export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, signal?: AbortSignal): Promise<NamedRole[]> {
+  return rolesActingIn(await listAppRoles(admin, signal), scope)
 }
 
 /**
@@ -160,16 +148,12 @@ export async function searchRoleNames(admin: HttpClient, query: string, page: Pa
  * The GUID is the role's own if it exists already, e.g. in other repositories, so it stays one role across them: one
  * search before creating. Otherwise it's a new one.
  *
- * A name that comes with a policy gets it once, as policies are repo-agnostic: if any of its roles was created, or
- * is waiting for approval, so the policy is ready when the role is approved.
+ * A role whose name comes with a policy gets one in each place it's created (createRole).
  */
-export async function createRoles(admin: HttpClient, { name, description, scopes }: NewRoles): Promise<CreateRolesResult> {
+export async function createRoles(admin: HttpClient, { name, description, scopes }: NewRoles): Promise<RoleWrite[]> {
   const kind = scopes.every(scope => scope.kind === 'repo') ? 'repo' : 'global'
   const guid = (await getRole(admin, { name, kind }))[0]?.guid ?? crypto.randomUUID()
-  const writes = await Promise.all(scopes.map(scope => createRole(admin, { name, description, guid }, scope)))
-  const policy = defaultPolicyFor(name)
-  const anyMade = writes.some(({ outcome }) => outcome === 'applied' || outcome === 'pending-approval')
-  return policy && anyMade ? { writes, defaultPolicy: await addDefaultPolicy(policy) } : { writes }
+  return Promise.all(scopes.map(scope => createRole(admin, { name, description, guid }, scope)))
 }
 
 /**
@@ -197,8 +181,8 @@ export type RoleRepoChanges = {
 /**
  * Puts a role in more repositories and takes it out of others: creates its realm role in each repository in `add`,
  * described as given (or automatically, when that's empty) and with the role's GUID, and deletes each of `remove`
- * (whoever holds one loses it). Each is its own request, all at once; one failing doesn't stop the others. No
- * default policy: the role has its policy already, if its name comes with one.
+ * (whoever holds one loses it). Each is its own request, all at once; one failing doesn't stop the others. A
+ * role whose name comes with a policy gets one in each repository it's put in (createRole).
  */
 export function changeRoleRepos(admin: HttpClient, { name, description, guid, add, remove }: RoleRepoChanges): Promise<RoleWrite[]> {
   return Promise.all([
@@ -216,6 +200,8 @@ export function deleteRoles(admin: HttpClient, roles: readonly Role[]): Promise<
 // automatic description), and the role's GUID.
 type RoleToMake = { name: string; description: string; guid: string }
 
+// Creates the role in one place, and there the policy its name comes with, if any: also when it's waiting for approval, so
+// the policy is ready when the role is approved.
 async function createRole(admin: HttpClient, { name, description, guid }: RoleToMake, scope: RoleScope): Promise<RoleWrite> {
   const role = roleIn(name, scope)
   try {
@@ -223,7 +209,7 @@ async function createRole(admin: HttpClient, { name, description, guid }: RoleTo
       name: role.realmRoleName,
       description: storedDescription(description || automaticRoleDescription(name, scope), guid),
     })
-    return { role, action: 'create', outcome }
+    return { role, action: 'create', outcome, defaultPolicy: await addDefaultPolicy(role) }
   } catch (error) {
     const exists = error instanceof HttpError && error.status === 409
     return exists ? { role, action: 'create', outcome: 'exists' } : { role, action: 'create', outcome: 'failed', error }
@@ -238,10 +224,13 @@ async function deleteRole(admin: HttpClient, role: Role): Promise<RoleWrite> {
   }
 }
 
-async function addDefaultPolicy(policy: NewPolicy): Promise<DefaultPolicyResult> {
+async function addDefaultPolicy(role: Role): Promise<DefaultPolicyResult | undefined> {
+  const policy = defaultPolicyFor(role)
+  if (!policy) return undefined
   try {
-    return { outcome: 'added', policy: await createPolicy(policy) }
+    await createPolicy(policy)
+    return { outcome: 'added' }
   } catch (error) {
-    return error instanceof RequestTakenError ? { outcome: 'exists', policy: error.policy } : { outcome: 'failed', error }
+    return error instanceof RequestTakenError ? { outcome: 'exists' } : { outcome: 'failed', error }
   }
 }

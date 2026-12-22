@@ -68,7 +68,7 @@ function EditRole({ role }: { role: RoleKey }) {
           onDelete={() => void remove.run(roles)}
           result={result}
         />
-        <RolePoliciesSection role={role.name} />
+        <RolePoliciesSection role={role.name} scopes={roles.map(({ scope }) => scope)} />
       </>
     )
   }

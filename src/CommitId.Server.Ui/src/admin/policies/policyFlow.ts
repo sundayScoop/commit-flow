@@ -1,3 +1,5 @@
+import type { RoleScope } from '../roles/role.ts'
+
 // What a policy's flow is, independent of any screen or diagram library. No React and no network in here.
 //
 // A policy says what has to happen before an action (signing a git commit or a release tag) is carried out. Its
@@ -7,9 +9,10 @@
 //   Approval ──┐                    ^
 //   Approval ──┴──> AND / OR ───────┘  (approval is optional)
 //
-// Exactly one request starts the flow: someone holding a role asks for an action. An Execute step, which ends the
-// flow, needs the request, and may also need approval: one Approval step, or several combined by AND / OR gates
-// (which may feed each other). Request and Approval steps are each made by someone holding a given role in the repo.
+// Exactly one request starts the flow: someone holding a role asks for an action. Exactly one Execute step ends it: it
+// needs the request, and may also need approval: one Approval step, or several combined by AND / OR gates
+// (which may feed each other). The request is made by someone holding a role in one place: a repo, or every one. An
+// approval is made by someone holding a role in the repo the request is about, or globally.
 //
 // STEP_INPUTS holds the rules for what connects to what; checkLink applies them to one new link, and findProblems
 // checks a whole flow. To add a kind of step: add it to STEP_KIND_IDS, STEP_KINDS and STEP_INPUTS, and to Step.
@@ -24,11 +27,11 @@ export const POLICY_ACTION_IDS = ['sign-commit', 'sign-release-tag'] as const
 export type PolicyAction = (typeof POLICY_ACTION_IDS)[number]
 
 /**
- * One step, as the admin set it up. `role` is a role's name, e.g. "developer", held within the repo or globally (see
- * roles/role.ts); a request's `action` is what that role asks to do.
+ * One step, as the admin set it up. `role` is a role's name, e.g. "developer" (see roles/role.ts). A request's `scope`
+ * is where that role applies, and its `action` what the role asks to do.
  */
 export type Step =
-  | { kind: 'request'; role: string; action: PolicyAction }
+  | { kind: 'request'; role: string; scope: RoleScope; action: PolicyAction }
   | { kind: 'approval'; role: string }
   | { kind: 'and' | 'or' | 'execute' }
 
@@ -173,6 +176,10 @@ export function findProblems(flow: PolicyFlow): FlowProblem[] {
   const requests = flow.steps.filter(step => step.kind === 'request').length
   if (requests === 0) problems.push({ message: 'Add a request: every flow starts with exactly one.' })
   if (requests > 1) problems.push({ message: `A flow has exactly one request, and this one has ${requests}.` })
+
+  // A flow with none is caught below: its request leads nowhere.
+  const executes = flow.steps.filter(step => step.kind === 'execute').length
+  if (executes > 1) problems.push({ message: `A flow has exactly one Execute step, and this one has ${executes}.` })
 
   for (const step of flow.steps) {
     for (const input of STEP_INPUTS[step.kind]) {

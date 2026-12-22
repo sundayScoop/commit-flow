@@ -6,11 +6,11 @@ import TextField from '../../components/TextField.tsx'
 import { useForm } from '../../hooks/useForm.ts'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
-import CreateRoleMessage from './CreateRoleMessage.tsx'
 import { descriptionPlaceholder, emptyNewRole, toNewRoles, validateNewRole, type AppliesTo } from './newRole.ts'
 import RepoField from './RepoField.tsx'
 import RolesBackLink from './RolesBackLink.tsx'
 import { createRoles } from './rolesApi.ts'
+import RoleWritesMessage from './RoleWritesMessage.tsx'
 
 type AddRolePageProps = {
   /**
@@ -47,7 +47,7 @@ function AddRoleForm({ fromRepo }: AddRolePageProps) {
     if (!fields) return
     const end = await create.run(toNewRoles(fields))
     // Ready for the next one, in the same repos: roles often come several at a time. Kept as typed if any failed.
-    if (end?.status === 'done' && end.result.writes.every(({ outcome }) => outcome !== 'failed')) {
+    if (end?.status === 'done' && end.result.every(({ outcome }) => outcome !== 'failed')) {
       form.reset()
       form.set('appliesTo', fields.appliesTo)
       form.set('repos', fields.repos)
@@ -81,7 +81,7 @@ function AddRoleForm({ fromRepo }: AddRolePageProps) {
       {form.fields.appliesTo === 'repo' && <RepoField {...form.field('repos')} />}
 
       <SubmitButton busy={create.running} busyLabel="Adding...">Add role</SubmitButton>
-      {create.state.status === 'done' && <CreateRoleMessage request={create.state.input} result={create.state.result} />}
+      {create.state.status === 'done' && <RoleWritesMessage writes={create.state.result} />}
       {create.state.status === 'failed' && (
         <ApiErrorMessage
           error={create.state.error}

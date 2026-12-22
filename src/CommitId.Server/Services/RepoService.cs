@@ -1,6 +1,5 @@
 using CommitId.Server.Data;
 using CommitId.Server.Entities;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace CommitId.Server.Services;
@@ -20,14 +19,11 @@ public sealed class RepoService(DataContext db)
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: UniqueViolation })
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
             return null;
         }
 
         return repo;
     }
-
-    // SQLITE_CONSTRAINT_UNIQUE: https://sqlite.org/rescode.html#constraint_unique
-    private const int UniqueViolation = 2067;
 }

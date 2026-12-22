@@ -24,7 +24,8 @@ import {
   type RoleScope,
 } from './role.ts'
 
-// Finding, creating and deleting roles. Screens call these, never the realm role API directly.
+// Finding, creating and deleting roles. Screens call these, never the realm role API directly. Roles are in TideCloak
+// (`admin`); the default policies some are created with are in CommitId.Server (`server`).
 
 /** How creating or deleting one realm role went. Failures are returned, never thrown. */
 export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultPolicy?: DefaultPolicyResult } & (
@@ -115,10 +116,14 @@ export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, sig
  * Creates a role in each place asked, with its default policy if it has one. A role that exists elsewhere keeps its
  * GUID. One failure doesn't stop the others.
  */
-export async function createRoles(admin: HttpClient, { name, description, scopes }: NewRoles): Promise<RoleWrite[]> {
+export async function createRoles(
+  server: HttpClient,
+  admin: HttpClient,
+  { name, description, scopes }: NewRoles,
+): Promise<RoleWrite[]> {
   const kind = scopes.every(scope => scope.kind === 'repo') ? 'repo' : 'global'
   const guid = (await getRole(admin, { name, kind }))[0]?.guid ?? crypto.randomUUID()
-  return Promise.all(scopes.map(scope => createRole(admin, { name, description, guid }, scope)))
+  return Promise.all(scopes.map(scope => createRole(server, admin, { name, description, guid }, scope)))
 }
 
 /** The realm roles behind a role; none if it doesn't exist. */
@@ -141,9 +146,13 @@ export type RoleRepoChanges = {
 }
 
 /** Adds a role to some repositories and removes it from others. One failure doesn't stop the others. */
-export function changeRoleRepos(admin: HttpClient, { name, description, guid, add, remove }: RoleRepoChanges): Promise<RoleWrite[]> {
+export function changeRoleRepos(
+  server: HttpClient,
+  admin: HttpClient,
+  { name, description, guid, add, remove }: RoleRepoChanges,
+): Promise<RoleWrite[]> {
   return Promise.all([
-    ...add.map(repoName => createRole(admin, { name, description, guid }, { kind: 'repo', repoName })),
+    ...add.map(repoName => createRole(server, admin, { name, description, guid }, { kind: 'repo', repoName })),
     ...remove.map(role => deleteRole(admin, role)),
   ])
 }
@@ -157,14 +166,19 @@ export function deleteRoles(admin: HttpClient, roles: readonly Role[]): Promise<
 type RoleToMake = { name: string; description: string; guid: string }
 
 // Creates a role in one place. Its default policy is added even if the role awaits approval, so it's ready in time.
-async function createRole(admin: HttpClient, { name, description, guid }: RoleToMake, scope: RoleScope): Promise<RoleWrite> {
+async function createRole(
+  server: HttpClient,
+  admin: HttpClient,
+  { name, description, guid }: RoleToMake,
+  scope: RoleScope,
+): Promise<RoleWrite> {
   const role = roleIn(name, scope)
   try {
     const outcome = await createRealmRole(admin, {
       name: role.realmRoleName,
       description: storedDescription(description || automaticRoleDescription(name, scope), guid),
     })
-    return { role, action: 'create', outcome, defaultPolicy: await addDefaultPolicy(role) }
+    return { role, action: 'create', outcome, defaultPolicy: await addDefaultPolicy(server, role) }
   } catch (error) {
     const exists = error instanceof HttpError && error.status === 409
     return exists ? { role, action: 'create', outcome: 'exists' } : { role, action: 'create', outcome: 'failed', error }
@@ -179,11 +193,11 @@ async function deleteRole(admin: HttpClient, role: Role): Promise<RoleWrite> {
   }
 }
 
-async function addDefaultPolicy(role: Role): Promise<DefaultPolicyResult | undefined> {
+async function addDefaultPolicy(server: HttpClient, role: Role): Promise<DefaultPolicyResult | undefined> {
   const policy = defaultPolicyFor(role)
   if (!policy) return undefined
   try {
-    await createPolicy(policy)
+    await createPolicy(server, policy)
     return { outcome: 'added' }
   } catch (error) {
     return error instanceof RequestTakenError ? { outcome: 'exists' } : { outcome: 'failed', error }

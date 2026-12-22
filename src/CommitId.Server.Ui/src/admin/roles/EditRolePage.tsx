@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { useHttpClient } from '../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import ConfirmModal from '../../components/ConfirmModal.tsx'
 import { listText } from '../../components/listText.ts'
@@ -21,7 +22,7 @@ import {
 import RepoField from './RepoField.tsx'
 import { automaticDescriptionExample, validateRoleName, type ExistingRole, type RoleKey } from './role.ts'
 import RolesBackLink from './RolesBackLink.tsx'
-import { changeRoleRepos, deleteRoles, getRole, type RoleWrite } from './rolesApi.ts'
+import { changeRoleRepos, deleteRoles, getRole, type RoleRepoChanges, type RoleWrite } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
 // The Edit Role page: change the repos a role is in, delete it, or manage its policies.
@@ -39,13 +40,17 @@ export default function EditRolePage({ role }: { role: RoleKey }) {
 
 // Loads the role, and reloads it after each save or delete.
 function EditRole({ role }: { role: RoleKey }) {
+  const server = useHttpClient('')
   const current = useAdminLoad((admin, signal) => getRole(admin, role, signal))
   const [writes, setWrites] = useState<RoleWrite[] | null>(null)
   function onWritten(result: RoleWrite[]) {
     setWrites(result)
     current.reload()
   }
-  const save = useAdminAction(changeRoleRepos, { onDone: onWritten })
+  const save = useAdminAction(
+    (admin, changes: RoleRepoChanges) => changeRoleRepos(server, admin, changes),
+    { onDone: onWritten },
+  )
   const remove = useAdminAction(deleteRoles, { onDone: onWritten })
 
   const { state } = current

@@ -1,3 +1,5 @@
+import { useTideCloak } from '@tidecloak/react'
+import { useHttpClient } from '../../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
 import { useLoad } from '../../../hooks/useLoad.ts'
 import RolesBackLink from '../../roles/RolesBackLink.tsx'
@@ -6,7 +8,9 @@ import { getPolicy } from '../policiesApi.ts'
 
 // The Edit Policy page: loads a policy and opens it in the editor.
 export default function EditPolicyPage({ id }: { id: string }) {
-  const { state } = useLoad(() => getPolicy(id), { loadInitially: true })
+  const server = useHttpClient('')
+  const { isInitializing } = useTideCloak()
+  const { state } = useLoad(signal => getPolicy(server, id, signal), { loadInitially: !isInitializing })
 
   if (state.status === 'loaded' && state.data) {
     return <PolicyEditorPage title="Edit policy" initialFlow={state.data.flow} policy={state.data} />

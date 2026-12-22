@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using CommitId.Server.Data;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
@@ -22,7 +23,9 @@ builder.Services.AddProblemDetails(); // required by UseExceptionHandler
 builder.AddDatabase();
 
 builder.Services.AddAuthorization();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // Enums travel by name, e.g. "GitCommit".
+    .AddJsonOptions(opts => opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 var app = builder.Build();
 

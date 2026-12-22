@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import { useHttpClient } from '../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import RadioCards, { type RadioCard } from '../../components/RadioCards.tsx'
 import SubmitButton from '../../components/SubmitButton.tsx'
@@ -8,6 +9,7 @@ import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
 import { descriptionPlaceholder, emptyNewRole, toNewRoles, validateNewRole, type AppliesTo } from './newRole.ts'
 import RepoField from './RepoField.tsx'
+import type { NewRoles } from './role.ts'
 import RolesBackLink from './RolesBackLink.tsx'
 import { createRoles } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
@@ -35,7 +37,8 @@ const APPLIES_TO_OPTIONS: readonly RadioCard<AppliesTo>[] = [
 
 function AddRoleForm({ fromRepo }: AddRolePageProps) {
   const form = useForm(emptyNewRole(fromRepo), validateNewRole)
-  const create = useAdminAction(createRoles)
+  const server = useHttpClient('')
+  const create = useAdminAction((admin, roles: NewRoles) => createRoles(server, admin, roles))
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

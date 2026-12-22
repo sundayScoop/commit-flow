@@ -5,7 +5,7 @@
 // token>`, so the client asks for the token on every request. Never go around it with the browser's fetch: the
 // server would answer 401.
 
-export type HttpMethod = 'GET' | 'POST' | 'DELETE'
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 /** Query string values; undefined values are left out, so optional parameters can be passed as is. */
 export type QueryParams = Record<string, string | number | boolean | undefined>
@@ -33,6 +33,7 @@ export type HttpClient = {
   request<T>(method: HttpMethod, path: string, options?: RequestOptions): Promise<T>
   get<T>(path: string, options?: BodylessOptions): Promise<T>
   post<T = void>(path: string, body?: unknown, options?: BodylessOptions): Promise<T>
+  put<T = void>(path: string, body?: unknown, options?: BodylessOptions): Promise<T>
   delete<T = void>(path: string, options?: BodylessOptions): Promise<T>
 }
 
@@ -117,6 +118,7 @@ export function createHttpClient({ baseUrl, fetch, getToken }: HttpClientConfig)
     request,
     get: (path, options) => request('GET', path, options),
     post: (path, body, options) => request('POST', path, { ...options, body }),
+    put: (path, body, options) => request('PUT', path, { ...options, body }),
     delete: (path, options) => request('DELETE', path, options),
   }
 }

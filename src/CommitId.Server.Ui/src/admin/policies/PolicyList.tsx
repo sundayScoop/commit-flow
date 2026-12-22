@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useTideCloak } from '@tidecloak/react'
+import { useHttpClient } from '../../api/useHttpClient.ts'
 import DataTable, { type Column, type RowLink } from '../../components/DataTable.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
@@ -18,7 +20,12 @@ const POLICY_COLUMNS: readonly Column<Policy>[] = [
 
 // A repo's Policies tab: the policies that apply in it, each opening Edit Policy.
 export default function PolicyList({ repoName }: { repoName: string }) {
-  const policies = usePagedSearch((query, page) => searchRepoPolicies(repoName, query, page), { loadInitially: true })
+  const server = useHttpClient('')
+  const { isInitializing } = useTideCloak()
+  const policies = usePagedSearch(
+    (query, page) => searchRepoPolicies(server, repoName, query, page),
+    { loadInitially: !isInitializing },
+  )
 
   return (
     <>
@@ -28,10 +35,9 @@ export default function PolicyList({ repoName }: { repoName: string }) {
         search={policies}
         empty={query => (query ? `No policies match "${query}".` : `No policies apply in ${repoName} yet.`)}
         action="list policies"
-        // Nothing checks permissions yet; this is for when policies come from a server.
         forbidden="Your account can't list policies."
       >
-        {items => <DataTable rows={items} rowKey={policy => policy.id} columns={POLICY_COLUMNS} rowLink={editLink} />}
+        {items => <DataTable rows={items} rowKey={policy => String(policy.id)} columns={POLICY_COLUMNS} rowLink={editLink} />}
       </SearchResults>
     </>
   )

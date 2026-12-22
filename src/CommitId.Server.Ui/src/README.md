@@ -48,7 +48,7 @@ policy: a role's are managed from the Roles page, and those that apply in a repo
 | --- | --- |
 | `policy.ts` | What a policy is, and finding the one for a request. |
 | `policyFlow.ts` | What a flow is: its kinds of step, what connects to what, and what a complete flow needs. |
-| `policiesApi.ts` | Finding and saving policies. They are in the browser's localStorage until they have a server. |
+| `policiesApi.ts` | Finding and saving policies, which are in CommitId.Server's database. |
 | `defaultPolicies.ts` | The policies some roles come with. |
 | `policyHrefs.ts` | The pages' URLs. |
 | `RolePolicyCell.tsx`, `rolePolicyColumns.tsx` | A role's policies, in a table of roles. |

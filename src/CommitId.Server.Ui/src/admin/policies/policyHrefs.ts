@@ -19,7 +19,7 @@ export function newPolicyHref(request: PolicyRequest): string {
 
 /** The URL of a policy's Edit Policy page. */
 export function editPolicyHref({ id }: Policy): string {
-  return href('/admin-dashboard/policies/:id', { id })
+  return href('/admin-dashboard/policies/:id', { id: String(id) })
 }
 
 /** Where to manage a request's policy: Edit Policy, or Create Policy if it has none. */

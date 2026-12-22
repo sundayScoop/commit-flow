@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useHttpClient } from '../../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../../components/ApiErrorMessage.tsx'
 import { closeModal } from '../../../components/closeModal.ts'
 import Modal from '../../../components/Modal.tsx'
@@ -20,8 +21,10 @@ type SavePolicyButtonProps = {
 // Saves the flow, then goes to the Roles page. If it can't be saved, a modal says why.
 export default function SavePolicyButton({ flow, problems, policy }: SavePolicyButtonProps) {
   const [showProblems, setShowProblems] = useState(false)
+  const server = useHttpClient('')
   const save = useAction(
-    (saving: PolicyFlow) => (policy ? updatePolicy({ id: policy.id, flow: saving }) : createPolicy({ flow: saving })),
+    (saving: PolicyFlow) =>
+      policy ? updatePolicy(server, { id: policy.id, flow: saving }) : createPolicy(server, { flow: saving }),
     { onDone: () => window.location.assign(href('/admin-dashboard/roles')) },
   )
 

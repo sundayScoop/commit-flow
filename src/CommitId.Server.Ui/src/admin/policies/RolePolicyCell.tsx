@@ -35,7 +35,7 @@ type PolicyChipProps = {
   place: string | null
 }
 
-// If there's a policy for the request, how many approvals it needs ("1 approval"), opening Edit Policy. If not, "Set
+// If there's a policy for the request, how many approvals it needs ("1 approval required"), opening Edit Policy. If not, "Set
 // policy", opening Create Policy with its flow starting from that request. Above the row's own link, where a row opens
 // a page (app.css), so the chip is what's clicked. Each says which role and action it's for, for screen readers, as a
 // table has many.
@@ -62,7 +62,7 @@ function PolicyChip({ request, policies, place }: PolicyChipProps) {
   )
 }
 
-// "No approval", "1 approval", "2 approvals".
+// "No approval required", "1 approval required", "2 approvals required".
 function approvalsText(count: number): string {
-  return count === 0 ? 'No approval' : countText(count, { one: 'approval', many: 'approvals' })
+  return `${count === 0 ? 'No approval' : countText(count, { one: 'approval', many: 'approvals' })} required`
 }

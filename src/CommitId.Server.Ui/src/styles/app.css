@@ -567,7 +567,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .table tr.row-link .table-actions > *, .table tr.row-link .policy-chip { position: relative; z-index: 1; }
 
 /* A role's policy for an action, in a table of roles (admin/policies/RolePolicyCell.tsx), as a link to it: teal with
-   a tick for one that's set ("1 approval"), orange with a plus for one that isn't ("Set policy"). Light, so a table
+   a tick for one that's set ("1 approval required"), orange with a plus for one that isn't ("Set policy"). Light, so a table
    of them stays quiet; the text is still dark enough to read (WCAG AA), on the row's hover tint too. */
 /* Exactly as tall as a line of the row's text (its line height, less the chip's 1px border top and bottom), so a row
    with one is as tall as a row without. */

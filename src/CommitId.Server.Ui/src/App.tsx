@@ -9,7 +9,7 @@ import Router from './routing/Router.tsx'
 
 // Requires DPoP-bound tokens: startup fails if the realm doesn't support them. Kept outside the component, as the
 // provider reloads its config whenever this object changes.
-const tideCloakOptions = { dpopConfig: { mode: 'strict' } }
+const tideCloakOptions = { dpopConfig: { mode: 'strict', alg: 'EdDSA' } }
 
 // Badges on side menu links. Wired here so the menu stays free of features.
 const MENU_BADGES: MenuBadges = {

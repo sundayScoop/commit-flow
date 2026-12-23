@@ -1,16 +1,19 @@
 import { useId, useState } from 'react'
 import LineIcon from './LineIcon.tsx'
 
+/** One option: its value, and the text shown for it. */
+export type Option = { value: string; label: string }
+
 /** Options listed together under a heading. */
-export type OptionGroup = { label: string; options: readonly string[] }
+export type OptionGroup = { label: string; options: readonly Option[] }
 
 type RadioListFieldProps = {
   label: string
-  /** The groups, top to bottom. An option is in one group only. */
+  /** The groups, top to bottom. Each option's value is in one group only. */
   groups: readonly OptionGroup[]
-  /** The picked option, or '' for none. */
+  /** The picked option's value, or '' for none. */
   value: string
-  onChange: (option: string) => void
+  onChange: (value: string) => void
   /** The filter box's placeholder, e.g. "Filter roles". */
   filterPlaceholder: string
   /** Focus the filter box when the field appears. */
@@ -32,7 +35,7 @@ export default function RadioListField({
 
   const query = filter.trim().toLowerCase()
   // The picked one stays, whatever the filter: what's picked can always be seen.
-  const isShown = (option: string) => option === value || option.toLowerCase().includes(query)
+  const isShown = (option: Option) => option.value === value || option.label.toLowerCase().includes(query)
   const shown = groups
     .map(group => ({ ...group, options: group.options.filter(isShown) }))
     .filter(({ options }) => options.length > 0)
@@ -62,9 +65,14 @@ export default function RadioListField({
             <div key={group.label} role="group" aria-labelledby={`${id}-${i}`}>
               <span className="radio-list-heading" id={`${id}-${i}`}>{group.label}</span>
               {group.options.map(option => (
-                <label key={option} className="radio-list-option">
-                  <input type="radio" name={id} checked={option === value} onChange={() => onChange(option)} />
-                  {option}
+                <label key={option.value} className="radio-list-option">
+                  <input
+                    type="radio"
+                    name={id}
+                    checked={option.value === value}
+                    onChange={() => onChange(option.value)}
+                  />
+                  {option.label}
                 </label>
               ))}
             </div>

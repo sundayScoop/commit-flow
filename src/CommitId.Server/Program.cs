@@ -18,6 +18,7 @@ builder.AddAsgard(opts =>
         opts.SupportBindings = Binding.DPoP;
     });
 
+builder.Services.AddScoped<TidecloakPolicyProvider>();
 builder.Services.AddProblemDetails(); // required by UseExceptionHandler
 
 builder.AddDatabase();

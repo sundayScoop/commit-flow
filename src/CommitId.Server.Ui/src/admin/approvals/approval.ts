@@ -1,4 +1,5 @@
-// Which change requests the Approvals page shows, and what each is about: the app's roles, and user accounts.
+// Which change requests the Approvals page shows, and what each is about: the app's roles, user accounts, and
+// policies.
 //
 // TideCloak doesn't document how a request's `rows` describe the change, so this searches all of it for the names,
 // ids and fields it knows.
@@ -19,7 +20,7 @@ import {
 import { unpackJson } from './unpackJson.ts'
 
 /** A change request the Approvals page shows. */
-export type Approval = RoleApproval | UserAccountApproval
+export type Approval = RoleApproval | UserAccountApproval | PolicyApproval
 
 /** A change to the app's roles: one created or changed, or a user given or losing one. */
 export type RoleApproval = {
@@ -54,6 +55,14 @@ export type UserAccountApproval = {
   user?: TideCloakUser
 }
 
+/** A policy to be signed, so it can be used. */
+export type PolicyApproval = {
+  kind: 'policy'
+  changeRequest: ChangeRequest
+  /** The policy's id in the app. */
+  policyId: number
+}
+
 export type UserDetails = {
   username?: string
   email?: string
@@ -83,12 +92,15 @@ const ROLE_ENTITY_TYPES: ReadonlySet<string> = new Set(['ROLE', 'USER'])
 // Creating and deleting user accounts. DELETE_USER is a guess at the name.
 const USER_ACCOUNT_ACTIONS: ReadonlySet<string> = new Set(['CREATE_USER', 'DELETE_USER'])
 
+// What TideCloak knows a policy by. The server names them: PoliciesController.Add, CommitIdPolicy.PublicIdentifierPrefix.
+const POLICY_IDENTIFIER = /^sundayScoop\/CommitIdPolicy\.ID:(\d+)$/
+
 /** The request as the page shows it, or null when the page leaves it out. */
 export function toApproval(changeRequest: ChangeRequest, known: KnownRoles): Approval | null {
   if (USER_ACCOUNT_ACTIONS.has(changeRequest.actionType)) {
     return { kind: 'user-account', changeRequest, details: userDetailsIn(unpackJson(changeRequest.rows)) }
   }
-  return toRoleApproval(changeRequest, known)
+  return toRoleApproval(changeRequest, known) ?? toPolicyApproval(changeRequest)
 }
 
 /** Is this a change to an existing user's repo access (as opposed to a role, or a user account)? */
@@ -99,7 +111,7 @@ export function isUserChange(approval: Approval): approval is RoleApproval {
 /** Is this about a user who exists already, and so can be looked up? */
 export function isAboutExistingUser(approval: Approval): boolean {
   if (approval.kind === 'role') return isUserChange(approval)
-  return approval.changeRequest.actionType !== 'CREATE_USER'
+  return approval.kind === 'user-account' && approval.changeRequest.actionType !== 'CREATE_USER'
 }
 
 /** The places these requests touch together. */
@@ -118,8 +130,7 @@ export function userDetailsLabel({ username, email, firstName, lastName }: UserD
 function toRoleApproval(changeRequest: ChangeRequest, known: KnownRoles): RoleApproval | null {
   if (!ROLE_ENTITY_TYPES.has(changeRequest.entityType)) return null
 
-  // Everything the request names: its entity's id, and every string in its rows.
-  const values = [changeRequest.entityId ?? '', ...stringsIn(unpackJson(changeRequest.rows))]
+  const values = valuesIn(changeRequest)
   // The app's roles it names: ones that exist, by id or by name, or the one it creates.
   const existing = values.map(value => known.byIdOrName.get(value)).filter(role => role !== undefined)
   const created = existing.length === 0 && changeRequest.entityType === 'ROLE' ? newRoleIn(values) : null
@@ -132,6 +143,12 @@ function toRoleApproval(changeRequest: ChangeRequest, known: KnownRoles): RoleAp
     scopes: distinctScopes(roles.map(role => role.scope)),
     roleChange: changeRequest.entityType === 'ROLE' ? roleChange(changeRequest.actionType, roles[0], known) : null,
   }
+}
+
+// Goes by the identifier alone, as TideCloak doesn't document the entity type or action of a policy's request.
+function toPolicyApproval(changeRequest: ChangeRequest): PolicyApproval | null {
+  const id = valuesIn(changeRequest).map(value => POLICY_IDENTIFIER.exec(value)?.[1]).find(found => found !== undefined)
+  return id === undefined ? null : { kind: 'policy', changeRequest, policyId: Number(id) }
 }
 
 // The role a request creates, or null if it isn't one of the app's.
@@ -177,6 +194,11 @@ function fieldIn(value: unknown, name: string): string | undefined {
     }
   }
   return undefined
+}
+
+// Everything a request names: its entity's id, and every string in its rows.
+function valuesIn(changeRequest: ChangeRequest): string[] {
+  return [changeRequest.entityId ?? '', ...stringsIn(unpackJson(changeRequest.rows))]
 }
 
 // Every string anywhere inside `value`.

@@ -1,0 +1,61 @@
+using Ork.Forseti.Sdk;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+public class CommitIDContract : IAccessPolicy
+{
+    private const int ContractVersion = 1;
+
+    [PolicyParam(Required = true, Description = "Version of the policy structure")]
+    public int v { get; set; }
+
+    [PolicyParam(Required = true, Description = "Action identifier")]
+    public int action { get; set; }
+
+    [PolicyParam(Required = true, Description = "Requester Role")]
+    public string req_r { get; set; }
+
+    [PolicyParam(Required = true, Description = "Executor Role")]
+    public string ex_r { get; set; }
+
+    [PolicyParam(Required = true, Description = "Approval logic tree encoded")]
+    public byte[] t { get; set; }
+
+    [PolicyParam(Required = true, Description = "Hash value of the react flow raw data that built this policy")]
+    public string flowhash { get; set; }
+
+    public PolicyDecision ValidateData(DataContext ctx)
+    {
+        if(ContractVersion != v) return PolicyDecision.Deny("Policy version is ahead of this contract's version. Reissue this policy with the correct contract version.");
+        
+        // deserialize the git commit / release tag
+
+        // what to validate????
+    }
+
+    public PolicyDecision ValidateApprovers(ApproversContext ctx)
+    {
+        // ensure the requester approved this request
+
+
+        // validate the approver tree + all roles exist given logic
+
+
+        var approvers = DokenDto.WrapAll(ctx.Dokens);
+        return Decision
+            .Require(approvers != null && approvers.Count > 0, "No approver dokens provided")
+            .RequireAnyWithRole(approvers, Resource, Role);
+    }
+
+    public PolicyDecision ValidateExecutor(ExecutorContext ctx)
+    {
+        // ensure executor has executor role
+
+
+        var executor = new DokenDto(ctx.Doken);
+        return Decision
+            .RequireNotExpired(executor)
+            .RequireRole(executor, Resource, Role);
+    }
+}

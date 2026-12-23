@@ -18,15 +18,18 @@ type SavePolicyButtonProps = {
   policy?: Policy
 }
 
-// Saves the flow, then goes to the Roles page. If it can't be saved, a modal says why.
+// Saves the flow, shows its change request's id if it has one, then goes to the Roles page. If it can't be saved, a
+// modal says why.
 export default function SavePolicyButton({ flow, problems, policy }: SavePolicyButtonProps) {
   const [showProblems, setShowProblems] = useState(false)
   const server = useHttpClient('')
   const save = useAction(
     (saving: PolicyFlow) =>
       policy ? updatePolicy(server, { id: policy.id, flow: saving }) : createPolicy(server, { flow: saving }),
-    { onDone: () => window.location.assign(href('/admin-dashboard/roles')) },
+    { onDone: ({ changeRequestId }) => { if (!changeRequestId) goToRoles() } },
   )
+
+  const changeRequestId = save.state.status === 'done' ? save.state.result.changeRequestId : null
 
   function click() {
     if (problems.length > 0) setShowProblems(true)
@@ -39,6 +42,12 @@ export default function SavePolicyButton({ flow, problems, policy }: SavePolicyB
         {save.running ? 'Saving...' : 'Save'}
       </button>
       {showProblems && <FlowProblemsModal problems={problems} onClose={() => setShowProblems(false)} />}
+      {changeRequestId && (
+        <Modal title="Policy saved" onClose={goToRoles}>
+          <p className="message">It needs approval. Change request ID: <span className="tag">{changeRequestId}</span></p>
+          <OkButton />
+        </Modal>
+      )}
       {save.state.status === 'failed' && (
         <Modal title="The policy wasn't saved" onClose={save.reset}>
           <ApiErrorMessage
@@ -51,6 +60,10 @@ export default function SavePolicyButton({ flow, problems, policy }: SavePolicyB
       )}
     </>
   )
+}
+
+function goToRoles() {
+  window.location.assign(href('/admin-dashboard/roles'))
 }
 
 // Lists what the flow still needs before it can be saved.

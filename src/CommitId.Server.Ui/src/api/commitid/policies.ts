@@ -19,6 +19,9 @@ export type StoredPolicyAction = 'GitCommit' | 'ReleaseTag'
 /** The server fills in the rest. */
 export type NewStoredPolicy = Pick<StoredPolicy, 'roleOwner' | 'action' | 'data'>
 
+/** The policy added, and the id of the TideCloak change request to approve it; null if it needs no approval. */
+export type AddedPolicy = { policy: StoredPolicy; changeRequestId: string | null }
+
 /** Every policy: the server doesn't search or page them. */
 export function getPolicies(server: HttpClient, signal?: AbortSignal): Promise<StoredPolicy[]> {
   return server.get<StoredPolicy[]>('/api/policies', { signal })
@@ -30,8 +33,8 @@ export function getPolicyById(server: HttpClient, id: number, signal?: AbortSign
 }
 
 /** Adds a policy. Rejects with a 409 HttpError if the role has one for that action already. */
-export function addPolicy(server: HttpClient, policy: NewStoredPolicy): Promise<StoredPolicy> {
-  return server.post<StoredPolicy>('/api/policies', policy)
+export function addPolicy(server: HttpClient, policy: NewStoredPolicy): Promise<AddedPolicy> {
+  return server.post<AddedPolicy>('/api/policies', policy)
 }
 
 /** Replaces a policy's data, which makes it pending. Rejects with a 404 HttpError if there is none. */

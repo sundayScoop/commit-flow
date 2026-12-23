@@ -53,27 +53,12 @@ export function roleKeyText({ name, kind }: RoleKey): string {
   return `${kind} ${name}`
 }
 
-/** A role by its name alone, with every place roles of that name apply, in reading order. */
-export type NamedRole = { name: string; scopes: RoleScope[] }
-
-/** Is the role global, and in none of these places as a repository's own? */
-export function isOnlyGlobal({ scopes }: NamedRole): boolean {
-  return scopes.every(scope => scope.kind === 'global')
-}
-
 /**
- * The roles that can act on a request made in `scope`: the repo's own and the global ones, or every role for a
+ * The roles that can act on a request made in `scope`, sorted: the repo's own and the global ones, or every role for a
  * global request.
  */
-export function rolesActingIn(roles: readonly Role[], scope: RoleScope): NamedRole[] {
-  const byName = new Map<string, NamedRole>()
-  for (const role of [...roles].sort(compareRoles)) {
-    if (scope.kind === 'repo' && !appliesTo(role.scope, scope.repoName)) continue
-    const named = byName.get(role.name)
-    if (named) named.scopes.push(role.scope)
-    else byName.set(role.name, { name: role.name, scopes: [role.scope] })
-  }
-  return [...byName.values()]
+export function rolesActingIn<T extends Role>(roles: readonly T[], scope: RoleScope): T[] {
+  return roles.filter(role => scope.kind === 'global' || appliesTo(role.scope, scope.repoName)).sort(compareRoles)
 }
 
 /** Realm roles of one role, together: the role, and the places they're in, in reading order. */

@@ -5,7 +5,7 @@ import ApprovalTable from './ApprovalTable.tsx'
 import { changeCount, outcomeText } from './approvalText.ts'
 import { useApprovals } from './useApprovals.ts'
 
-// The Approvals page: pending changes to roles and users, to approve or deny.
+// The Approvals page: pending changes to roles, users and policies, to approve or deny.
 export default function ApprovalsPage() {
   const page = useApprovals()
   const { list } = page

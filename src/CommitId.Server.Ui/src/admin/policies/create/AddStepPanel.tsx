@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { LoadState } from '../../../hooks/useLoad.ts'
-import type { NamedRole } from '../../roles/role.ts'
+import type { Role } from '../../roles/role.ts'
 import { needsRole, type PolicyFlow, type Step } from '../policyFlow.ts'
 import { canAdd, type AddableKind, type AddableRoleKind } from './newStep.ts'
 import RoleStepForm from './RoleStepForm.tsx'
@@ -8,7 +8,7 @@ import StepKindPicker from './StepKindPicker.tsx'
 
 type AddStepPanelProps = {
   /** The roles, which steps made by a role are picked from. */
-  roles: LoadState<NamedRole[]>
+  roles: LoadState<Role[]>
   /** The flow so far, which decides what can be added next (newStep.ts). */
   flow: PolicyFlow
   onAdd: (step: Step) => void

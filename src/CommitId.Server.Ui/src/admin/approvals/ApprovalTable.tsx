@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { ChangeRequestNotPendingError, EnclaveDeclinedError } from '../../api/tidecloak/changeRequests.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import { classNames } from '../../components/classNames.ts'
+import { editPolicyHref } from '../policies/policyHrefs.ts'
 import { scopeLabel, type RoleScope } from '../roles/role.ts'
 import { scopesOf, type Approval } from './approval.ts'
 import { actionLabel, changeCount, describe, progress, subject } from './approvalText.ts'
@@ -159,6 +160,9 @@ function ApprovalRow({ approval, actions, inGroup = false }: { approval: Approva
         </td>
         <td>
           <span className="row-title">{actionLabel(changeRequest.actionType)}</span>
+          {approval.kind === 'policy' && (
+            <div><a href={editPolicyHref({ id: approval.policyId })}>Policy {approval.policyId}</a></div>
+          )}
           <button
             className="link-button"
             type="button"

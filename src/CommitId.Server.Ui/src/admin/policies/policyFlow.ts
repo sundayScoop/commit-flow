@@ -29,7 +29,7 @@ export type PolicyAction = (typeof POLICY_ACTION_IDS)[number]
 /** One step, as the admin set it up. */
 export type Step =
   | { kind: 'request'; role: string; scope: RoleScope; action: PolicyAction }
-  | { kind: 'approval'; role: string }
+  | { kind: 'approval'; role: string; scope: RoleScope }
   | { kind: 'and' | 'or' | 'execute' }
 
 export type FlowStep = Step & { id: string }

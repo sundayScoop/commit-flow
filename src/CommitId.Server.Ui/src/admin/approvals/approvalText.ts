@@ -12,6 +12,7 @@ export function describe(approval: Approval): string {
   const action = actionLabel(approval.changeRequest.actionType)
   const who = subject(approval)
   if (approval.kind === 'user-account') return `${action}: ${who}`
+  if (approval.kind === 'policy') return `${action}: policy ${approval.policyId}`
   if (approval.roleChange) {
     return `${action}: ${approval.roleChange.role.name} (${approval.scopes.map(shortScopeLabel).join(', ')})`
   }
@@ -19,7 +20,7 @@ export function describe(approval: Approval): string {
   return `${action}: ${places}${who ? ` for ${who}` : ''}`
 }
 
-// Who the change is about; null for a change to a role itself.
+// Who the change is about; null for a change to a role itself, or a policy.
 export function subject(approval: Approval): string | null {
   const { changeRequest } = approval
   if (approval.kind === 'user-account') {

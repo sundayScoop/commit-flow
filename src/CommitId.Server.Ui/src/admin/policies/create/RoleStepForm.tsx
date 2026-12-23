@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import LineIcon from '../../../components/LineIcon.tsx'
 import type { LoadState } from '../../../hooks/useLoad.ts'
-import type { NamedRole } from '../../roles/role.ts'
+import type { Role } from '../../roles/role.ts'
 import { STEP_KINDS, type Step } from '../policyFlow.ts'
 import type { AddableRoleKind } from './newStep.ts'
 import RoleField from './RoleField.tsx'
@@ -10,7 +10,7 @@ import StepSummary from './StepSummary.tsx'
 type RoleStepFormProps = {
   /** The kind of step being set up. */
   kind: AddableRoleKind
-  roles: LoadState<NamedRole[]>
+  roles: LoadState<Role[]>
   onAdd: (step: Step) => void
   /** Back to every kind of step, adding none. */
   onBack: () => void
@@ -18,7 +18,7 @@ type RoleStepFormProps = {
 
 // Sets up a step made by someone holding a role: which role, then add it.
 export default function RoleStepForm({ kind, roles, onAdd, onBack }: RoleStepFormProps) {
-  const [role, setRole] = useState('')
+  const [role, setRole] = useState<Role | null>(null)
   // Whether adding was tried with no role picked: says what's missing, until one is.
   const [triedWithoutRole, setTriedWithoutRole] = useState(false)
   const { label, roleLabel = 'Role' } = STEP_KINDS[kind]
@@ -26,7 +26,7 @@ export default function RoleStepForm({ kind, roles, onAdd, onBack }: RoleStepFor
 
   function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (role) onAdd({ kind, role })
+    if (role) onAdd({ kind, role: role.name, scope: role.scope })
     else setTriedWithoutRole(true)
   }
 

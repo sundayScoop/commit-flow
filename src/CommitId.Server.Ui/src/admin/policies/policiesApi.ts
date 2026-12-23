@@ -66,18 +66,22 @@ export async function getPolicy(server: HttpClient, id: string, signal?: AbortSi
   }
 }
 
+/** How saving a policy went: the id of the change request to approve it, or null if there is none. */
+export type PolicySaved = { changeRequestId: string | null }
+
 /** Creates a policy, if its flow is complete and its request has none yet. */
-export async function createPolicy(server: HttpClient, { flow }: NewPolicy): Promise<Policy> {
+export async function createPolicy(server: HttpClient, { flow }: NewPolicy): Promise<PolicySaved> {
   checkComplete(flow)
   const request = requestOf(flow)
   if (!request) throw new Error('A policy needs a request.')
 
   try {
-    return policyFrom(await addPolicy(server, {
+    const { changeRequestId } = await addPolicy(server, {
       roleOwner: roleRealmName(request.role, request.scope),
       action: STORED_ACTIONS[request.action],
       data: JSON.stringify(flow),
-    }))
+    })
+    return { changeRequestId }
   } catch (error) {
     if (error instanceof HttpError && error.status === 409) throw new RequestTakenError(request)
     throw error
@@ -85,9 +89,10 @@ export async function createPolicy(server: HttpClient, { flow }: NewPolicy): Pro
 }
 
 /** Replaces a policy's flow, if the new one is complete. Its request must stay the same: the policy is for it. */
-export async function updatePolicy(server: HttpClient, { id, flow }: Pick<Policy, 'id' | 'flow'>): Promise<Policy> {
+export async function updatePolicy(server: HttpClient, { id, flow }: Pick<Policy, 'id' | 'flow'>): Promise<PolicySaved> {
   checkComplete(flow)
-  return policyFrom(await putPolicyData(server, id, JSON.stringify(flow)))
+  await putPolicyData(server, id, JSON.stringify(flow))
+  return { changeRequestId: null }
 }
 
 function checkComplete(flow: PolicyFlow) {

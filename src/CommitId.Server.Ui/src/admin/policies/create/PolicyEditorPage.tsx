@@ -1,13 +1,11 @@
-import { useMemo, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
-import { isOnlyGlobal } from '../../roles/role.ts'
 import RolesBackLink from '../../roles/RolesBackLink.tsx'
 import { listRolesActingIn } from '../../roles/rolesApi.ts'
 import { useAdminLoad } from '../../shared/useAdminLoad.ts'
 import { requestOf, type Policy } from '../policy.ts'
 import type { PolicyFlow } from '../policyFlow.ts'
 import AddStepPanel from './AddStepPanel.tsx'
-import { GlobalRolesContext } from './globalRolesContext.ts'
 import PolicyFlowCanvas from './PolicyFlowCanvas.tsx'
 import SavePolicyButton from './SavePolicyButton.tsx'
 import { usePolicyFlowEditor } from './usePolicyFlowEditor.ts'
@@ -38,10 +36,6 @@ function PolicyEditor({ title, initialFlow, policy }: PolicyEditorPageProps) {
   // The request can't change here, so neither can the roles that may act on it.
   const scope = requestOf(initialFlow)?.scope ?? { kind: 'global' }
   const { state: roles } = useAdminLoad((admin, signal) => listRolesActingIn(admin, scope, signal))
-  const globalRoles = useMemo(() => {
-    const loaded = roles.status === 'loaded' ? roles.data : []
-    return new Set(loaded.filter(isOnlyGlobal).map(({ name }) => name))
-  }, [roles])
 
   return (
     <div className="flow-editor">
@@ -55,9 +49,7 @@ function PolicyEditor({ title, initialFlow, policy }: PolicyEditorPageProps) {
       <div className="flow-sidebar">
         <AddStepPanel roles={roles} flow={editor.flow} onAdd={editor.addStep} />
       </div>
-      <GlobalRolesContext value={globalRoles}>
-        <PolicyFlowCanvas editor={editor} />
-      </GlobalRolesContext>
+      <PolicyFlowCanvas editor={editor} />
     </div>
   )
 }

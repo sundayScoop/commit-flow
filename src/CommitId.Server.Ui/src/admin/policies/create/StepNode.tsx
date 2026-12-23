@@ -1,9 +1,9 @@
-import { use, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Handle, Position, useNodeConnections, useUpdateNodeInternals, type NodeProps } from '@xyflow/react'
 import { classNames } from '../../../components/classNames.ts'
+import { shortScopeLabel } from '../../roles/role.ts'
 import { ACTION_NAMES, hasOutput, isGate, STEP_INPUTS, STEP_KINDS, type Step, type StepInput } from '../policyFlow.ts'
 import { connectorCount, connectorId, type FlowNode } from './flowGraph.ts'
-import { GlobalRolesContext } from './globalRolesContext.ts'
 import StepMark from './StepMark.tsx'
 
 // One step in the diagram. Its connection points follow the flow's rules (STEP_INPUTS).
@@ -102,19 +102,13 @@ function StepDetail({ step }: { step: Step }) {
         </span>
       )
     case 'approval':
-      return <ApproverRole role={step.role} />
+      return (
+        <span className="flow-step-sentence">
+          Made by user with role <span className="tag">{step.role}</span>
+          <span className="flow-step-note"> ({shortScopeLabel(step.scope)})</span>
+        </span>
+      )
     default:
       return null
   }
-}
-
-// The role that approves, as a sentence, marked if it's a global one.
-function ApproverRole({ role }: { role: string }) {
-  const isGlobal = use(GlobalRolesContext).has(role)
-  return (
-    <span className="flow-step-sentence">
-      Made by user with role <span className="tag">{role}</span>
-      {isGlobal && <span className="flow-step-note"> (global)</span>}
-    </span>
-  )
 }

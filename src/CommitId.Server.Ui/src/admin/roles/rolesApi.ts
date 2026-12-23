@@ -16,7 +16,6 @@ import {
   ROLE_NAME_SEPARATOR,
   storedDescription,
   type ExistingRole,
-  type NamedRole,
   type NewRoles,
   type Role,
   type RoleGroup,
@@ -108,7 +107,7 @@ function startsWithQuery(name: string, scopes: readonly RoleScope[], prefix: str
 }
 
 /** The roles that can act on a request made in `scope`, for a policy's approvals. */
-export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, signal?: AbortSignal): Promise<NamedRole[]> {
+export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, signal?: AbortSignal): Promise<Role[]> {
   return rolesActingIn(await listAppRoles(admin, signal), scope)
 }
 

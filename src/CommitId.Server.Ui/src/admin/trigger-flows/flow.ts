@@ -11,8 +11,8 @@ import type { RoleScope } from '../roles/role.ts'
 // The action is carried out once every approval on at least one path has been given. So approvals in sequence are all
 // required, in any order, and approvals in parallel are alternatives. The same role twice on a path means two people.
 //
-// The request is made by someone holding a role in one place: a repo, or every one. An approval is made by someone
-// holding a role in the repo the request is about, or globally.
+// The request is made by someone holding a role connected to the trigger flow (triggerRoles in triggerFlow.ts); the step
+// names that role itself when the flow was created for one. An approval is made by someone holding the step's role.
 //
 // checkLink says whether one new link is allowed, and findProblems checks a whole flow. To add a kind of step, see
 // src/README.md.
@@ -26,9 +26,17 @@ export type RoleStepKind = 'request' | 'approval'
 export const TRIGGER_FLOW_ACTION_IDS = ['sign-commit', 'sign-release-tag'] as const
 export type TriggerFlowAction = (typeof TRIGGER_FLOW_ACTION_IDS)[number]
 
+/** What a request with no role connected can be for: one action, or both. */
+export const REQUEST_ACTION_IDS = ['both', ...TRIGGER_FLOW_ACTION_IDS] as const
+export type RequestAction = (typeof REQUEST_ACTION_IDS)[number]
+
+/** A request with no role connected yet. */
+export type UnconnectedRequest = { kind: 'request'; action: RequestAction; role?: undefined; scope?: undefined }
+
 /** One step, as the admin set it up. */
 export type Step =
   | { kind: 'request'; role: string; scope: RoleScope; action: TriggerFlowAction }
+  | UnconnectedRequest
   | { kind: 'approval'; role: string; scope: RoleScope }
   | { kind: 'execute' }
 
@@ -64,16 +72,22 @@ export const STEP_KINDS: Record<StepKind, StepKindInfo> = {
   execute: { label: 'Execute', follows: 'the request or an approval' },
 }
 
-/** What each action's trigger flows are called. */
-export const TRIGGER_FLOW_ACTIONS: Record<TriggerFlowAction, string> = {
-  'sign-commit': 'Git Commit Trigger Flow',
-  'sign-release-tag': 'Release Tag Trigger Flow',
+type ActionInfo = {
+  /** The type of trigger flow it has, e.g. for a column of types. */
+  type: string
+  /** What is done, e.g. "Create Commit Signing Trigger Flow". */
+  label: string
 }
 
-/** What each action does, e.g. "Create Commit Signing Trigger Flow". */
-export const ACTION_NAMES: Record<TriggerFlowAction, string> = {
-  'sign-commit': 'Commit Signing',
-  'sign-release-tag': 'Release Tag Signing',
+export const ACTIONS: Record<RequestAction, ActionInfo> = {
+  both: { type: 'Git Commit and Release Tag', label: 'Commit and Release Tag Signing' },
+  'sign-commit': { type: 'Git Commit', label: 'Commit Signing' },
+  'sign-release-tag': { type: 'Release Tag', label: 'Release Tag Signing' },
+}
+
+/** What an action's trigger flows are called, e.g. "Git Commit Trigger Flow". */
+export function triggerFlowKind(action: TriggerFlowAction): string {
+  return `${ACTIONS[action].type} Trigger Flow`
 }
 
 export function needsRole(kind: StepKind): kind is RoleStepKind {
@@ -93,7 +107,7 @@ export function stepName(step: Step): string {
   switch (step.kind) {
     case 'request':
     case 'approval':
-      return `${STEP_KINDS[step.kind].label} by ${step.role}`
+      return step.role ? `${STEP_KINDS[step.kind].label} by ${step.role}` : STEP_KINDS[step.kind].label
     case 'execute':
       return STEP_KINDS[step.kind].label
   }
@@ -108,7 +122,9 @@ export function checkLink(flow: Flow, link: FlowLink): LinkCheck {
   if (!from || !to) return refuse('That step is no longer in the flow.')
   if (from.id === to.id) return refuse("A step can't connect to itself.")
 
-  if (flow.links.some(each => each.from === from.id && each.to === to.id)) return refuse('Those steps are connected already.')
+  if (flow.links.some(each => each.from === from.id && each.to === to.id)) {
+    return refuse('Those steps are connected already.')
+  }
   if (leadsTo(flow, to.id, from.id)) {
     return refuse(`That would make a loop: ${stepName(to)} already leads to ${stepName(from)}.`)
   }

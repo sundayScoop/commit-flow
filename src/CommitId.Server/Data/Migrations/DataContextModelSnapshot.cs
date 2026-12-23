@@ -56,7 +56,7 @@ namespace CommitId.Server.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RoleOwner")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -65,9 +65,6 @@ namespace CommitId.Server.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("RoleOwner", "Action")
-                        .IsUnique();
 
                     b.ToTable("TriggerFlows", (string)null);
                 });

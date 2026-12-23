@@ -1,12 +1,15 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
-import RolesBackLink from '../../roles/RolesBackLink.tsx'
+import TriggerFlowsBackLink from '../TriggerFlowsBackLink.tsx'
+import { roleIn, type Role } from '../../roles/role.ts'
 import { listRolesActingIn } from '../../roles/rolesApi.ts'
 import { useAdminLoad } from '../../shared/useAdminLoad.ts'
 import { requestOf, type TriggerFlow } from '../triggerFlow.ts'
-import type { Flow } from '../flow.ts'
+import type { Flow, FlowProblem } from '../flow.ts'
 import AddStepPanel from './AddStepPanel.tsx'
+import ConnectRolesButton from './ConnectRolesButton.tsx'
 import FlowCanvas from './FlowCanvas.tsx'
+import PendingPanel from './PendingPanel.tsx'
 import SaveTriggerFlowButton from './SaveTriggerFlowButton.tsx'
 import { useFlowEditor } from './useFlowEditor.ts'
 
@@ -30,24 +33,57 @@ export default function TriggerFlowEditorPage(props: TriggerFlowEditorPageProps)
   )
 }
 
+const NO_ROLE_PROBLEM: FlowProblem = { message: 'Connect at least one role first: use Connect Roles, beside Save.' }
+
 // Lays out the heading, Add a step and the diagram.
 function TriggerFlowEditor({ title, initialFlow, triggerFlow }: TriggerFlowEditorPageProps) {
-  const editor = useFlowEditor(initialFlow)
-  // The request can't change here, so neither can the roles that may act on it.
-  const scope = requestOf(initialFlow)?.scope ?? { kind: 'global' }
-  const { state: roles } = useAdminLoad((admin, signal) => listRolesActingIn(admin, scope, signal))
+  // A pending trigger flow is only shown: what's being approved mustn't change.
+  const readOnly = triggerFlow?.pending ?? false
+  const editor = useFlowEditor(initialFlow, readOnly)
+  // Which role the request is for can't change here, so neither can the roles that may act on it.
+  const request = requestOf(initialFlow)
+  const requestScope = request?.scope ?? { kind: 'global' }
+  const { state: roles } = useAdminLoad((admin, signal) => listRolesActingIn(admin, requestScope, signal))
+
+  // A new flow for a role starts connected to it.
+  const [connectedRoles, setConnectedRoles] = useState<readonly Role[]>(() =>
+    (triggerFlow?.triggerRoles ?? (request ? [request] : [])).map(({ role, scope }) => roleIn(role, scope)),
+  )
+  const needsConnecting = connectedRoles.length === 0
+  const problems = needsConnecting ? [NO_ROLE_PROBLEM, ...editor.problems] : editor.problems
+  // Whether Connect Roles is drawing the eye, after Save said a role is needed.
+  const [pointToConnect, setPointToConnect] = useState(false)
 
   return (
     <div className="flow-editor">
       <div className="flow-head">
-        <RolesBackLink />
+        <TriggerFlowsBackLink />
         <div className="flow-heading">
           <h1>{title}</h1>
-          <SaveTriggerFlowButton flow={editor.flow} problems={editor.problems} triggerFlow={triggerFlow} />
+          {!readOnly && (
+            <div className="flow-heading-actions">
+              {/* A flow created for a role has its one role already. */}
+              {!request && (
+                <ConnectRolesButton
+                  connected={connectedRoles}
+                  onChange={setConnectedRoles}
+                  shining={pointToConnect}
+                  onShineEnd={() => setPointToConnect(false)}
+                />
+              )}
+              <SaveTriggerFlowButton
+                flow={editor.flow}
+                triggerRoles={connectedRoles.map(({ name, scope }) => ({ role: name, scope }))}
+                problems={problems}
+                triggerFlow={triggerFlow}
+                onProblemsClosed={() => setPointToConnect(needsConnecting)}
+              />
+            </div>
+          )}
         </div>
       </div>
       <div className="flow-sidebar">
-        <AddStepPanel roles={roles} flow={editor.flow} onAdd={editor.addStep} />
+        {readOnly ? <PendingPanel /> : <AddStepPanel roles={roles} flow={editor.flow} onAdd={editor.addStep} />}
       </div>
       <FlowCanvas editor={editor} />
     </div>

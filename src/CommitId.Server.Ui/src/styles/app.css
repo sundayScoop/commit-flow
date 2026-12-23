@@ -211,6 +211,10 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .btn-secondary { background: var(--tide-white); color: var(--tide-teal-800); border-color: var(--tide-teal-800); }
 .btn-secondary:hover { background: var(--tide-teal-50); }
 
+/* Light teal button: stands out more than the outline one, less than the primary. */
+.btn-tinted { background: var(--tide-teal-100); color: var(--tide-teal-800); border-color: var(--tide-teal-800); }
+.btn-tinted:hover { background: var(--tide-teal-200); }
+
 /* For the button that confirms something destructive, e.g. "Delete user". */
 .btn-danger { background: var(--tide-danger); color: var(--tide-white); border-color: var(--tide-danger); }
 .btn-danger:hover { background: color-mix(in srgb, var(--tide-danger) 85%, black); }
@@ -530,12 +534,8 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* Shares the row while there's room for 320px of it; any narrower and the actions wrap below it. */
 .toolbar > .search-form { flex: 1 1 320px; min-width: 0; margin-bottom: 0; }
 /* Level with the search input. */
-.toolbar > .btn { height: 48px; }
-/* The search bar's repo dropdown (admin/roles/RepoFilterField.tsx), which wraps on a narrow screen. */
-.search-form:has(> .repo-filter) { max-width: calc(640px + 200px + var(--tide-space-3)); flex-wrap: wrap; }
-.search-form:has(> .repo-filter) > .field { flex: 1 1 160px; }
-.search-form > .repo-filter { flex: 0 1 200px; min-width: 160px; display: flex; flex-direction: column; gap: var(--tide-space-2); }
-.repo-filter .message { margin: 0; }
+.toolbar > .btn { height: 48px; gap: var(--tide-space-2); }
+.toolbar > .btn > svg { flex: none; width: 16px; height: 16px; }
 
 /* ---------- Search results (components/SearchResults.tsx, Pager.tsx, LoadingBar.tsx) ---------- */
 /* The loading bar sits over the results' top edge, so nothing moves when it comes and goes. */
@@ -580,7 +580,10 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .table .table-arrow { width: 1%; padding-left: 0; }
 .table-arrow svg { display: block; width: 16px; height: 16px; color: var(--tide-text-muted); transition: color 200ms ease; }
 .row-link:is(:hover, :has(.row-link-target:focus-visible)) .table-arrow svg { color: var(--tide-teal-800); }
-.table tr.row-link .table-actions > *, .table tr.row-link td a:not(.row-link-target) { position: relative; z-index: 1; }
+.table tr.row-link .table-actions > *, .table tr.row-link td :is(a:not(.row-link-target), button) { position: relative; z-index: 1; }
+
+/* A trigger flow's number of roles, with its Connect button (admin/trigger-flows/ConnectedRolesCell.tsx). */
+.connected-roles { display: inline-flex; align-items: center; gap: var(--tide-space-3); }
 
 /* A link to a role's trigger flow (admin/trigger-flows/RoleTriggerFlowCell.tsx): teal when set, orange when not. As
    tall as a line of text, so it doesn't make its row taller. */
@@ -746,12 +749,14 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .modal-close:hover { color: var(--tide-text-strong); background: var(--tide-surface-subtle); }
 .modal .message { margin: 0; }
 /* A search inside a modal: the modal's gap spaces it. */
-.modal .search-form { margin-bottom: 0; }
+.modal .search-form, .modal .toolbar { margin-bottom: 0; }
 /* A table inside a modal keeps its column widths while its rows change. */
 .modal .table { table-layout: fixed; }
 .modal .table .table-actions { width: 10rem; }
 .modal .table td { overflow-wrap: anywhere; }
 .modal .field-row .btn { height: 48px; } /* level with the input */
+/* A form filling a modal, spaced as the modal is. */
+.modal-form { display: flex; flex-direction: column; gap: var(--tide-space-4); }
 /* The modal's buttons, at the bottom right. */
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--tide-space-2); flex-wrap: wrap; }
 .modal-actions .btn { height: 40px; padding: 0 var(--tide-space-6); font-size: var(--tide-text-small); }
@@ -783,7 +788,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   max-height: 100%;
 }
 
-/* The heading, with Save at its right end (SaveTriggerFlowButton.tsx). */
+/* The heading, with Connect Roles and Save at its right end. */
 .flow-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--tide-space-4); }
 /* At the top, not centred, to stay level with other pages' headings. */
 .page .flow-heading h1 { align-self: flex-start; margin: 0; }
@@ -795,7 +800,21 @@ a:hover, a:focus-visible { opacity: 0.8; }
   overflow-wrap: anywhere;
   box-decoration-break: clone;
 }
-.flow-heading > .btn { flex: none; height: 40px; }
+.flow-heading-actions { flex: none; display: flex; gap: var(--tide-space-3); }
+.flow-heading-actions > .btn { height: 40px; gap: var(--tide-space-2); }
+.flow-heading-actions > .btn > svg { flex: none; width: 16px; height: 16px; }
+/* Connect Roles drawing the eye: tinted, with a light band sweeping across it twice. */
+.btn.is-shining { position: relative; overflow: hidden; background: var(--tide-teal-200); }
+.btn.is-shining::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: btn-shine 1.1s ease-in-out 2;
+}
+@keyframes btn-shine { to { transform: translateX(100%); } }
+
 /* What the flow still lacks, listed when Save is pressed too soon (SaveTriggerFlowButton's modal). */
 .flow-problems {
   display: flex;
@@ -929,6 +948,9 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .flow-step .tag { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
 /* A step's sentence, spaced for the tags in its lines. */
 .flow-step-sentence { line-height: 1.7; }
+/* The request's dropdown (RequestActionField.tsx). */
+.flow-step > .field { width: 100%; }
+.flow-step > .field select { height: 40px; padding: 0 var(--tide-space-3); font-size: var(--tide-text-small); }
 
 .flow-step-note { color: var(--tide-text-muted); }
 
@@ -1052,4 +1074,6 @@ button.step-card:hover { background: var(--tide-teal-50); }
   * { transition: none !important; }
   /* No sliding: a steady full-width bar still says "loading". */
   .loading-bar-fill { width: 100%; animation: none; opacity: 0.6; }
+  /* No sweep: the button keeps its tint until it's pressed. */
+  .btn.is-shining::after { animation: none; }
 }

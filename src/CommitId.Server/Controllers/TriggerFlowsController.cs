@@ -31,24 +31,20 @@ public sealed class TriggerFlowsController(
 
     [HttpPost]
     [RequireExchangeApproval(ApprovalRequirement.Basic)]
-    public async Task<ActionResult<AddTriggerFlowResponse>> Add(AddTriggerFlowRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<AddTriggerFlowResponse>> Add(
+        AddTriggerFlowRequest request, CancellationToken cancellationToken)
     {
         // The token's sub claim, which ASP.NET Core renames to NameIdentifier.
         if (User.FindFirstValue(ClaimTypes.NameIdentifier) is not { } userId) return Forbid();
 
-var triggerFlow = await triggerFlows.AddAsync(
-            request.RoleOwner, request.Action, request.Data, userId, cancellationToken);
-        // Before saving, so a trigger flow that can't be sent to TideCloak isn't kept.
+        // TODO: a trigger flow whose policy is invalid, or can't be sent to TideCloak, stays saved as pending.
+        var triggerFlow = await triggerFlows.AddAsync(
+            request.Name, request.Action, request.Data, userId, cancellationToken);
+
         var tidePolicy = CommitIdPolicy.From(asgardService.GetSettings().VendorId, request.Data);
         policyProvider.SetAuthentication(await asgardService.ExchangeContextTokenForApplicationToken());
-
-        
-
-        if (triggerFlow is null) return Conflict();
-
         var changeRequestId = await policyProvider.AddPolicyWithChangeRequest(
-            $"{CommitIdPolicy.PublicIdentifierPrefix}.ID:{triggerFlow.Id}" , 
-            tidePolicy.ToBytes());
+            CommitIdPolicy.PublicIdentifier(triggerFlow.Id), tidePolicy.ToBytes());
 
         return CreatedAtAction(nameof(Get), new { id = triggerFlow.Id }, new AddTriggerFlowResponse(triggerFlow, changeRequestId));
     }
@@ -58,12 +54,16 @@ var triggerFlow = await triggerFlows.AddAsync(
         int id, UpdateTriggerFlowRequest request, CancellationToken cancellationToken)
     {
         var triggerFlow = await triggerFlows.UpdateAsync(id, request.Data, cancellationToken);
-        return triggerFlow is null ? NotFound() : triggerFlow;
+        if (triggerFlow is not null) return triggerFlow;
+
+        return await triggerFlows.GetAsync(id, cancellationToken) is null
+            ? NotFound()
+            : Problem("It is pending, so it can't be changed until it's approved.", statusCode: StatusCodes.Status409Conflict);
     }
 }
 
 // Action is marked required because an enum left out of the JSON would otherwise be read as its first value.
-public sealed record AddTriggerFlowRequest(string RoleOwner, [property: JsonRequired] TriggerFlowAction Action, string Data);
+public sealed record AddTriggerFlowRequest(string Name, [property: JsonRequired] TriggerFlowAction Action, string Data);
 
 /// <summary>The trigger flow added, and the TideCloak change request to approve it; null if it needs no approval.</summary>
 public sealed record AddTriggerFlowResponse(TriggerFlow TriggerFlow, string? ChangeRequestId);

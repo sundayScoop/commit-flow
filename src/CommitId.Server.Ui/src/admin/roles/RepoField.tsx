@@ -1,9 +1,7 @@
-import { useTideCloak } from '@tidecloak/react'
-import { useHttpClient } from '../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import MultiSelectField from '../../components/MultiSelectField.tsx'
-import { usePagedSearch } from '../../hooks/usePagedSearch.ts'
 import { searchRepos } from '../repos/reposApi.ts'
+import { useServerSearch } from '../shared/useServerSearch.ts'
 
 // Most repos the picker offers.
 const REPO_LIMIT = 200
@@ -18,12 +16,7 @@ type RepoFieldProps = {
 
 // Picks the repos a role is in.
 export default function RepoField({ value, onChange, error }: RepoFieldProps) {
-  const server = useHttpClient('')
-  const { isInitializing } = useTideCloak()
-  const repos = usePagedSearch((query, page) => searchRepos(server, query, page), {
-    pageSize: REPO_LIMIT,
-    loadInitially: !isInitializing,
-  })
+  const repos = useServerSearch(searchRepos, { pageSize: REPO_LIMIT })
   const repoNames = repos.shown?.page.items.map(repo => repo.name) ?? []
 
   return (

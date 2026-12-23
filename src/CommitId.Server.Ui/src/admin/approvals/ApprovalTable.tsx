@@ -160,7 +160,7 @@ function ApprovalRow({ approval, actions, inGroup = false }: { approval: Approva
         </td>
         <td>
           <span className="row-title">{actionLabel(changeRequest.actionType)}</span>
-          {approval.kind === 'triggerFlow' && (
+          {approval.kind === 'trigger-flow' && (
             <div><a href={editTriggerFlowHref({ id: approval.triggerFlowId })}>Trigger Flow {approval.triggerFlowId}</a></div>
           )}
           <button

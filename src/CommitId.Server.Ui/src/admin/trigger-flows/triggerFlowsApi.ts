@@ -8,24 +8,35 @@ import {
 } from '../../api/commitid/triggerFlows.ts'
 import { HttpError, type HttpClient } from '../../api/httpClient.ts'
 import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
-import { roleRealmName } from '../roles/role.ts'
 import {
   appliesInRepo,
   compareTriggerFlows,
+  requestActionOf,
   requestOf,
-  requestTakenMessage,
   type NewTriggerFlow,
   type TriggerFlow,
-  type TriggerFlowRequest,
+  type TriggerRole,
 } from './triggerFlow.ts'
-import { findProblems, type TriggerFlowAction, type Flow } from './flow.ts'
+import { findProblems, type Flow, type RequestAction } from './flow.ts'
 
 // Finding and saving trigger flows. The server returns them all, so they are searched and paged here. It keeps the
-// steps and links as JSON, beside the realm role and action of the request.
+// steps, links and connected roles as JSON (FlowData), beside the name and action.
 
-const STORED_ACTIONS: Record<TriggerFlowAction, StoredTriggerFlowAction> = {
+/** What the server keeps as JSON. Must match PolicyFlow in CommitId.Core, which reads it. */
+type FlowData = Flow & { triggerRoles: readonly TriggerRole[] }
+
+const STORED_ACTIONS: Record<RequestAction, StoredTriggerFlowAction> = {
+  both: 'Both',
   'sign-commit': 'GitCommit',
   'sign-release-tag': 'ReleaseTag',
+}
+
+/** Searches every trigger flow, by name. */
+export async function searchTriggerFlows(server: HttpClient, query: string, page: PageRequest): Promise<Page<TriggerFlow>> {
+  const needle = query.toLowerCase()
+  const matches = (await listTriggerFlows(server, page.signal))
+    .filter(({ name }) => name.toLowerCase().includes(needle))
+  return pageOf(matches, page)
 }
 
 /** Searches the trigger flows that apply in a repo, by role name. */
@@ -40,14 +51,6 @@ export async function searchRepoTriggerFlows(
     .filter(triggerFlow => appliesInRepo(triggerFlow, repoName))
     .filter(triggerFlow => requestOf(triggerFlow.flow)?.role.toLowerCase().includes(needle))
   return pageOf(matches, page)
-}
-
-/** Thrown when a request has a trigger flow already. */
-export class RequestTakenError extends Error {
-  constructor(request: TriggerFlowRequest) {
-    super(requestTakenMessage(request))
-    this.name = 'RequestTakenError'
-  }
 }
 
 /** Every trigger flow, in compareTriggerFlows' order. */
@@ -69,29 +72,30 @@ export async function getTriggerFlow(server: HttpClient, id: string, signal?: Ab
 /** How saving a trigger flow went: the id of the change request to approve it, or null if there is none. */
 export type TriggerFlowSaved = { changeRequestId: string | null }
 
-/** Creates a trigger flow, if its flow is complete and its request has none yet. */
-export async function createTriggerFlow(server: HttpClient, { flow }: NewTriggerFlow): Promise<TriggerFlowSaved> {
+/** Creates a trigger flow, if its flow is complete. */
+export async function createTriggerFlow(
+  server: HttpClient,
+  { name, flow, triggerRoles }: NewTriggerFlow,
+): Promise<TriggerFlowSaved> {
   checkComplete(flow)
-  const request = requestOf(flow)
-  if (!request) throw new Error('A trigger flow needs a request.')
+  const action = requestActionOf(flow)
+  if (!action) throw new Error('A trigger flow needs a request.')
 
-  try {
-    const { changeRequestId } = await addTriggerFlow(server, {
-      roleOwner: roleRealmName(request.role, request.scope),
-      action: STORED_ACTIONS[request.action],
-      data: JSON.stringify(flow),
-    })
-    return { changeRequestId }
-  } catch (error) {
-    if (error instanceof HttpError && error.status === 409) throw new RequestTakenError(request)
-    throw error
-  }
+  const { changeRequestId } = await addTriggerFlow(server, {
+    name,
+    action: STORED_ACTIONS[action],
+    data: flowData(flow, triggerRoles),
+  })
+  return { changeRequestId }
 }
 
-/** Saves a trigger flow's changed diagram, if it's complete. Its request must stay the same: the trigger flow is for it. */
-export async function updateTriggerFlow(server: HttpClient, { id, flow }: Pick<TriggerFlow, 'id' | 'flow'>): Promise<TriggerFlowSaved> {
+/** Saves a trigger flow's changed diagram and roles, if its flow is complete. The server's name and action don't change. */
+export async function updateTriggerFlow(
+  server: HttpClient,
+  { id, flow, triggerRoles }: Pick<TriggerFlow, 'id' | 'flow' | 'triggerRoles'>,
+): Promise<TriggerFlowSaved> {
   checkComplete(flow)
-  await putTriggerFlowData(server, id, JSON.stringify(flow))
+  await putTriggerFlowData(server, id, flowData(flow, triggerRoles))
   return { changeRequestId: null }
 }
 
@@ -100,6 +104,11 @@ function checkComplete(flow: Flow) {
   if (incomplete) throw new Error(incomplete)
 }
 
-function triggerFlowFrom({ id, data, status }: StoredTriggerFlow): TriggerFlow {
-  return { id, flow: JSON.parse(data) as Flow, pending: status === 'Pending' }
+function triggerFlowFrom({ id, name, data, status }: StoredTriggerFlow): TriggerFlow {
+  const { triggerRoles, ...flow } = JSON.parse(data) as FlowData
+  return { id, name, flow, triggerRoles, pending: status === 'Pending' }
+}
+
+function flowData(flow: Flow, triggerRoles: readonly TriggerRole[]): string {
+  return JSON.stringify({ ...flow, triggerRoles } satisfies FlowData)
 }

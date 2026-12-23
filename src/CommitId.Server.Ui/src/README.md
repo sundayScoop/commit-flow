@@ -10,8 +10,8 @@ Each layer depends only on the layers above it in this list.
 | `routing/` | Matching the URL to a page (`Router.tsx`, `route.ts`) and `href()` for links. | Generic: the pages are listed in `routes.tsx`, and `App.tsx` hands the router the side menu. `href()` reads only the type of `routes.tsx`, to check links. |
 | `layout/` | The frame around signed-in pages: the side menu (`SiteLayout.tsx`) and its links (`navigation.ts`). A link can carry a badge: they are wired in `App.tsx` (`MENU_BADGES`), so the menu stays free of features. | |
 | `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
-| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad`, `useAdminAction`, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
-| `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Roles (`roles/RolesPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
+| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad` and `useAdminAction` for TideCloak, `useServerSearch` and `useServerLoad` for CommitId.Server, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
+| `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Trigger Flows (`trigger-flows/TriggerFlowsPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
 | `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Trigger Flows tabs are the lists from `roles/` and `trigger-flows/`; a tab only this page has would get a folder here. | Same as above. |
 | `admin/roles/` | Roles, within one repo or global: see [Roles](#roles). | Same as above. `role.ts` owns every role name: building, reading and labelling them. |
 | `admin/trigger-flows/` | Trigger Flows, and the editor they are drawn in: see [Trigger Flows](#trigger-flows). | Same as above. Only `create/` knows React Flow. |
@@ -28,22 +28,30 @@ realm roles share a GUID, kept at the end of their descriptions (`<<GUID>>`); a 
 | `role.ts` | What a role is: its realm role names, its GUID, and `groupRoles`, which puts one role's realm roles together. |
 | `rolesApi.ts` | Finding, creating and deleting roles. |
 | `roleHrefs.ts` | The pages' URLs. `?repo=` names the Roles tab Add Role was opened from. |
-| `RoleList.tsx` | The list of roles, on the Roles page (`RolesPage.tsx`: every role, one row each, opening Edit Role) and on a repo's Manage Access Roles tab (`RepoRoleList.tsx`: the repo's own). |
+| `RepoRoleList.tsx` | A repo's Manage Access Roles tab: its own roles, with their trigger flows. |
+| `RoleSearch.tsx` | Finds roles in a modal, with a button for each: used by Manage Roles on the Users page and by Connect Roles. |
 | `AddRolePage.tsx`, `newRole.ts` | The Add Role page, and its rules. |
 | `EditRolePage.tsx`, `editRole.ts` | The Edit Role page, which changes the repos a role is in or deletes it, and its rules. |
 | `RoleWritesMessage.tsx` | How creating or deleting roles went. |
-| `RolesBackLink.tsx` | The link back to a list of roles, above the heading of the role and trigger flow pages. |
+| `RolesBackLink.tsx` | The link back to a repo's Roles tab or the Users page, above the heading of the role pages. |
 | `roleColumns.ts` | Columns for tables of roles, here and in the Users page's Manage Roles modal. |
 
 ## Trigger Flows
 
 A trigger flow says what has to happen before an action (signing a git commit or a release tag) is carried
-out. It is made of steps, and is known by the request it starts with: a role, in one repo or global, asking for an
-action. There is one trigger flow per request at most, so a trigger flow has no name.
+out. It has a name, given when it is first saved, a flow made of steps, and the roles connected to it. The server keeps
+the flow and the roles as one JSON document (`FlowData` in `triggerFlowsApi.ts`), which `PolicyFlow.cs` in CommitId.Core
+reads to make the Tide policy: change the two together.
 
-A trigger flow is created for a role in one place, from Create Trigger Flow beside it in a table of roles. There is no
-page of every trigger flow: a role's are managed from the Roles page, and those that apply in a repo are on its Manage
-Access Trigger Flows tab.
+There are two ways to create one:
+
+- **For a role**, from Create Trigger Flow beside it in a table of roles. The role is in the request step, and is the
+  one role connected.
+- **With no role yet**, from Create Flow on the Trigger Flows page. Roles are connected with Connect Roles, and are only
+  in `triggerRoles`, not in the request step.
+
+The Trigger Flows page lists every one. The tables of roles and a repo's Trigger Flows tab go by the request step, so
+they show only those created for a role.
 
 | File in `admin/trigger-flows/` | What it does |
 | --- | --- |
@@ -54,6 +62,8 @@ Access Trigger Flows tab.
 | `triggerFlowHrefs.ts` | The pages' URLs. |
 | `RoleTriggerFlowCell.tsx`, `roleTriggerFlowColumns.tsx` | A role's trigger flows, in a table of roles. |
 | `RoleTriggerFlowsSection.tsx` | A role's trigger flows, on its Edit Role page. |
+| `TriggerFlowsPage.tsx`, `ConnectedRolesCell.tsx` | The Trigger Flows page: every trigger flow, and the roles each is connected to. |
+| `TriggerFlowsBackLink.tsx` | The link back to it, above the heading of the trigger flow pages. |
 | `TriggerFlowList.tsx` | A repo's Trigger Flows tab. |
 | `create/CreateTriggerFlowPage.tsx`, `edit/EditTriggerFlowPage.tsx` | The two pages. Each works out the flow to start with, and shows it in `create/TriggerFlowEditorPage.tsx`. |
 
@@ -61,15 +71,18 @@ The editor, in `admin/trigger-flows/create/`, draws the flow with React Flow (`@
 
 | File | What it does |
 | --- | --- |
-| `TriggerFlowEditorPage.tsx` | Puts the parts together: the heading with Save, Add a step, and the diagram. |
+| `TriggerFlowEditorPage.tsx` | Puts the parts together: the heading with Connect Roles and Save, Add a step, and the diagram. |
 | `useFlowEditor.ts` | The state of the flow being drawn. |
 | `flowGraph.ts` | Turns the domain flow into React Flow's nodes and edges, and back; places the steps. |
 | `FlowCanvas.tsx`, `StepNode.tsx` | The diagram, and one step in it. |
+| `RequestActionField.tsx` | The request step's dropdown of actions, while it has no role connected. |
 | `FlowContextMenu.tsx` | The right-click menu of a step or an arrow. |
 | `AddStepPanel.tsx` | Add a step: the buttons (`StepKindPicker.tsx`), or the form of a step made by a role (`RoleStepForm.tsx`). |
+| `PendingPanel.tsx` | Shown instead of Add a step for a pending trigger flow, which can't be changed. |
 | `newStep.ts`, `stepOptions.ts` | Which kinds of step can be added next, and how the buttons group and describe them. |
 | `StepMark.tsx`, `StepSummary.tsx` | A kind of step's icon and card, the same wherever the kind is shown. |
-| `SaveTriggerFlowButton.tsx` | Save, and what stops the flow being saved. |
+| `ConnectRolesButton.tsx` | Connect Roles, and its modal. |
+| `SaveTriggerFlowButton.tsx`, `NameTriggerFlowModal.tsx` | Save, which asks for a new trigger flow's name, and what stops the flow being saved. |
 
 ## Recipes
 
@@ -96,10 +109,9 @@ A placeholder page: `render: () => <ComingSoonPage title="Reports" />`.
 
 ### A new tab
 
-Git Repos, Users, Approvals and Roles are pages of their own, listed in `routes.tsx` and the side menu.
+Git Repos, Users, Approvals and Trigger Flows are pages of their own, listed in `routes.tsx` and the side menu.
 Manage Access is the tabbed page: add a tab to `TABS` in `ManageAccessPage.tsx`; it is given `{ repoName }`.
-When a page shows the same thing, put it in one component that both use, in that feature's folder: Roles is
-a tab there as well as a page (`roles/RoleList.tsx`).
+When a page shows the same thing, put it in one component that both use, in that feature's folder.
 
 The tab, its heading and its URL (`/admin-dashboard/manage-access/<repo>#<id>`) come for free
 (`components/SectionTabs.tsx`). A `Badge` (e.g. a count) shows on the tab. For a new tabbed page, use
@@ -112,6 +124,7 @@ or `href(...) + '#id'`. On the page itself it switches tab in place.
 
 ```tsx
 const users = useAdminSearch(searchUsers)          // any (admin, query, page) => Promise<Page<T>>
+// or, from CommitId.Server: useServerSearch(searchTriggerFlows)
 <SearchBar label="Search users" onSearch={users.search} busy={users.loading} />
 <SearchResults search={users} empty={...} action="list users" forbidden={missingRoleMessage('view users', 'view-users')}>
   {items => <DataTable rows={items} rowKey={r => r.id} columns={COLUMNS} actions={row => ...} />}
@@ -154,7 +167,8 @@ its `SubmitButton` and a message saying how it went (`WriteOutcomeMessage` for a
 ### Calling a server
 
 Always go through the shared client: `useTideCloakAdmin()` for TideCloak's admin API (or `useAdminSearch` /
-`useAdminAction`, which pass it in), and `useHttpClient('')` for CommitId.Server. Never call `fetch` directly.
+`useAdminAction`, which pass it in), and `useHttpClient('')` for CommitId.Server (or `useServerSearch` /
+`useServerLoad`). Never call `fetch` directly.
 Access tokens are DPoP-bound, and only TideCloak's `fetch`, which the client wraps, can send them; see the top of
 `api/httpClient.ts` for why.
 

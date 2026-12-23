@@ -31,7 +31,8 @@ const DELETE_KEYS = ['Backspace', 'Delete']
 // Hides the "React Flow" link. The licence allows it, though React Flow asks that only Pro subscribers do.
 const PRO_OPTIONS: ProOptions = { hideAttribution: true }
 
-// The diagram of a trigger flow. Links the rules refuse can't be drawn, and it says why.
+// The diagram of a trigger flow. Links the rules refuse can't be drawn, and it says why. A read-only one can only be
+// moved around and zoomed.
 export default function FlowCanvas({ editor }: { editor: FlowEditor }) {
   const edges = useMemo(
     () => editor.edges.map(edge => (edge.selected ? { ...edge, markerEnd: SELECTED_MARKER } : edge)),
@@ -67,9 +68,12 @@ export default function FlowCanvas({ editor }: { editor: FlowEditor }) {
           isValidConnection={editor.isValidConnection}
           onConnect={editor.onConnect}
           onConnectEnd={editor.onConnectEnd}
-          onNodeContextMenu={openStepMenu}
-          onEdgeContextMenu={openLinkMenu}
-          deleteKeyCode={DELETE_KEYS}
+          onNodeContextMenu={editor.readOnly ? undefined : openStepMenu}
+          onEdgeContextMenu={editor.readOnly ? undefined : openLinkMenu}
+          deleteKeyCode={editor.readOnly ? null : DELETE_KEYS}
+          nodesDraggable={!editor.readOnly}
+          nodesConnectable={!editor.readOnly}
+          elementsSelectable={!editor.readOnly}
           // The app is light only; React Flow would otherwise follow the system's dark mode.
           forceColorMode="light"
           maxZoom={1.5}
@@ -83,7 +87,7 @@ export default function FlowCanvas({ editor }: { editor: FlowEditor }) {
         >
           <Background gap={20} />
           <Controls showInteractive={false}>
-            <DeleteStepButton nodes={editor.nodes} />
+            {!editor.readOnly && <DeleteStepButton nodes={editor.nodes} />}
           </Controls>
         </ReactFlow>
       </div>

@@ -2,6 +2,7 @@ import ApprovalsPage from './admin/approvals/ApprovalsPage.tsx'
 import ManageAccessPage from './admin/manage-access/ManageAccessPage.tsx'
 import CreateTriggerFlowPage from './admin/trigger-flows/create/CreateTriggerFlowPage.tsx'
 import EditTriggerFlowPage from './admin/trigger-flows/edit/EditTriggerFlowPage.tsx'
+import TriggerFlowsPage from './admin/trigger-flows/TriggerFlowsPage.tsx'
 import { requestFromQuery } from './admin/trigger-flows/triggerFlowHrefs.ts'
 import AddRepoPage from './admin/repos/AddRepoPage.tsx'
 import GitReposPage from './admin/repos/GitReposPage.tsx'
@@ -9,7 +10,6 @@ import { repoNameFromQuery } from './admin/repos/repoHrefs.ts'
 import AddRolePage from './admin/roles/AddRolePage.tsx'
 import EditRolePage from './admin/roles/EditRolePage.tsx'
 import { openedFromRepo } from './admin/roles/roleHrefs.ts'
-import RolesPage from './admin/roles/RolesPage.tsx'
 import AddUserPage from './admin/users/AddUserPage.tsx'
 import UsersPage from './admin/users/UsersPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
@@ -36,7 +36,6 @@ export const ROUTES = [
   route({ path: '/admin-dashboard/users', render: () => <UsersPage /> }),
   route({ path: '/admin-dashboard/users/new', render: () => <AddUserPage /> }),
   route({ path: '/admin-dashboard/approvals', render: () => <ApprovalsPage /> }),
-  route({ path: '/admin-dashboard/roles', render: () => <RolesPage /> }),
   // ?repo=<name>: the repo it was opened from.
   route({ path: '/admin-dashboard/roles/new', render: (_, query) => <AddRolePage fromRepo={openedFromRepo(query)} /> }),
   route({
@@ -47,7 +46,9 @@ export const ROUTES = [
     path: '/admin-dashboard/roles/global/:name',
     render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
-  // ?role=<name>&repo=<name>&action=<action>: the request the trigger flow is for. No repo means a global role.
+  route({ path: '/admin-dashboard/trigger-flows', render: () => <TriggerFlowsPage /> }),
+  // ?role=<name>&repo=<name>&action=<action>: the request the trigger flow starts with, if any. No repo means
+  // a global role.
   route({
     path: '/admin-dashboard/trigger-flows/new',
     render: (_, query) => <CreateTriggerFlowPage request={requestFromQuery(query)} />,

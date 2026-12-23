@@ -6,7 +6,6 @@ namespace CommitId.Core;
 
 public class CommitIdPolicy : Policy
 {
-    public const string PublicIdentifierPrefix = "sundayScoop/CommitIdPolicy";
     public const int CommitIdPolicyVersion = 1;
 
     // TODO: the real contract and model ids.
@@ -30,24 +29,29 @@ public class CommitIdPolicy : Policy
     {
     }
 
-    /// <summary>The policy for a flow, from the JSON the UI saves (Flow in flow.ts).</summary>
-    public static CommitIdPolicy From(string vendorId, string reactFlowData)
+    /// <summary>
+    /// What TideCloak knows a trigger flow's policy by. The Approvals page reads the id back out of it
+    /// (TRIGGER_FLOW_IDENTIFIER in approval.ts).
+    /// </summary>
+    public static string PublicIdentifier(int triggerFlowId) => $"sundayScoop/CommitIdPolicy.ID:{triggerFlowId}";
+
+    /// <summary>The policy for a trigger flow, from the JSON the UI saves (FlowData in triggerFlowsApi.ts).</summary>
+    public static CommitIdPolicy From(string vendorId, string flowJson)
     {
-        var flow = PolicyFlow.Parse(reactFlowData);
+        var flow = PolicyFlow.Parse(flowJson);
         var request = flow.Steps.OfType<RequestStep>().Single();
-        var requester = request.Scope.RealmRole(request.Role);
         var (approvalParams, approvalTree) = flow.EncodeApprovals();
 
         var policyParams = new SortedDictionary<string, object>
         {
             ["v"] = CommitIdPolicyVersion,
             ["action"] = (int)request.Action,
-            ["req_r"] = requester,
-            ["ex_r"] = requester, // Version 1 quirk: the executor role is always the requester role. One day another user might request on their behalf.
             ["t"] = approvalTree,
-            ["flowhash"] = SHA256.HashData(reactFlowData.FromUTF8ToByteArray()),
+            ["flowhash"] = SHA256.HashData(flowJson.FromUTF8ToByteArray()),
         };
         foreach (var (name, value) in approvalParams) policyParams.Add(name, value);
+        // tr.1, tr.2, ...: the roles that can start the flow.
+        foreach (var (index, role) in flow.TriggerRealmRoles().Index()) policyParams.Add($"tr.{index + 1}", role);
 
         return new CommitIdPolicy(vendorId, new PolicyParameters(policyParams));
     }

@@ -6,34 +6,59 @@ import Modal from '../../../components/Modal.tsx'
 import { useAction } from '../../../hooks/useAction.ts'
 import { href } from '../../../routing/href.ts'
 import { createTriggerFlow, updateTriggerFlow } from '../triggerFlowsApi.ts'
-import type { TriggerFlow } from '../triggerFlow.ts'
+import type { NewTriggerFlow, TriggerFlow, TriggerRole } from '../triggerFlow.ts'
 import type { FlowProblem, Flow } from '../flow.ts'
+import NameTriggerFlowModal from './NameTriggerFlowModal.tsx'
 
 type SaveTriggerFlowButtonProps = {
   /** The flow drawn, saved as the trigger flow's. */
   flow: Flow
+  /** The roles connected, saved with it. */
+  triggerRoles: readonly TriggerRole[]
   /** What still stops it being a complete trigger flow (findProblems); empty when it can be saved. */
   problems: readonly FlowProblem[]
   /** The trigger flow being edited, saved over; none to create one. */
   triggerFlow?: TriggerFlow
+  /** The admin closed the modal listing the problems. */
+  onProblemsClosed: () => void
 }
 
-// Saves the flow, shows its change request's id if it has one, then goes to the Roles page. If it can't be saved, a
-// modal says why.
-export default function SaveTriggerFlowButton({ flow, problems, triggerFlow }: SaveTriggerFlowButtonProps) {
+// Saves the flow, asking for a name if it's new, shows its change request's id if it has one, then goes to the Trigger
+// Flows page. If it can't be saved, a modal says why.
+export default function SaveTriggerFlowButton({
+  flow,
+  triggerRoles,
+  problems,
+  triggerFlow,
+  onProblemsClosed,
+}: SaveTriggerFlowButtonProps) {
   const [showProblems, setShowProblems] = useState(false)
+  const [askingName, setAskingName] = useState(false)
+  // Kept here, so it's still filled in if saving fails and is tried again.
+  const [name, setName] = useState(triggerFlow?.name ?? '')
   const server = useHttpClient('')
   const save = useAction(
-    (saving: Flow) =>
-      triggerFlow ? updateTriggerFlow(server, { id: triggerFlow.id, flow: saving }) : createTriggerFlow(server, { flow: saving }),
-    { onDone: ({ changeRequestId }) => { if (!changeRequestId) goToRoles() } },
+    (saving: NewTriggerFlow) =>
+      triggerFlow ? updateTriggerFlow(server, { ...saving, id: triggerFlow.id }) : createTriggerFlow(server, saving),
+    { onDone: ({ changeRequestId }) => { if (!changeRequestId) goToTriggerFlows() } },
   )
 
   const changeRequestId = save.state.status === 'done' ? save.state.result.changeRequestId : null
 
   function click() {
     if (problems.length > 0) setShowProblems(true)
-    else void save.run(flow)
+    else if (triggerFlow) void save.run({ name, flow, triggerRoles })
+    else setAskingName(true)
+  }
+
+  function saveAs(newName: string) {
+    setName(newName)
+    void save.run({ name: newName, flow, triggerRoles })
+  }
+
+  function closeProblems() {
+    setShowProblems(false)
+    onProblemsClosed()
   }
 
   return (
@@ -41,9 +66,10 @@ export default function SaveTriggerFlowButton({ flow, problems, triggerFlow }: S
       <button className="btn btn-primary" type="button" aria-disabled={save.running} onClick={click}>
         {save.running ? 'Saving...' : 'Save'}
       </button>
-      {showProblems && <FlowProblemsModal problems={problems} onClose={() => setShowProblems(false)} />}
+      {showProblems && <FlowProblemsModal problems={problems} onClose={closeProblems} />}
+      {askingName && <NameTriggerFlowModal initialName={name} onSave={saveAs} onClose={() => setAskingName(false)} />}
       {changeRequestId && (
-        <Modal title="Trigger flow saved" onClose={goToRoles}>
+        <Modal title="Trigger flow saved" onClose={goToTriggerFlows}>
           <p className="message">It needs approval. Change request ID: <span className="tag">{changeRequestId}</span></p>
           <OkButton />
         </Modal>
@@ -62,8 +88,8 @@ export default function SaveTriggerFlowButton({ flow, problems, triggerFlow }: S
   )
 }
 
-function goToRoles() {
-  window.location.assign(href('/admin-dashboard/roles'))
+function goToTriggerFlows() {
+  window.location.assign(href('/admin-dashboard/trigger-flows'))
 }
 
 // Lists what the flow still needs before it can be saved.

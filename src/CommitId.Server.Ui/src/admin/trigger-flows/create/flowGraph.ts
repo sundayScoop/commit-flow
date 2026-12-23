@@ -3,7 +3,7 @@ import { stepName, type FlowLink, type Flow, type Step, type StepKind } from '..
 
 // Converts a flow to React Flow's nodes and edges, and back, and decides where steps go.
 
-export type FlowNode = Node<{ step: Step }, 'step'>
+export type FlowNode = Node<{ step: Step; readOnly: boolean }, 'step'>
 
 /** The flow the diagram shows, as the rules check it and a trigger flow saves it. */
 export function toFlow(nodes: readonly FlowNode[], edges: readonly Edge[]): Flow {
@@ -39,9 +39,9 @@ const ROW_GAP = 32
 
 /**
  * Draws a flow. Steps go where they were saved; those with no position go left to right in columns, with parallel steps
- * stacked in one column. The request can't be deleted: the trigger flow is for it.
+ * stacked in one column. The request can't be deleted: every flow starts with one. In a read-only one, no step changes.
  */
-export function flowGraph(flow: Flow): { nodes: FlowNode[]; edges: Edge[] } {
+export function flowGraph(flow: Flow, readOnly: boolean): { nodes: FlowNode[]; edges: Edge[] } {
   const columnOf = columnsOf(flow)
   const nodes: FlowNode[] = []
   let x = 0
@@ -51,7 +51,7 @@ export function flowGraph(flow: Flow): { nodes: FlowNode[]; edges: Edge[] } {
     // Every column is centred on the same line.
     let y = -(sizes.reduce((sum, size) => sum + size.height, 0) + ROW_GAP * (steps.length - 1)) / 2
     steps.forEach((step, index) => {
-      const node = stepNode(step.id, step, step.position ?? { x, y })
+      const node = stepNode(step.id, step, step.position ?? { x, y }, readOnly)
       nodes.push(step.kind === 'request' ? { ...node, deletable: false } : node)
       y += sizes[index].height + ROW_GAP
     })
@@ -69,7 +69,7 @@ export function withNewStep(nodes: readonly FlowNode[], id: string, step: Step):
   const last = nodes.reduce((a, b) => (rightOf(b) > rightOf(a) ? b : a))
   const x = execute ? execute.position.x : rightOf(last) + COLUMN_GAP
   const { width, height } = STEP_SIZES[step.kind]
-  const added = stepNode(id, step, { x, y: middleOf(execute ?? last) - height / 2 })
+  const added = stepNode(id, step, { x, y: middleOf(execute ?? last) - height / 2 }, false)
 
   return [
     ...nodes.map(node => ({
@@ -81,13 +81,13 @@ export function withNewStep(nodes: readonly FlowNode[], id: string, step: Step):
   ]
 }
 
-function stepNode(id: string, step: Step, position: XYPosition): FlowNode {
+function stepNode(id: string, step: Step, position: XYPosition, readOnly: boolean): FlowNode {
   return {
     id,
     type: 'step',
     position,
     initialHeight: STEP_SIZES[step.kind].height,
-    data: { step },
+    data: { step, readOnly },
     ariaLabel: stepName(step),
   }
 }

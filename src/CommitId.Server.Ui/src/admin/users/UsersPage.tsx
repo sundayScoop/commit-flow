@@ -1,6 +1,7 @@
 import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { useSignedInUserId } from '../../api/tidecloak/useSignedInUserId.ts'
 import { searchUsers } from '../../api/tidecloak/users.ts'
+import LineIcon from '../../components/LineIcon.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
 import { href } from '../../routing/href.ts'
@@ -33,7 +34,10 @@ export default function UsersPage() {
 
       <div className="toolbar">
         <SearchBar label="Search users" placeholder="Name, username or email" onSearch={users.search} busy={users.loading} />
-        <a className="btn btn-secondary" href={href('/admin-dashboard/users/new')}>Add User</a>
+        <a className="btn btn-secondary" href={href('/admin-dashboard/users/new')}>
+          <LineIcon name="plus" />
+          Create User
+        </a>
       </div>
 
       <SearchResults

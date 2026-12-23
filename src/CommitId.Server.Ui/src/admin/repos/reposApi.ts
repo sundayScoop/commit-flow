@@ -11,8 +11,8 @@ export async function searchRepos(server: HttpClient, query: string, page: PageR
   return pageOf(startingWith(await listRepos(server, page.signal), query), page)
 }
 
-/** Every repository, by name: for picking one, e.g. the Roles page's repo filter. */
-export async function listRepos(server: HttpClient, signal?: AbortSignal): Promise<Repo[]> {
+// Every repository, by name.
+async function listRepos(server: HttpClient, signal?: AbortSignal): Promise<Repo[]> {
   return (await getRepos(server, signal)).sort((a, b) => a.name.localeCompare(b.name))
 }
 

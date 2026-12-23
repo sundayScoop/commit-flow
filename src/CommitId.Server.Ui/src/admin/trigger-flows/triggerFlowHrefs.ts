@@ -10,11 +10,13 @@ const ROLE_PARAM = 'role'
 const REPO_PARAM = 'repo'
 const ACTION_PARAM = 'action'
 
-/** The URL of the Create Trigger Flow page for `request`: its flow starts with it. */
-export function newTriggerFlowHref(request: TriggerFlowRequest): string {
+/** The URL of the Create Trigger Flow page. Its flow starts with `request`, if given. */
+export function newTriggerFlowHref(request?: TriggerFlowRequest): string {
+  const page = href('/admin-dashboard/trigger-flows/new')
+  if (!request) return page
   const query = new URLSearchParams({ [ROLE_PARAM]: request.role, [ACTION_PARAM]: request.action })
   if (request.scope.kind === 'repo') query.set(REPO_PARAM, request.scope.repoName)
-  return `${href('/admin-dashboard/trigger-flows/new')}?${query}`
+  return `${page}?${query}`
 }
 
 /** The URL of a trigger flow's Edit Trigger Flow page. */

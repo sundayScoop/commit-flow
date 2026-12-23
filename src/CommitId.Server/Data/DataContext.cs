@@ -24,7 +24,6 @@ public sealed class DataContext(DbContextOptions<DataContext> options) : DbConte
         modelBuilder.Entity<TriggerFlow>(triggerFlow =>
         {
             triggerFlow.ToTable("TriggerFlows");
-            triggerFlow.HasIndex(p => new { p.RoleOwner, p.Action }).IsUnique();
             triggerFlow.Property(p => p.Action).HasConversion<string>();
             triggerFlow.Property(p => p.Status).HasConversion<string>();
         });

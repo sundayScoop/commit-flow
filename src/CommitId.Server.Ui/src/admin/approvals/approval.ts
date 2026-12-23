@@ -57,7 +57,7 @@ export type UserAccountApproval = {
 
 /** A trigger flow to be signed, so it can be used. */
 export type TriggerFlowApproval = {
-  kind: 'triggerFlow'
+  kind: 'trigger-flow'
   changeRequest: ChangeRequest
   /** The trigger flow's id in the app. */
   triggerFlowId: number
@@ -92,8 +92,7 @@ const ROLE_ENTITY_TYPES: ReadonlySet<string> = new Set(['ROLE', 'USER'])
 // Creating and deleting user accounts. DELETE_USER is a guess at the name.
 const USER_ACCOUNT_ACTIONS: ReadonlySet<string> = new Set(['CREATE_USER', 'DELETE_USER'])
 
-// What TideCloak knows a trigger flow by. The server names them: TriggerFlowsController.Add,
-// CommitIdPolicy.PublicIdentifierPrefix.
+// What TideCloak knows a trigger flow by. Must match CommitIdPolicy.PublicIdentifier in CommitId.Core.
 const TRIGGER_FLOW_IDENTIFIER = /^sundayScoop\/CommitIdPolicy\.ID:(\d+)$/
 
 /** The request as the page shows it, or null when the page leaves it out. */
@@ -149,7 +148,7 @@ function toRoleApproval(changeRequest: ChangeRequest, known: KnownRoles): RoleAp
 // Goes by the identifier alone, as TideCloak doesn't document the entity type or action of a trigger flow's request.
 function toTriggerFlowApproval(changeRequest: ChangeRequest): TriggerFlowApproval | null {
   const id = valuesIn(changeRequest).map(value => TRIGGER_FLOW_IDENTIFIER.exec(value)?.[1]).find(found => found !== undefined)
-  return id === undefined ? null : { kind: 'triggerFlow', changeRequest, triggerFlowId: Number(id) }
+  return id === undefined ? null : { kind: 'trigger-flow', changeRequest, triggerFlowId: Number(id) }
 }
 
 // The role a request creates, or null if it isn't one of the app's.

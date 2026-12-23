@@ -30,7 +30,7 @@ namespace CommitId.Server.Data.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    RoleOwner = table.Column<string>(type: "TEXT", nullable: false),
+                    Name = table.Column<string>(type: "TEXT", nullable: false),
                     Action = table.Column<string>(type: "TEXT", nullable: false),
                     Data = table.Column<string>(type: "TEXT", nullable: false),
                     Status = table.Column<string>(type: "TEXT", nullable: false),
@@ -45,12 +45,6 @@ namespace CommitId.Server.Data.Migrations
                 name: "IX_repos_Name",
                 table: "repos",
                 column: "Name",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_TriggerFlows_RoleOwner_Action",
-                table: "TriggerFlows",
-                columns: new[] { "RoleOwner", "Action" },
                 unique: true);
         }
 

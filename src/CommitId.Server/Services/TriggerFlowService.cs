@@ -14,9 +14,9 @@ public sealed class TriggerFlowService(DataContext db)
     public Task<TriggerFlow?> GetAsync(int id, CancellationToken cancellationToken = default) =>
         db.TriggerFlows.AsNoTracking().FirstOrDefaultAsync(triggerFlow => triggerFlow.Id == id, cancellationToken);
 
-    /// <summary>Adds a trigger flow, pending, and returns it, or null if the role has one for that action already.</summary>
-    public async Task<TriggerFlow?> AddAsync(
-        string roleOwner,
+    /// <summary>Adds a trigger flow, pending, and returns it.</summary>
+    public async Task<TriggerFlow> AddAsync(
+        string name,
         TriggerFlowAction action,
         string data,
         string addedBy,
@@ -24,30 +24,25 @@ public sealed class TriggerFlowService(DataContext db)
     {
         var triggerFlow = new TriggerFlow
         {
-            RoleOwner = roleOwner,
+            Name = name,
             Action = action,
             Data = data,
             Status = TriggerFlowStatus.Pending,
             AddedBy = addedBy,
         };
         db.TriggerFlows.Add(triggerFlow);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
-        {
-            return null;
-        }
-
+        await db.SaveChangesAsync(cancellationToken);
         return triggerFlow;
     }
 
-    /// <summary>Replaces a trigger flow's data, which makes it pending. Returns it, or null if there is none.</summary>
+    /// <summary>
+    /// Replaces a ready trigger flow's data, which makes it pending. Returns it, or null if there is none or it's pending
+    /// already.
+    /// </summary>
     public async Task<TriggerFlow?> UpdateAsync(int id, string data, CancellationToken cancellationToken = default)
     {
         var triggerFlow = await db.TriggerFlows.FirstOrDefaultAsync(triggerFlow => triggerFlow.Id == id, cancellationToken);
-        if (triggerFlow is null) return null;
+        if (triggerFlow is not { Status: TriggerFlowStatus.Ready }) return null;
 
         triggerFlow.Data = data;
         triggerFlow.Status = TriggerFlowStatus.Pending;

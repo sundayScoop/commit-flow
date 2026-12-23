@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CommitId.Server.Data.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261223080425_Init")]
+    [Migration("20261223104139_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -59,7 +59,7 @@ namespace CommitId.Server.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RoleOwner")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -68,9 +68,6 @@ namespace CommitId.Server.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("RoleOwner", "Action")
-                        .IsUnique();
 
                     b.ToTable("TriggerFlows", (string)null);
                 });

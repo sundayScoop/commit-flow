@@ -22,12 +22,12 @@ const OUTPUT_TO_INPUT = "Connect a step's output (right) to another step's input
 
 /**
  * The state of a flow being drawn: its steps and links, and what's still wrong with it. Links are checked against
- * the rules as they are drawn.
+ * the rules as they are drawn. A read-only one is only for looking at.
  *
  * Call it inside a <ReactFlowProvider>.
  */
-export function useFlowEditor(initialFlow: Flow) {
-  const [initial] = useState(() => flowGraph(initialFlow))
+export function useFlowEditor(initialFlow: Flow, readOnly: boolean) {
+  const [initial] = useState(() => flowGraph(initialFlow, readOnly))
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initial.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges)
   // Why the last link the admin drew was refused, until they draw or add something else.
@@ -49,6 +49,7 @@ export function useFlowEditor(initialFlow: Flow) {
     /** What stops it being a complete trigger flow; empty when it's ready. */
     problems,
     refusedLink,
+    readOnly,
 
     /** Adds a step, selected, and brings the whole flow into view. An approval is linked in just before Execute. */
     addStep(step: Step) {

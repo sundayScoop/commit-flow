@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import TextField from './TextField.tsx'
 
 type SearchBarProps = {
@@ -11,12 +11,10 @@ type SearchBarProps = {
   busy?: boolean
   /** Focus the field when it appears, e.g. in a modal just opened. */
   autoFocus?: boolean
-  /** More fields, between the text field and Search, e.g. a dropdown narrowing what's searched. */
-  filters?: ReactNode
 }
 
 // A search field with its button. Searches on submit, not on every keystroke.
-export default function SearchBar({ label, hideLabel, placeholder, onSearch, busy = false, autoFocus, filters }: SearchBarProps) {
+export default function SearchBar({ label, hideLabel, placeholder, onSearch, busy = false, autoFocus }: SearchBarProps) {
   const [query, setQuery] = useState('')
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -38,7 +36,6 @@ export default function SearchBar({ label, hideLabel, placeholder, onSearch, bus
         value={query}
         onChange={setQuery}
       />
-      {filters}
       <button className="btn btn-primary" type="submit" disabled={busy}>Search</button>
     </form>
   )

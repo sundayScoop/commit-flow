@@ -3,22 +3,14 @@ import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { displayName, type TideCloakUser } from '../../api/tidecloak/users.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import { closeModal } from '../../components/closeModal.ts'
-import DataTable from '../../components/DataTable.tsx'
 import Modal from '../../components/Modal.tsx'
-import SearchBar from '../../components/SearchBar.tsx'
-import SearchResults from '../../components/SearchResults.tsx'
 import { roleLabel, type Role } from '../roles/role.ts'
-import { ROLE_COLUMNS } from '../roles/roleColumns.ts'
-import { searchRoles } from '../roles/rolesApi.ts'
+import RoleSearch from '../roles/RoleSearch.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
 import { useAdminLoad } from '../shared/useAdminLoad.ts'
-import { useAdminSearch } from '../shared/useAdminSearch.ts'
 import WriteOutcomeMessage from '../shared/WriteOutcomeMessage.tsx'
 import { assignRole, listUserRoleNames } from './userRolesApi.ts'
-
-// Roles per page in the modal: few enough that it fits on the screen without scrolling.
-const ROLE_PAGE_SIZE = 8
 
 // Opens a modal to find roles and give them to a user.
 export default function ManageRolesButton({ user }: { user: TideCloakUser }) {
@@ -42,7 +34,6 @@ export default function ManageRolesButton({ user }: { user: TideCloakUser }) {
 
 function ManageRolesModal({ user, onClose }: { user: TideCloakUser; onClose: () => void }) {
   const name = displayName(user)
-  const roles = useAdminSearch(searchRoles, { pageSize: ROLE_PAGE_SIZE })
   // Roles the user had when the modal opened, by realm role name: their rows don't offer Assign.
   const held = useAdminLoad((admin, signal) => listUserRoleNames(admin, user.id, signal))
   // Roles given while the modal is open, so their rows say how it went.
@@ -74,15 +65,7 @@ function ManageRolesModal({ user, onClose }: { user: TideCloakUser; onClose: () 
 
   return (
     <Modal title={`Manage roles for ${name}`} onClose={onClose}>
-      {/* The modal's title says what the search is for, so its label is for screen readers only. */}
-      <SearchBar
-        label="Find a role"
-        hideLabel
-        placeholder="Role or repo name"
-        onSearch={roles.search}
-        busy={roles.loading}
-        autoFocus
-      />
+      <RoleSearch action={action} />
       {held.state.status === 'failed' && (
         <ApiErrorMessage
           error={held.state.error}
@@ -90,15 +73,6 @@ function ManageRolesModal({ user, onClose }: { user: TideCloakUser; onClose: () 
           forbidden={missingRoleMessage("see users' roles", 'view-users')}
         />
       )}
-
-      <SearchResults
-        search={roles}
-        empty={query => (query ? `No roles or repos start with "${query}".` : 'There are no roles yet.')}
-        action="list roles"
-        forbidden={missingRoleMessage('list roles', 'view-realm')}
-      >
-        {items => <DataTable rows={items} rowKey={role => role.realmRoleName} columns={ROLE_COLUMNS} actions={action} />}
-      </SearchResults>
 
       <WriteOutcomeMessage
         state={assign.state}

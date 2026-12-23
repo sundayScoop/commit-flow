@@ -3,12 +3,11 @@ import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { createRealmRole, deleteRealmRole, listRolesMatching, type RealmRole } from '../../api/tidecloak/roles.ts'
 import { defaultTriggerFlowFor } from '../trigger-flows/defaultTriggerFlows.ts'
-import { createTriggerFlow, RequestTakenError } from '../trigger-flows/triggerFlowsApi.ts'
+import { createTriggerFlow } from '../trigger-flows/triggerFlowsApi.ts'
 import {
   automaticRoleDescription,
   groupRoles,
   isRoleWithin,
-  repoNamesIn,
   roleIn,
   rolesActingIn,
   roleRealmName,
@@ -34,9 +33,7 @@ export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultTrigge
 )
 
 /** How adding a role's default trigger flow went. */
-export type DefaultTriggerFlowResult =
-  | { outcome: 'added' | 'exists' }
-  | { outcome: 'failed'; error: unknown }
+export type DefaultTriggerFlowResult = { outcome: 'added' } | { outcome: 'failed'; error: unknown }
 
 /**
  * Every realm role that could be one of the app's. "repo::" is in the global names too, so one search finds both
@@ -74,36 +71,19 @@ async function repoRolesStartingWith(
   return groupRoles(roles)
 }
 
-/** Searches every role, one entry per role, by the start of its name or a repo's; within `repoName` if given. */
-export async function searchRoleGroups(
-  admin: HttpClient,
-  query: string,
-  page: PageRequest,
-  repoName: string | null = null,
-): Promise<Page<RoleGroup>> {
-  const prefix = query.toLowerCase()
-  const groups = groupRoles(await listAppRoles(admin, page.signal)).filter(
-    ({ name, scopes }) =>
-      startsWithQuery(name, scopes, prefix) && (repoName === null || repoNamesIn(scopes).includes(repoName)),
-  )
-  return pageOf(groups, page)
-}
-
-/** Searches roles one place at a time, for giving them to a user. */
+/** Searches every role, one entry per place it applies, by the start of its name or its repo's. */
 export async function searchRoles(admin: HttpClient, query: string, page: PageRequest): Promise<Page<Role>> {
   const prefix = query.toLowerCase()
-  const roles = await listAppRoles(admin, page.signal)
-  return pageOf(roles.filter(role => startsWithQuery(role.name, [role.scope], prefix)), page)
+  const matches = (await listAppRoles(admin, page.signal)).filter(({ name, scope }) =>
+    name.toLowerCase().startsWith(prefix) ||
+    (scope.kind === 'repo' && scope.repoName.toLowerCase().startsWith(prefix)),
+  )
+  return pageOf(matches, page)
 }
 
 // Every role within a repo or global, in reading order.
 async function listAppRoles(admin: HttpClient, signal?: AbortSignal): Promise<Role[]> {
   return rolesIn(await listAppRealmRoles(admin, signal))
-}
-
-// Does the role's name, or the name of a repo it's in, start with `prefix` (lower case)?
-function startsWithQuery(name: string, scopes: readonly RoleScope[], prefix: string): boolean {
-  return [name, ...repoNamesIn(scopes)].some(each => each.toLowerCase().startsWith(prefix))
 }
 
 /** The roles that can act on a request made in `scope`, for a trigger flow's approvals. */
@@ -200,6 +180,6 @@ async function addDefaultTriggerFlow(server: HttpClient, role: Role): Promise<De
     await createTriggerFlow(server, triggerFlow)
     return { outcome: 'added' }
   } catch (error) {
-    return error instanceof RequestTakenError ? { outcome: 'exists' } : { outcome: 'failed', error }
+    return { outcome: 'failed', error }
   }
 }

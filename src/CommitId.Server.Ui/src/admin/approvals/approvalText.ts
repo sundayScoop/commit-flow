@@ -12,7 +12,7 @@ export function describe(approval: Approval): string {
   const action = actionLabel(approval.changeRequest.actionType)
   const who = subject(approval)
   if (approval.kind === 'user-account') return `${action}: ${who}`
-  if (approval.kind === 'triggerFlow') return `${action}: trigger flow ${approval.triggerFlowId}`
+  if (approval.kind === 'trigger-flow') return `${action}: trigger flow ${approval.triggerFlowId}`
   if (approval.roleChange) {
     return `${action}: ${approval.roleChange.role.name} (${approval.scopes.map(shortScopeLabel).join(', ')})`
   }

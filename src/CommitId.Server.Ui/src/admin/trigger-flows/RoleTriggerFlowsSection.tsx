@@ -4,7 +4,7 @@ import DataTable, { type Column } from '../../components/DataTable.tsx'
 import { scopeLabel, type RoleScope } from '../roles/role.ts'
 import ManageTriggerFlowLink from './ManageTriggerFlowLink.tsx'
 import { triggerFlowFor, type TriggerFlow, type TriggerFlowRequest } from './triggerFlow.ts'
-import { TRIGGER_FLOW_ACTION_IDS, TRIGGER_FLOW_ACTIONS } from './flow.ts'
+import { TRIGGER_FLOW_ACTION_IDS, triggerFlowKind } from './flow.ts'
 import { useTriggerFlows } from './useTriggerFlows.ts'
 
 type RoleTriggerFlowsSectionProps = {
@@ -41,7 +41,7 @@ export default function RoleTriggerFlowsSection({ role, scopes }: RoleTriggerFlo
 function requestColumns(triggerFlows: readonly TriggerFlow[]): Column<TriggerFlowRequest>[] {
   return [
     { header: 'Applies to', cell: ({ scope }) => scopeLabel(scope) },
-    { header: 'Action', cell: ({ action }) => TRIGGER_FLOW_ACTIONS[action] },
+    { header: 'Action', cell: ({ action }) => triggerFlowKind(action) },
     { header: 'Trigger Flow', cell: request => <TriggerFlowStatus triggerFlow={triggerFlowFor(triggerFlows, request)} /> },
   ]
 }

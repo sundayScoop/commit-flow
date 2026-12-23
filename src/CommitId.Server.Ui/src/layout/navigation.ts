@@ -17,7 +17,7 @@ export const SITE_NAV: readonly NavEntry[] = [
     links: [
       { label: 'Git Repos', href: '/admin-dashboard/repos' },
       { label: 'Users', href: '/admin-dashboard/users' },
-      { label: 'Roles', href: '/admin-dashboard/roles' },
+      { label: 'Trigger Flows', href: '/admin-dashboard/trigger-flows' },
     ],
   },
   // A section of its own, below Admin. Shown to every user too, for the same reason.

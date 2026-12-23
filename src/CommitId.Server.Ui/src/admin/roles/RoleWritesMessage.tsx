@@ -2,7 +2,7 @@ import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'
 import { listText } from '../../components/listText.ts'
 import GoToApprovalsLink from '../shared/GoToApprovalsLink.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
-import DefaultPoliciesMessage from './DefaultPoliciesMessage.tsx'
+import DefaultTriggerFlowsMessage from './DefaultTriggerFlowsMessage.tsx'
 import { roleLabel } from './role.ts'
 import type { RoleWrite } from './rolesApi.ts'
 
@@ -35,7 +35,7 @@ export default function RoleWritesMessage({ writes }: { writes: readonly RoleWri
       )}
       <FailedMessage failed={writes.filter((write): write is FailedRoleWrite => write.action === 'create' && write.outcome === 'failed')} />
       <FailedMessage failed={writes.filter((write): write is FailedRoleWrite => write.action === 'delete' && write.outcome === 'failed')} />
-      <DefaultPoliciesMessage writes={writes} />
+      <DefaultTriggerFlowsMessage writes={writes} />
       {changed && <GoToApprovalsLink />}
     </div>
   )

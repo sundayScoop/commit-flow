@@ -6,8 +6,8 @@ import DataTable, { type RowLink } from '../../components/DataTable.tsx'
 import { listText } from '../../components/listText.ts'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
-import { rolePolicyColumns } from '../policies/rolePolicyColumns.tsx'
-import { usePolicies } from '../policies/usePolicies.ts'
+import { roleTriggerFlowColumns } from '../trigger-flows/roleTriggerFlowColumns.tsx'
+import { useTriggerFlows } from '../trigger-flows/useTriggerFlows.ts'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminSearch } from '../shared/useAdminSearch.ts'
 import RepoFilterField from './RepoFilterField.tsx'
@@ -37,15 +37,15 @@ type RoleListProps = {
   repoName?: string
 }
 
-// A searchable list of roles with their policies, shared by the Roles page and a repo's Roles tab.
+// A searchable list of roles with their trigger flows, shared by the Roles page and a repo's Roles tab.
 export default function RoleList({ search, searchPlaceholder, noRoles, repoFilter, editLinks, repoName }: RoleListProps) {
   const [pickedRepo, setPickedRepo] = useState<string | null>(null)
   // A ref, as picking a repo searches at once, before the new state has rendered.
   const searchedRepo = useRef<string | null>(null)
   const roles = useAdminSearch((admin, query, page) => search(admin, query, page, searchedRepo.current))
-  const policies = usePolicies()
-  const loadedPolicies = policies.state.status === 'loaded' ? policies.state.data : null
-  const columns = useMemo(() => [...ROLE_GROUP_COLUMNS, ...rolePolicyColumns(loadedPolicies)], [loadedPolicies])
+  const triggerFlows = useTriggerFlows()
+  const loadedTriggerFlows = triggerFlows.state.status === 'loaded' ? triggerFlows.state.data : null
+  const columns = useMemo(() => [...ROLE_GROUP_COLUMNS, ...roleTriggerFlowColumns(loadedTriggerFlows)], [loadedTriggerFlows])
 
   // The search typed last, again, from the first page, among the repo's roles.
   function pickRepo(name: string | null) {
@@ -72,8 +72,8 @@ export default function RoleList({ search, searchPlaceholder, noRoles, repoFilte
         <a className="btn btn-secondary" href={addRoleHref(repoName)}>Add Role</a>
       </div>
 
-      {policies.state.status === 'failed' && (
-        <ApiErrorMessage error={policies.state.error} action="list policies" forbidden="Your account can't list policies." />
+      {triggerFlows.state.status === 'failed' && (
+        <ApiErrorMessage error={triggerFlows.state.error} action="list trigger flows" forbidden="Your account can't list trigger flows." />
       )}
       <SearchResults
         search={roles}

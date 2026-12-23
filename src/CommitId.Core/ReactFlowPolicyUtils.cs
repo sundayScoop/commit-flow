@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace CommitId.Core;
 
-// A policy as drawn in the UI. Matches PolicyFlow in policyFlow.ts.
+// A policy as drawn in the UI. Matches Flow in flow.ts.
 public sealed record PolicyFlow(IReadOnlyList<FlowStep> Steps, IReadOnlyList<FlowLink> Links)
 {
     // Leaves out the request's link to Execute.
@@ -71,7 +71,7 @@ public sealed record PolicyFlow(IReadOnlyList<FlowStep> Steps, IReadOnlyList<Flo
     }
 }
 
-public sealed record FlowLink(string From, string To, string Input);
+public sealed record FlowLink(string From, string To);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(RequestStep), "request")]

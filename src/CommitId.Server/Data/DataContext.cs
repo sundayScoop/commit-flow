@@ -11,7 +11,7 @@ public sealed class DataContext(DbContextOptions<DataContext> options) : DbConte
 {
     public DbSet<Repo> Repos => Set<Repo>();
 
-    public DbSet<Policy> Policies => Set<Policy>();
+    public DbSet<TriggerFlow> TriggerFlows => Set<TriggerFlow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,12 +21,12 @@ public sealed class DataContext(DbContextOptions<DataContext> options) : DbConte
             repo.HasIndex(r => r.Name).IsUnique();
         });
 
-        modelBuilder.Entity<Policy>(policy =>
+        modelBuilder.Entity<TriggerFlow>(triggerFlow =>
         {
-            policy.ToTable("Policies");
-            policy.HasIndex(p => new { p.RoleOwner, p.Action }).IsUnique();
-            policy.Property(p => p.Action).HasConversion<string>();
-            policy.Property(p => p.Status).HasConversion<string>();
+            triggerFlow.ToTable("TriggerFlows");
+            triggerFlow.HasIndex(p => new { p.RoleOwner, p.Action }).IsUnique();
+            triggerFlow.Property(p => p.Action).HasConversion<string>();
+            triggerFlow.Property(p => p.Status).HasConversion<string>();
         });
     }
 }

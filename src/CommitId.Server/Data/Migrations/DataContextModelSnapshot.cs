@@ -16,7 +16,29 @@ namespace CommitId.Server.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
-            modelBuilder.Entity("CommitId.Server.Entities.Policy", b =>
+            modelBuilder.Entity("CommitId.Server.Entities.Repo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("repos", (string)null);
+                });
+
+            modelBuilder.Entity("CommitId.Server.Entities.TriggerFlow", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -47,29 +69,7 @@ namespace CommitId.Server.Data.Migrations
                     b.HasIndex("RoleOwner", "Action")
                         .IsUnique();
 
-                    b.ToTable("Policies", (string)null);
-                });
-
-            modelBuilder.Entity("CommitId.Server.Entities.Repo", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Url")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("repos", (string)null);
+                    b.ToTable("TriggerFlows", (string)null);
                 });
 #pragma warning restore 612, 618
         }

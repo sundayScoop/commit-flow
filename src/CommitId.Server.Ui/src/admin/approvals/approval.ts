@@ -1,5 +1,5 @@
 // Which change requests the Approvals page shows, and what each is about: the app's roles, user accounts, and
-// policies.
+// trigger flows.
 //
 // TideCloak doesn't document how a request's `rows` describe the change, so this searches all of it for the names,
 // ids and fields it knows.
@@ -20,7 +20,7 @@ import {
 import { unpackJson } from './unpackJson.ts'
 
 /** A change request the Approvals page shows. */
-export type Approval = RoleApproval | UserAccountApproval | PolicyApproval
+export type Approval = RoleApproval | UserAccountApproval | TriggerFlowApproval
 
 /** A change to the app's roles: one created or changed, or a user given or losing one. */
 export type RoleApproval = {
@@ -55,12 +55,12 @@ export type UserAccountApproval = {
   user?: TideCloakUser
 }
 
-/** A policy to be signed, so it can be used. */
-export type PolicyApproval = {
-  kind: 'policy'
+/** A trigger flow to be signed, so it can be used. */
+export type TriggerFlowApproval = {
+  kind: 'triggerFlow'
   changeRequest: ChangeRequest
-  /** The policy's id in the app. */
-  policyId: number
+  /** The trigger flow's id in the app. */
+  triggerFlowId: number
 }
 
 export type UserDetails = {
@@ -92,15 +92,16 @@ const ROLE_ENTITY_TYPES: ReadonlySet<string> = new Set(['ROLE', 'USER'])
 // Creating and deleting user accounts. DELETE_USER is a guess at the name.
 const USER_ACCOUNT_ACTIONS: ReadonlySet<string> = new Set(['CREATE_USER', 'DELETE_USER'])
 
-// What TideCloak knows a policy by. The server names them: PoliciesController.Add, CommitIdPolicy.PublicIdentifierPrefix.
-const POLICY_IDENTIFIER = /^sundayScoop\/CommitIdPolicy\.ID:(\d+)$/
+// What TideCloak knows a trigger flow by. The server names them: TriggerFlowsController.Add,
+// CommitIdPolicy.PublicIdentifierPrefix.
+const TRIGGER_FLOW_IDENTIFIER = /^sundayScoop\/CommitIdPolicy\.ID:(\d+)$/
 
 /** The request as the page shows it, or null when the page leaves it out. */
 export function toApproval(changeRequest: ChangeRequest, known: KnownRoles): Approval | null {
   if (USER_ACCOUNT_ACTIONS.has(changeRequest.actionType)) {
     return { kind: 'user-account', changeRequest, details: userDetailsIn(unpackJson(changeRequest.rows)) }
   }
-  return toRoleApproval(changeRequest, known) ?? toPolicyApproval(changeRequest)
+  return toRoleApproval(changeRequest, known) ?? toTriggerFlowApproval(changeRequest)
 }
 
 /** Is this a change to an existing user's repo access (as opposed to a role, or a user account)? */
@@ -145,10 +146,10 @@ function toRoleApproval(changeRequest: ChangeRequest, known: KnownRoles): RoleAp
   }
 }
 
-// Goes by the identifier alone, as TideCloak doesn't document the entity type or action of a policy's request.
-function toPolicyApproval(changeRequest: ChangeRequest): PolicyApproval | null {
-  const id = valuesIn(changeRequest).map(value => POLICY_IDENTIFIER.exec(value)?.[1]).find(found => found !== undefined)
-  return id === undefined ? null : { kind: 'policy', changeRequest, policyId: Number(id) }
+// Goes by the identifier alone, as TideCloak doesn't document the entity type or action of a trigger flow's request.
+function toTriggerFlowApproval(changeRequest: ChangeRequest): TriggerFlowApproval | null {
+  const id = valuesIn(changeRequest).map(value => TRIGGER_FLOW_IDENTIFIER.exec(value)?.[1]).find(found => found !== undefined)
+  return id === undefined ? null : { kind: 'triggerFlow', changeRequest, triggerFlowId: Number(id) }
 }
 
 // The role a request creates, or null if it isn't one of the app's.

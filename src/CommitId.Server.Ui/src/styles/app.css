@@ -265,7 +265,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .tab[aria-selected="true"] .tab-count { color: var(--tide-text-brand); background: var(--tide-teal-100); }
 
-/* A section of a page under its main content, e.g. a role's Policies on its Edit Role page. */
+/* A section of a page under its main content, e.g. a role's Trigger Flows on its Edit Role page. */
 .page-section { max-width: 640px; margin-top: var(--tide-space-10); }
 .page-section > h2 {
   margin-bottom: var(--tide-space-4);
@@ -582,9 +582,9 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .row-link:is(:hover, :has(.row-link-target:focus-visible)) .table-arrow svg { color: var(--tide-teal-800); }
 .table tr.row-link .table-actions > *, .table tr.row-link td a:not(.row-link-target) { position: relative; z-index: 1; }
 
-/* A link to a role's policy (admin/policies/RolePolicyCell.tsx): teal when set, orange when not. As tall as a line
-   of text, so it doesn't make its row taller. */
-.policy-chip {
+/* A link to a role's trigger flow (admin/trigger-flows/RoleTriggerFlowCell.tsx): teal when set, orange when not. As
+   tall as a line of text, so it doesn't make its row taller. */
+.trigger-flow-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -599,19 +599,19 @@ a:hover, a:focus-visible { opacity: 0.8; }
   transition: background-color 200ms ease;
 }
 /* A role's chips for one action, one per place it applies, one under another. */
-.policy-chips { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-1); vertical-align: top; }
+.trigger-flow-chips { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--tide-space-1); vertical-align: top; }
 /* A chip with its Pending tag beside it. */
-.policy-chip-row { display: inline-flex; align-items: center; gap: var(--tide-space-2); }
-.policy-chip:hover { background: var(--tide-teal-50); }
-.policy-chip svg { flex: none; width: 12px; height: 12px; }
-.policy-chip-unset {
+.trigger-flow-chip-row { display: inline-flex; align-items: center; gap: var(--tide-space-2); }
+.trigger-flow-chip:hover { background: var(--tide-teal-50); }
+.trigger-flow-chip svg { flex: none; width: 12px; height: 12px; }
+.trigger-flow-chip-unset {
   border-color: color-mix(in srgb, var(--tide-orange-600) 35%, white);
   color: color-mix(in srgb, var(--tide-orange-700) 85%, white);
   background: color-mix(in srgb, var(--tide-orange-500) 3%, white);
 }
-.policy-chip-unset:hover { background: color-mix(in srgb, var(--tide-orange-500) 7%, white); }
-/* A role's missing policy, in words (admin/policies/RolePoliciesSection.tsx). */
-.role-policy-unset { color: var(--tide-text-muted); white-space: nowrap; }
+.trigger-flow-chip-unset:hover { background: color-mix(in srgb, var(--tide-orange-500) 7%, white); }
+/* A role's missing trigger flow, in words (admin/trigger-flows/RoleTriggerFlowsSection.tsx). */
+.role-trigger-flow-unset { color: var(--tide-text-muted); white-space: nowrap; }
 
 /* A column of row checkboxes, first in the table (admin/approvals): just wide enough for the box. */
 .table .table-select { width: 1%; padding-right: 0; }
@@ -756,11 +756,11 @@ a:hover, a:focus-visible { opacity: 0.8; }
 .modal-actions { display: flex; justify-content: flex-end; gap: var(--tide-space-2); flex-wrap: wrap; }
 .modal-actions .btn { height: 40px; padding: 0 var(--tide-space-6); font-size: var(--tide-text-small); }
 
-/* ---------- Create Policy and Edit Policy pages (admin/policies/create) ---------- */
+/* ---------- Create Trigger Flow and Edit Trigger Flow pages (admin/trigger-flows/create) ---------- */
 /* Less room below than other pages, so the diagram can reach down the window. */
 .page.flow-page { padding-bottom: var(--tide-space-8); }
 
-/* The editor page's layout (PolicyEditorPage.tsx): the diagram with Add a step beside it, filling the window. One
+/* The editor page's layout (TriggerFlowEditorPage.tsx): the diagram with Add a step beside it, filling the window. One
    column when narrow. */
 .flow-editor {
   height: max(482px, calc(100vh - 112px));
@@ -783,11 +783,11 @@ a:hover, a:focus-visible { opacity: 0.8; }
   max-height: 100%;
 }
 
-/* The heading, with Save at its right end (SavePolicyButton.tsx). */
+/* The heading, with Save at its right end (SaveTriggerFlowButton.tsx). */
 .flow-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--tide-space-4); }
 /* At the top, not centred, to stay level with other pages' headings. */
 .page .flow-heading h1 { align-self: flex-start; margin: 0; }
-/* What the policy is for, picked out in the heading. */
+/* What the trigger flow is for, picked out in the heading. */
 .heading-highlight {
   padding: 0 var(--tide-space-2);
   color: var(--tide-text-brand);
@@ -796,7 +796,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   box-decoration-break: clone;
 }
 .flow-heading > .btn { flex: none; height: 40px; }
-/* What the flow still lacks, listed when Save is pressed too soon (SavePolicyButton's modal). */
+/* What the flow still lacks, listed when Save is pressed too soon (SaveTriggerFlowButton's modal). */
 .flow-problems {
   display: flex;
   flex-direction: column;
@@ -835,17 +835,42 @@ a:hover, a:focus-visible { opacity: 0.8; }
 }
 .flow-canvas .react-flow__controls { border: 1px solid var(--tide-border); }
 .flow-canvas .react-flow__controls-button { width: 32px; height: 32px; }
-/* Connection points: big enough to grab, in the colour of the kind of step they're for. */
+/* The bin is drawn in lines, where React Flow's own icons are filled. */
+.flow-canvas .flow-delete svg { max-width: 16px; max-height: 16px; fill: none; }
+.flow-canvas .flow-delete:hover { color: var(--tide-danger); }
+.flow-canvas .flow-delete:disabled svg { opacity: 0.4; }
+/* The right-click menu of a step or an arrow (FlowContextMenu.tsx). */
+.flow-menu {
+  position: fixed;
+  z-index: 10;
+  border: 1px solid var(--tide-border);
+  background: var(--tide-white);
+  box-shadow: var(--tide-shadow-card);
+}
+.flow-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--tide-space-2);
+  width: 100%;
+  padding: var(--tide-space-2) var(--tide-space-3);
+  border: 0;
+  background: none;
+  color: var(--tide-text-strong);
+  font: var(--tide-text-small) / 1.4 var(--tide-font-sans);
+  cursor: pointer;
+}
+.flow-menu-item:hover:not(:disabled) { background: var(--tide-surface-subtle); color: var(--tide-danger); }
+.flow-menu-item:disabled { opacity: 0.4; cursor: default; }
+.flow-menu-item svg { width: 16px; height: 16px; }
+/* Connection points: big enough to grab, in their step's colour. */
 .flow-canvas .react-flow__handle { width: 12px; height: 12px; border: 2px solid var(--step-accent); }
-/* A gate's connector after its free one. */
-.flow-canvas .react-flow__handle.is-upcoming { background: var(--tide-grey-300); border-color: var(--tide-grey-300); }
 /* While a link is drawn, the input under the pointer says whether the rules allow it. */
 .flow-canvas .react-flow__handle.connectingto { background: var(--tide-danger); border-color: var(--tide-danger); }
 .flow-canvas .react-flow__handle.connectingto.valid { background: var(--tide-success); border-color: var(--tide-success); }
 
 /* One colour per kind of step, the same wherever the kind is shown. */
 .step-kind-request { --step-accent: var(--tide-teal-400); }
-.step-kind-approval, .step-kind-and, .step-kind-or { --step-accent: var(--tide-gold-400); }
+.step-kind-approval { --step-accent: var(--tide-gold-400); }
 .step-kind-execute { --step-accent: var(--tide-teal-800); }
 
 /* A kind of step's icon (StepMark.tsx). */
@@ -861,8 +886,6 @@ a:hover, a:focus-visible { opacity: 0.8; }
   border-left: 3px solid var(--step-accent);
   background: var(--tide-surface-subtle);
   color: var(--tide-teal-800);
-  font: var(--tide-weight-semibold) 11px / 1 var(--tide-font-sans);
-  letter-spacing: 0.08em;
 }
 .step-mark svg { width: 16px; height: 16px; }
 /* On the tint of a picked card or a selected step: white, edged dark. */
@@ -885,7 +908,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
   font-size: var(--tide-text-small);
   color: var(--tide-text-body);
 }
-/* The request is wider, for its sentence, but still clear of the Execute column (COLUMN_X in flowGraph.ts). */
+/* The request is wider, for its sentence. Both widths must match STEP_SIZES in flowGraph.ts. */
 .flow-step.step-kind-request { width: 288px; }
 /* Selected. Keyboard focus is an outline instead, so the two never look alike. */
 .flow-step.is-selected { border-color: var(--tide-teal-800); border-top-color: var(--step-accent); background: var(--tide-surface-tint); }
@@ -907,44 +930,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* A step's sentence, spaced for the tags in its lines. */
 .flow-step-sentence { line-height: 1.7; }
 
-/* Named inputs down the step's left edge. */
-.flow-step-inputs {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: var(--tide-space-1);
-  margin: var(--tide-space-1) calc(-1 * var(--tide-space-3)) 0;
-  padding: var(--tide-space-2) 0 0;
-  border-top: 1px solid var(--tide-line-200);
-  list-style: none;
-}
-.flow-step-input {
-  position: relative; /* the handle sits on this row's left end */
-  padding: 2px var(--tide-space-3);
-  font-size: var(--tide-text-tiny);
-  color: var(--tide-text-strong);
-}
 .flow-step-note { color: var(--tide-text-muted); }
-
-/* An AND / OR gate: coloured like an approval, but only as wide as its name needs, a word a line. */
-.flow-step-gate {
-  width: min-content;
-  min-width: 72px;
-  flex-direction: row;
-  align-items: center;
-  gap: 0;
-  padding: var(--tide-space-2) var(--tide-space-4);
-}
-/* A gate's connectors, down its left edge. The row height must match CONNECTOR_HEIGHT in flowGraph.ts. */
-.flow-gate-connectors { align-self: stretch; margin-left: calc(-1 * var(--tide-space-4)); }
-.flow-gate-connector { position: relative; width: var(--tide-space-4); height: 20px; }
-.flow-step-gate-name {
-  flex: 1;
-  font: var(--tide-weight-semibold) var(--tide-text-small) / 1.2 var(--tide-font-sans);
-  letter-spacing: 0.08em;
-  text-align: center;
-  color: var(--tide-text-strong);
-}
 
 /* Add a step, in the sidebar. */
 .flow-panel {
@@ -1014,7 +1000,7 @@ button.step-card:hover { background: var(--tide-teal-50); }
 /* ---------- Responsive (guide sections 4.3 and 5.3; media queries take literal values) ---------- */
 @media (max-width: 1024px) {
   h1 { font-size: var(--tide-text-h2); }
-  /* The policy editor in one column, with a more compact Add a step. */
+  /* The trigger flow editor in one column, with a more compact Add a step. */
   .flow-editor {
     height: auto;
     grid-template-columns: minmax(0, 1fr);
@@ -1025,7 +1011,7 @@ button.step-card:hover { background: var(--tide-teal-50); }
   .flow-canvas { height: max(360px, calc(100vh - 181px)); }
   .step-picker {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* the left one wider: Approve has the most cards */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--tide-space-3);
     align-items: start;
   }

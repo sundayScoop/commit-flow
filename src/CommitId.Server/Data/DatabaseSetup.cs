@@ -13,7 +13,7 @@ internal static class DatabaseSetup
 
         builder.Services.AddDbContext<DataContext>(options => options.UseSqlite(connectionString));
         builder.Services.AddScoped(services => new RepoService(services.GetRequiredService<DataContext>()));
-        builder.Services.AddScoped(services => new PolicyService(services.GetRequiredService<DataContext>()));
+        builder.Services.AddScoped(services => new TriggerFlowService(services.GetRequiredService<DataContext>()));
     }
 
     /// <summary>Creates the database if there is none, and applies any migrations it is missing.</summary>

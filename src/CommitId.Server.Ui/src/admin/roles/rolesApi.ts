@@ -2,8 +2,8 @@ import { HttpError, type HttpClient } from '../../api/httpClient.ts'
 import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { createRealmRole, deleteRealmRole, listRolesMatching, type RealmRole } from '../../api/tidecloak/roles.ts'
-import { defaultPolicyFor } from '../policies/defaultPolicies.ts'
-import { createPolicy, RequestTakenError } from '../policies/policiesApi.ts'
+import { defaultTriggerFlowFor } from '../trigger-flows/defaultTriggerFlows.ts'
+import { createTriggerFlow, RequestTakenError } from '../trigger-flows/triggerFlowsApi.ts'
 import {
   automaticRoleDescription,
   groupRoles,
@@ -24,17 +24,17 @@ import {
 } from './role.ts'
 
 // Finding, creating and deleting roles. Screens call these, never the realm role API directly. Roles are in TideCloak
-// (`admin`); the default policies some are created with are in CommitId.Server (`server`).
+// (`admin`); the default trigger flows some are created with are in CommitId.Server (`server`).
 
 /** How creating or deleting one realm role went. Failures are returned, never thrown. */
-export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultPolicy?: DefaultPolicyResult } & (
+export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultTriggerFlow?: DefaultTriggerFlowResult } & (
   | { outcome: WriteOutcome }
   | { outcome: 'exists' }
   | { outcome: 'failed'; error: unknown }
 )
 
-/** How adding a role's default policy went. */
-export type DefaultPolicyResult =
+/** How adding a role's default trigger flow went. */
+export type DefaultTriggerFlowResult =
   | { outcome: 'added' | 'exists' }
   | { outcome: 'failed'; error: unknown }
 
@@ -106,13 +106,13 @@ function startsWithQuery(name: string, scopes: readonly RoleScope[], prefix: str
   return [name, ...repoNamesIn(scopes)].some(each => each.toLowerCase().startsWith(prefix))
 }
 
-/** The roles that can act on a request made in `scope`, for a policy's approvals. */
+/** The roles that can act on a request made in `scope`, for a trigger flow's approvals. */
 export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, signal?: AbortSignal): Promise<Role[]> {
   return rolesActingIn(await listAppRoles(admin, signal), scope)
 }
 
 /**
- * Creates a role in each place asked, with its default policy if it has one. A role that exists elsewhere keeps its
+ * Creates a role in each place asked, with its default trigger flow if it has one. A role that exists elsewhere keeps its
  * GUID. One failure doesn't stop the others.
  */
 export async function createRoles(
@@ -164,7 +164,8 @@ export function deleteRoles(admin: HttpClient, roles: readonly Role[]): Promise<
 // What each of a role's realm roles is made with.
 type RoleToMake = { name: string; description: string; guid: string }
 
-// Creates a role in one place. Its default policy is added even if the role awaits approval, so it's ready in time.
+// Creates a role in one place. Its default trigger flow is added even if the role awaits approval, so it's ready in
+// time.
 async function createRole(
   server: HttpClient,
   admin: HttpClient,
@@ -177,7 +178,7 @@ async function createRole(
       name: role.realmRoleName,
       description: storedDescription(description || automaticRoleDescription(name, scope), guid),
     })
-    return { role, action: 'create', outcome, defaultPolicy: await addDefaultPolicy(server, role) }
+    return { role, action: 'create', outcome, defaultTriggerFlow: await addDefaultTriggerFlow(server, role) }
   } catch (error) {
     const exists = error instanceof HttpError && error.status === 409
     return exists ? { role, action: 'create', outcome: 'exists' } : { role, action: 'create', outcome: 'failed', error }
@@ -192,11 +193,11 @@ async function deleteRole(admin: HttpClient, role: Role): Promise<RoleWrite> {
   }
 }
 
-async function addDefaultPolicy(server: HttpClient, role: Role): Promise<DefaultPolicyResult | undefined> {
-  const policy = defaultPolicyFor(role)
-  if (!policy) return undefined
+async function addDefaultTriggerFlow(server: HttpClient, role: Role): Promise<DefaultTriggerFlowResult | undefined> {
+  const triggerFlow = defaultTriggerFlowFor(role)
+  if (!triggerFlow) return undefined
   try {
-    await createPolicy(server, policy)
+    await createTriggerFlow(server, triggerFlow)
     return { outcome: 'added' }
   } catch (error) {
     return error instanceof RequestTakenError ? { outcome: 'exists' } : { outcome: 'failed', error }

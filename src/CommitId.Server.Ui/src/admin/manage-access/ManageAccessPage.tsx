@@ -1,8 +1,8 @@
 import SectionTabs, { type Section } from '../../components/SectionTabs.tsx'
-import PolicyCount from '../policies/PolicyCount.tsx'
-import PolicyList from '../policies/PolicyList.tsx'
 import RepoRoleCount from '../roles/RepoRoleCount.tsx'
 import RepoRoleList from '../roles/RepoRoleList.tsx'
+import TriggerFlowCount from '../trigger-flows/TriggerFlowCount.tsx'
+import TriggerFlowList from '../trigger-flows/TriggerFlowList.tsx'
 
 /** What every tab of the page is given: the repo it is about. */
 export type ManageAccessTabProps = { repoName: string }
@@ -10,7 +10,7 @@ export type ManageAccessTabProps = { repoName: string }
 // The page's tabs, in order; the first opens by default.
 const TABS = [
   { id: 'roles', label: 'Roles', Component: RepoRoleList, Badge: RepoRoleCount },
-  { id: 'policies', label: 'Policies', Component: PolicyList, Badge: PolicyCount },
+  { id: 'trigger-flows', label: 'Trigger Flows', Component: TriggerFlowList, Badge: TriggerFlowCount },
 ] as const satisfies readonly Section<ManageAccessTabProps>[]
 
 export type ManageAccessTabId = (typeof TABS)[number]['id']

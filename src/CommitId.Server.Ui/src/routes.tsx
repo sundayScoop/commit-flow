@@ -1,8 +1,8 @@
 import ApprovalsPage from './admin/approvals/ApprovalsPage.tsx'
 import ManageAccessPage from './admin/manage-access/ManageAccessPage.tsx'
-import CreatePolicyPage from './admin/policies/create/CreatePolicyPage.tsx'
-import EditPolicyPage from './admin/policies/edit/EditPolicyPage.tsx'
-import { requestFromQuery } from './admin/policies/policyHrefs.ts'
+import CreateTriggerFlowPage from './admin/trigger-flows/create/CreateTriggerFlowPage.tsx'
+import EditTriggerFlowPage from './admin/trigger-flows/edit/EditTriggerFlowPage.tsx'
+import { requestFromQuery } from './admin/trigger-flows/triggerFlowHrefs.ts'
 import AddRepoPage from './admin/repos/AddRepoPage.tsx'
 import GitReposPage from './admin/repos/GitReposPage.tsx'
 import { repoNameFromQuery } from './admin/repos/repoHrefs.ts'
@@ -47,13 +47,13 @@ export const ROUTES = [
     path: '/admin-dashboard/roles/global/:name',
     render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
-  // ?role=<name>&repo=<name>&action=<action>: the request the policy is for. No repo means a global role.
+  // ?role=<name>&repo=<name>&action=<action>: the request the trigger flow is for. No repo means a global role.
   route({
-    path: '/admin-dashboard/policies/new',
-    render: (_, query) => <CreatePolicyPage request={requestFromQuery(query)} />,
+    path: '/admin-dashboard/trigger-flows/new',
+    render: (_, query) => <CreateTriggerFlowPage request={requestFromQuery(query)} />,
   }),
-  // After /new, which would otherwise be read as a policy's id.
-  route({ path: '/admin-dashboard/policies/:id', render: ({ id }) => <EditPolicyPage id={id} /> }),
+  // After /new, which would otherwise be read as a trigger flow's id.
+  route({ path: '/admin-dashboard/trigger-flows/:id', render: ({ id }) => <EditTriggerFlowPage id={id} /> }),
   route({
     path: '/admin-dashboard/manage-access/:repoName',
     render: ({ repoName }) => <ManageAccessPage repoName={repoName} />,

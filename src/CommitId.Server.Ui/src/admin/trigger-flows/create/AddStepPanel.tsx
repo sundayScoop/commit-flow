@@ -1,0 +1,47 @@
+import { useState } from 'react'
+import type { LoadState } from '../../../hooks/useLoad.ts'
+import type { Role } from '../../roles/role.ts'
+import { needsRole, type Flow, type Step } from '../flow.ts'
+import { canAdd, type AddableKind, type AddableRoleKind } from './newStep.ts'
+import RoleStepForm from './RoleStepForm.tsx'
+import StepKindPicker from './StepKindPicker.tsx'
+
+type AddStepPanelProps = {
+  /** The roles, which steps made by a role are picked from. */
+  roles: LoadState<Role[]>
+  /** The flow so far, which decides what can be added next (newStep.ts). */
+  flow: Flow
+  onAdd: (step: Step) => void
+}
+
+// Add a step: pick a kind, then set it up if it needs a role.
+export default function AddStepPanel({ roles, flow, onAdd }: AddStepPanelProps) {
+  const [settingUp, setSettingUp] = useState<AddableRoleKind | null>(null)
+  // The kind last set up: its button gets the focus back.
+  const [lastSetUp, setLastSetUp] = useState<AddableRoleKind | null>(null)
+
+  function pick(kind: AddableKind) {
+    if (needsRole(kind)) setSettingUp(kind)
+    else onAdd({ kind })
+  }
+
+  function backToPicker() {
+    setLastSetUp(settingUp)
+    setSettingUp(null)
+  }
+
+  if (settingUp) {
+    return (
+      <RoleStepForm
+        kind={settingUp}
+        roles={roles}
+        onAdd={step => {
+          onAdd(step)
+          backToPicker()
+        }}
+        onBack={backToPicker}
+      />
+    )
+  }
+  return <StepKindPicker canAdd={kind => canAdd(kind, flow)} onPick={pick} autoFocusKind={lastSetUp} />
+}

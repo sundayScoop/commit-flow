@@ -30,7 +30,7 @@ public class CommitIdPolicy : Policy
     {
     }
 
-    /// <summary>The policy for a flow, from the JSON the UI saves (PolicyFlow in policyFlow.ts).</summary>
+    /// <summary>The policy for a flow, from the JSON the UI saves (Flow in flow.ts).</summary>
     public static CommitIdPolicy From(string vendorId, string reactFlowData)
     {
         var flow = PolicyFlow.Parse(reactFlowData);

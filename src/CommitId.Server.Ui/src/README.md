@@ -12,9 +12,9 @@ Each layer depends only on the layers above it in this list.
 | `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
 | `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad`, `useAdminAction`, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
 | `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Roles (`roles/RolesPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
-| `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Policies tabs are the lists from `roles/` and `policies/`; a tab only this page has would get a folder here. | Same as above. |
+| `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Trigger Flows tabs are the lists from `roles/` and `trigger-flows/`; a tab only this page has would get a folder here. | Same as above. |
 | `admin/roles/` | Roles, within one repo or global: see [Roles](#roles). | Same as above. `role.ts` owns every role name: building, reading and labelling them. |
-| `admin/policies/` | Policies, and the editor their flows are drawn in: see [Policies](#policies). | Same as above. Only `create/` knows React Flow. |
+| `admin/trigger-flows/` | Trigger Flows, and the editor they are drawn in: see [Trigger Flows](#trigger-flows). | Same as above. Only `create/` knows React Flow. |
 
 `routes.tsx` (every page) sits at the top of `src/`, next to `App.tsx`.
 
@@ -32,42 +32,44 @@ realm roles share a GUID, kept at the end of their descriptions (`<<GUID>>`); a 
 | `AddRolePage.tsx`, `newRole.ts` | The Add Role page, and its rules. |
 | `EditRolePage.tsx`, `editRole.ts` | The Edit Role page, which changes the repos a role is in or deletes it, and its rules. |
 | `RoleWritesMessage.tsx` | How creating or deleting roles went. |
-| `RolesBackLink.tsx` | The link back to a list of roles, above the heading of the role and policy pages. |
+| `RolesBackLink.tsx` | The link back to a list of roles, above the heading of the role and trigger flow pages. |
 | `roleColumns.ts` | Columns for tables of roles, here and in the Users page's Manage Roles modal. |
 
-## Policies
+## Trigger Flows
 
-A policy says what has to happen before an action (signing a git commit or a release tag) is carried out. It is a flow
-of steps, and is known by the request the flow starts with: a role, in one repo or global, asking for an action. There
-is one policy per request at most, so a policy has no name.
+A trigger flow says what has to happen before an action (signing a git commit or a release tag) is carried
+out. It is made of steps, and is known by the request it starts with: a role, in one repo or global, asking for an
+action. There is one trigger flow per request at most, so a trigger flow has no name.
 
-A policy is created for a role in one place, from Create Policy beside it in a table of roles. There is no page of every
-policy: a role's are managed from the Roles page, and those that apply in a repo are on its Manage Access Policies tab.
+A trigger flow is created for a role in one place, from Create Trigger Flow beside it in a table of roles. There is no
+page of every trigger flow: a role's are managed from the Roles page, and those that apply in a repo are on its Manage
+Access Trigger Flows tab.
 
-| File in `admin/policies/` | What it does |
+| File in `admin/trigger-flows/` | What it does |
 | --- | --- |
-| `policy.ts` | What a policy is, and finding the one for a request. |
-| `policyFlow.ts` | What a flow is: its kinds of step, what connects to what, and what a complete flow needs. |
-| `policiesApi.ts` | Finding and saving policies, which are in CommitId.Server's database. |
-| `defaultPolicies.ts` | The policies some roles come with. |
-| `policyHrefs.ts` | The pages' URLs. |
-| `RolePolicyCell.tsx`, `rolePolicyColumns.tsx` | A role's policies, in a table of roles. |
-| `RolePoliciesSection.tsx` | A role's policies, on its Edit Role page. |
-| `PolicyList.tsx` | A repo's Policies tab. |
-| `create/CreatePolicyPage.tsx`, `edit/EditPolicyPage.tsx` | The two pages. Each works out the flow to start with, and shows it in `create/PolicyEditorPage.tsx`. |
+| `triggerFlow.ts` | What a trigger flow is, and finding the one for a request. |
+| `flow.ts` | What a flow is: its kinds of step, what connects to what, and what a complete flow needs. |
+| `triggerFlowsApi.ts` | Finding and saving trigger flows, which are in CommitId.Server's database. |
+| `defaultTriggerFlows.ts` | The trigger flows some roles come with. |
+| `triggerFlowHrefs.ts` | The pages' URLs. |
+| `RoleTriggerFlowCell.tsx`, `roleTriggerFlowColumns.tsx` | A role's trigger flows, in a table of roles. |
+| `RoleTriggerFlowsSection.tsx` | A role's trigger flows, on its Edit Role page. |
+| `TriggerFlowList.tsx` | A repo's Trigger Flows tab. |
+| `create/CreateTriggerFlowPage.tsx`, `edit/EditTriggerFlowPage.tsx` | The two pages. Each works out the flow to start with, and shows it in `create/TriggerFlowEditorPage.tsx`. |
 
-The editor, in `admin/policies/create/`, draws the flow with React Flow (`@xyflow/react`):
+The editor, in `admin/trigger-flows/create/`, draws the flow with React Flow (`@xyflow/react`):
 
 | File | What it does |
 | --- | --- |
-| `PolicyEditorPage.tsx` | Puts the parts together: the heading with Save, Add a step, and the diagram. |
-| `usePolicyFlowEditor.ts` | The state of the flow being drawn. |
+| `TriggerFlowEditorPage.tsx` | Puts the parts together: the heading with Save, Add a step, and the diagram. |
+| `useFlowEditor.ts` | The state of the flow being drawn. |
 | `flowGraph.ts` | Turns the domain flow into React Flow's nodes and edges, and back; places the steps. |
-| `PolicyFlowCanvas.tsx`, `StepNode.tsx` | The diagram, and one step in it. |
+| `FlowCanvas.tsx`, `StepNode.tsx` | The diagram, and one step in it. |
+| `FlowContextMenu.tsx` | The right-click menu of a step or an arrow. |
 | `AddStepPanel.tsx` | Add a step: the buttons (`StepKindPicker.tsx`), or the form of a step made by a role (`RoleStepForm.tsx`). |
 | `newStep.ts`, `stepOptions.ts` | Which kinds of step can be added next, and how the buttons group and describe them. |
 | `StepMark.tsx`, `StepSummary.tsx` | A kind of step's icon and card, the same wherever the kind is shown. |
-| `SavePolicyButton.tsx` | Save, and what stops the flow being saved. |
+| `SaveTriggerFlowButton.tsx` | Save, and what stops the flow being saved. |
 
 ## Recipes
 
@@ -136,11 +138,11 @@ its `SubmitButton` and a message saying how it went (`WriteOutcomeMessage` for a
 
 `useAction` (in `hooks/`) is the same without TideCloak, for any async action.
 
-### A new kind of step in a policy's flow
+### A new kind of step in a trigger flow
 
-1. In `admin/policies/policyFlow.ts`, add it to `STEP_KIND_IDS` and `Step`. The compiler then points out everything else
-   each kind needs: its label and inputs there, its place in the diagram (`LAYOUT` in `create/flowGraph.ts`), and its
-   icon (`STEP_ICONS` in `create/StepMark.tsx`).
+1. In `admin/trigger-flows/flow.ts`, add it to `STEP_KIND_IDS` and `Step`. The compiler then points out everything else
+   each kind needs: its label and what it connects to there, its size in the diagram (`STEP_SIZES` in
+   `create/flowGraph.ts`), and its icon (`STEP_ICONS` in `create/StepMark.tsx`).
 2. It can't point out these: list the kind in a group in `create/stepOptions.ts`, for its button in Add a step, and give
    it a colour in `styles/app.css` (`.step-kind-<kind>`).
 3. If it can't always be added, say when it can in `canAdd` (`create/newStep.ts`).

@@ -1,7 +1,9 @@
 # CommitFlow.Server and the TideCloak it needs, for development:
 #   docker compose up --build
 # App: http://localhost:5092   TideCloak: http://localhost:8080 (admin / password)
-# The commitflow realm is imported from importConfigs/commitflow-realm.json, with its own admin (admin / pass):
+# The first time, the app opens its setup page: sign in with admin / pass.
+# The commitflow realm is imported from importConfigs/commitflow-realm.json, with its own admin (admin / pass, until
+# the setup page replaces that password with a Tide account):
 #   http://localhost:8080/admin/commitflow/console/
 #
 # The TideCloak realm must be named "commitflow": the hostname below is derived from it.
@@ -20,9 +22,10 @@ services:
       # Where Asgard reaches TideCloak over mTLS (port 8443): base32(sha256("commitflow")).client.localhost
       - "hsvsmuo67udxx5zqpiconpuyaegugorvxs7rhcohpd7w2ezdjeea.client.localhost:127.0.0.1"
     ports:
-      - "8080:8080"
-      - "8443:8443"
-      - "5092:5092" # the server, which shares this container's network
+      # Only for this computer, as the passwords are well known
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8443:8443"
+      - "127.0.0.1:5092:5092" # the server, which shares this container's network
     volumes:
       - tidecloak-db:/opt/keycloak/data/h2 # only the database: all of data/ would hide the baked-in realm
     healthcheck:
@@ -45,7 +48,6 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "5092" # 8080 is TideCloak's
     volumes:
-      - ./src/CommitFlow.Server/appsettings.json:/app/appsettings.json:ro # the adapter config
       - server-data:/data
     depends_on:
       tidecloak:
@@ -54,4 +56,4 @@ services:
 
 volumes:
   tidecloak-db:
-  server-data: # the SQLite database and the server's enrolled Tide identity
+  server-data: # the SQLite database, the TideCloak config made by the setup page, and the server's enrolled Tide identity

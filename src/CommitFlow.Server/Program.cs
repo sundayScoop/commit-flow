@@ -1,9 +1,17 @@
 using System.Text.Json.Serialization;
+using CommitFlow.Server;
 using CommitFlow.Server.Data;
+using CommitFlow.Server.Setup;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
 
+// The first time, run the setup page: it makes the config the app needs to start.
+var setupFiles = new SetupFiles(Directory.GetCurrentDirectory());
+if (!setupFiles.Exist) await SetupHost.RunAsync(args, setupFiles);
+if (!setupFiles.Exist) return; // stopped before setup was finished
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile(setupFiles.Server);
 
 builder.AddAsgard(opts =>
     {
@@ -40,9 +48,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Host the React app (CommitFlow.Server.Ui), whose build output arrives here as static web assets.
-app.UseDefaultFiles();                   // "/" serves index.html
-app.MapStaticAssets();                   // the built files: index.html, assets/*, silent-check-sso.html, tidecloak.json
-app.MapFallbackToFile("/index.html");    // any other page path (e.g. /login, opened by `commitflow auth login`) loads the app
+app.MapSetupStatus();
+app.MapGet("/tidecloak.json", () => Results.File(setupFiles.Ui, "application/json"));
+app.MapUi();
 
 app.Run();

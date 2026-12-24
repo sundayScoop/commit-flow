@@ -12,6 +12,12 @@
 *.db-shm
 *.db-wal
 
+# The TideCloak config the setup page makes: it belongs to one realm, and holds an enrollment token
+tidecloak-server.json*
+tidecloak-ui.json*
+# The setup page's session, until setup is finished
+setup-session
+
 # Local environment overrides (commit an .env.example instead)
 .env.*
 !.env.example

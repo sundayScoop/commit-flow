@@ -1,4 +1,5 @@
 import { HttpError, NotSignedInError } from '../api/httpClient.ts'
+import { errorText } from './errorText.ts'
 
 type ApiErrorMessageProps = {
   error: unknown
@@ -18,5 +19,5 @@ function describe(error: unknown, action: string, forbidden: string) {
     return <>You're not signed in. <a href="/login">Sign in</a> to {action}.</>
   }
   if (error instanceof HttpError && error.status === 403) return forbidden
-  return `Could not ${action}: ${error instanceof Error ? error.message : String(error)}`
+  return `Could not ${action}: ${errorText(error)}`
 }

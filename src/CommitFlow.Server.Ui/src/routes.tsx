@@ -28,6 +28,8 @@ import { route } from './routing/route.ts'
 export const ROUTES = [
   route({ path: '/', access: 'public', layout: 'none', render: () => <LandingPage /> }),
   route({ path: '/login', access: 'public', layout: 'none', render: () => <LoginPage /> }),
+  // Only listed for links: setup/SetupGate.tsx shows the page, in place of the router.
+  route({ path: '/setup', access: 'public', layout: 'none', render: () => null }),
 
   route({ path: '/home', render: () => <HomePage /> }),
   route({ path: '/admin-dashboard/repos', render: () => <GitReposPage /> }),

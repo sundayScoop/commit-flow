@@ -300,6 +300,7 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* Shown but not edited: greyed, so it doesn't look editable. */
 .field input[readonly] { background: var(--tide-surface-subtle); }
 .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--tide-danger); }
+.field > .checkbox-label { display: flex; align-items: center; gap: var(--tide-space-2); }
 .field-error { margin: 0; font-size: var(--tide-text-small); color: var(--tide-danger); }
 
 /* A label over something that isn't an input, e.g. a row of choices; styled as a field's label. */
@@ -510,6 +511,23 @@ a:hover, a:focus-visible { opacity: 0.8; }
 /* A page form's buttons side by side, e.g. Save changes and Delete role. */
 .form-actions { display: flex; flex-wrap: wrap; gap: var(--tide-space-3); }
 .form-actions .btn { height: 40px; }
+
+/* ---------- Setup (setup/) ---------- */
+.setup-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tide-space-2) var(--tide-space-8);
+  margin: 0 0 var(--tide-space-8);
+  padding-left: var(--tide-space-5);
+  font-size: var(--tide-text-small);
+  color: var(--tide-text-muted);
+}
+.setup-steps [aria-current="step"] { color: var(--tide-brand); font-weight: var(--tide-weight-semibold); }
+.setup-help { max-width: 640px; margin-top: var(--tide-space-8); font-size: var(--tide-text-small); color: var(--tide-text-muted); }
+.setup-help summary { cursor: pointer; }
+.setup-help ul { padding-left: var(--tide-space-5); }
+.setup-help li { margin-top: var(--tide-space-2); }
+.setup-approvals { margin: 0; padding-left: var(--tide-space-5); font-size: var(--tide-text-small); }
 
 /* ---------- Search bar (components/SearchBar.tsx) ---------- */
 .search-form {

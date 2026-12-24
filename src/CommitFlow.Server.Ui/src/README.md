@@ -5,11 +5,12 @@ Each layer depends only on the layers above it in this list.
 | Folder | What goes there | Rule |
 | --- | --- | --- |
 | `api/` | The HTTP client, paging types, and one module per server resource (`api/tidecloak/users.ts`, `roles.ts`, ...; CommitFlow.Server's in `api/commitflow/`). | No React except hooks. Functions take the client as their first argument. |
-| `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useLoad`, `useAction`, `useForm`, `useLocationHash`, `useOutsidePress`. | No feature-specific code. |
-| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `DataTable`, `TextField`, `SelectField`, `RadioCards`, `MultiSelectField`, `RadioListField`, `ConfirmModal`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
+| `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useLoad`, `useAction`, `useForm`, `usePolling`, `useLocationHash`, `useOutsidePress`. | No feature-specific code. |
+| `components/` | Reusable UI: `SectionTabs`, `Tabs`, `DataTable`, `TextField`, `CheckboxField`, `SelectField`, `RadioCards`, `MultiSelectField`, `RadioListField`, `ConfirmModal`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
 | `routing/` | Matching the URL to a page (`Router.tsx`, `route.ts`) and `href()` for links. | Generic: the pages are listed in `routes.tsx`, and `App.tsx` hands the router the side menu. `href()` reads only the type of `routes.tsx`, to check links. |
 | `layout/` | The frame around signed-in pages: the side menu (`SiteLayout.tsx`) and its links (`navigation.ts`). A link can carry a badge: they are wired in `App.tsx` (`MENU_BADGES`), so the menu stays free of features. | |
 | `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
+| `setup/` | First-time setup. `SetupGate.tsx` wraps the whole app: until CommitFlow.Server says setup is done, every page leads to `/setup`. One component per step; the server decides which is next (`Setup/SetupService.cs`). | TideCloak has no config until the last step, so only `ApproveServerStep.tsx` may use it. |
 | `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad` and `useAdminAction` for TideCloak, `useServerSearch` and `useServerLoad` for CommitFlow.Server, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
 | `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Trigger Flows (`trigger-flows/TriggerFlowsPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
 | `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Trigger Flows tabs are the lists from `roles/` and `trigger-flows/`; a tab only this page has would get a folder here. | Same as above. |
@@ -169,7 +170,8 @@ its `SubmitButton` and a message saying how it went (`WriteOutcomeMessage` for a
 
 Always go through the shared client: `useTideCloakAdmin()` for TideCloak's admin API (or `useAdminSearch` /
 `useAdminAction`, which pass it in), and `useHttpClient('')` for CommitFlow.Server (or `useServerSearch` /
-`useServerLoad`). Never call `fetch` directly.
+`useServerLoad`). Never call `fetch` directly
+(`api/commitflow/setup.ts` is the exception, as setup runs before anyone can sign in).
 Access tokens are DPoP-bound, and only TideCloak's `fetch`, which the client wraps, can send them; see the top of
 `api/httpClient.ts` for why.
 

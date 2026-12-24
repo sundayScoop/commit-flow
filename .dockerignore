@@ -8,4 +8,7 @@
 **/*.pem
 **/*.crt
 **/*.db*
+**/tidecloak-server.json*
+**/tidecloak-ui.json*
+**/setup-session
 .git

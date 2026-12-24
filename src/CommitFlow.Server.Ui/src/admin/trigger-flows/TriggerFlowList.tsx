@@ -1,29 +1,25 @@
-import type { ReactNode } from 'react'
-import DataTable, { type Column, type RowLink } from '../../components/DataTable.tsx'
+import { useMemo } from 'react'
+import DataTable, { type Column } from '../../components/DataTable.tsx'
 import LineIcon from '../../components/LineIcon.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
-import { scopeLabel } from '../roles/role.ts'
+import { roleLabel } from '../roles/role.ts'
 import { useServerSearch } from '../shared/useServerSearch.ts'
+import { rolesInRepo, type TriggerFlow } from './triggerFlow.ts'
+import { NAME_COLUMN, STATUS_COLUMN, triggerFlowLink, TYPE_COLUMN } from './triggerFlowColumns.tsx'
+import { newTriggerFlowInRepoHref } from './triggerFlowHrefs.ts'
 import { searchRepoTriggerFlows } from './triggerFlowsApi.ts'
-import { editTriggerFlowHref, newTriggerFlowInRepoHref } from './triggerFlowHrefs.ts'
-import { triggerFlowLabel, requestOf, type TriggerFlow, type TriggerFlowRequest } from './triggerFlow.ts'
-import { triggerFlowKind } from './flow.ts'
 
-const TRIGGER_FLOW_COLUMNS: readonly Column<TriggerFlow>[] = [
-  requestColumn('Requested by', ({ role }) => role),
-  requestColumn('Applies to', ({ scope }) => scopeLabel(scope)),
-  requestColumn('Action', ({ action }) => triggerFlowKind(action)),
-]
-
-// A repo's Trigger Flows tab: the trigger flows that apply in it, each opening Edit Trigger Flow, and a button to create one.
+// A repo's Trigger Flows tab: the trigger flows connected to a role that applies in it, each opening Edit
+// Trigger Flow, and a button to create one.
 export default function TriggerFlowList({ repoName }: { repoName: string }) {
   const triggerFlows = useServerSearch((server, query, page) => searchRepoTriggerFlows(server, repoName, query, page))
+  const columns = useMemo(() => [NAME_COLUMN, rolesColumn(repoName), TYPE_COLUMN, STATUS_COLUMN], [repoName])
 
   return (
     <>
       <div className="toolbar">
-        <SearchBar label="Search trigger flows" placeholder="Role name" onSearch={triggerFlows.search} busy={triggerFlows.loading} />
+        <SearchBar label="Search trigger flows" placeholder="Trigger flow name" onSearch={triggerFlows.search} busy={triggerFlows.loading} />
         <a className="btn btn-secondary" href={newTriggerFlowInRepoHref(repoName)}>
           <LineIcon name="plus" />
           Create Flow
@@ -36,25 +32,17 @@ export default function TriggerFlowList({ repoName }: { repoName: string }) {
         action="list trigger flows"
         forbidden="Your account can't list trigger flows."
       >
-        {items => <DataTable rows={items} rowKey={({ id }) => String(id)} columns={TRIGGER_FLOW_COLUMNS} rowLink={editLink} />}
+        {items => <DataTable rows={items} rowKey={({ id }) => String(id)} columns={columns} rowLink={triggerFlowLink} />}
       </SearchResults>
     </>
   )
 }
 
-// A column showing part of each trigger flow's request.
-function requestColumn(header: string, cell: (request: TriggerFlowRequest) => ReactNode): Column<TriggerFlow> {
+// The connected roles that apply in this repo, e.g. "developer (tide-js), qa (global)".
+function rolesColumn(repoName: string): Column<TriggerFlow> {
   return {
-    header,
-    cell: triggerFlow => {
-      const request = requestOf(triggerFlow.flow)
-      return request && cell(request)
-    },
+    header: 'Connected Roles',
+    cell: triggerFlow =>
+      rolesInRepo(triggerFlow, repoName).map(({ role, scope }) => roleLabel({ name: role, scope })).join(', '),
   }
-}
-
-// e.g. "Edit Git Commit Trigger Flow for developer (a)".
-function editLink(triggerFlow: TriggerFlow): RowLink {
-  const request = requestOf(triggerFlow.flow)
-  return { href: editTriggerFlowHref(triggerFlow), label: `Edit ${request ? triggerFlowLabel(request) : 'trigger flow'}` }
 }

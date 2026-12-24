@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import TriggerFlowsBackLink from '../TriggerFlowsBackLink.tsx'
 import { roleIn, type Role } from '../../roles/role.ts'
@@ -15,7 +15,7 @@ import { useFlowEditor } from './useFlowEditor.ts'
 
 type TriggerFlowEditorPageProps = {
   /** The page's heading, e.g. "Edit trigger flow". */
-  title: ReactNode
+  title: string
   /** The flow the diagram starts with: the trigger flow's own when editing one. */
   initialFlow: Flow
   /** The trigger flow being edited; none when creating one. */
@@ -47,9 +47,8 @@ function TriggerFlowEditor({ title, initialFlow, triggerFlow, repoName }: Trigge
   const requestScope = request?.scope ?? { kind: 'global' }
   const { state: roles } = useAdminLoad((admin, signal) => listRolesActingIn(admin, requestScope, signal))
 
-  // A new flow for a role starts connected to it.
   const [connectedRoles, setConnectedRoles] = useState<readonly Role[]>(() =>
-    (triggerFlow?.triggerRoles ?? (request ? [request] : [])).map(({ role, scope }) => roleIn(role, scope)),
+    (triggerFlow?.triggerRoles ?? []).map(({ role, scope }) => roleIn(role, scope)),
   )
   const needsConnecting = connectedRoles.length === 0
   const problems = needsConnecting ? [NO_ROLE_PROBLEM, ...editor.problems] : editor.problems
@@ -64,7 +63,7 @@ function TriggerFlowEditor({ title, initialFlow, triggerFlow, repoName }: Trigge
           <h1>{title}</h1>
           {!readOnly && (
             <div className="flow-heading-actions">
-              {/* A flow created for a role has its one role already. */}
+              {/* An older flow, created for a role, has its one role already. */}
               {!request && (
                 <ConnectRolesButton
                   connected={connectedRoles}

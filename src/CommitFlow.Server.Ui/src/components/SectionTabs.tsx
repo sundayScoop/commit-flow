@@ -16,7 +16,7 @@ export type Section<Props extends object = object> = {
 }
 
 type SectionTabsProps<Props extends object> = {
-  /** Accessible name for the tab strip, e.g. "Access sections". */
+  /** Accessible name for the tab strip, e.g. "Flow sections". */
   label: string
   /** The tabs, in display order; the first opens when the URL names none. */
   sections: readonly Section<Props>[]

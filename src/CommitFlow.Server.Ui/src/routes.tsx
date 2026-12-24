@@ -1,9 +1,9 @@
 import ApprovalsPage from './admin/approvals/ApprovalsPage.tsx'
-import ManageAccessPage from './admin/manage-access/ManageAccessPage.tsx'
+import ManageFlowsPage from './admin/manage-flows/ManageFlowsPage.tsx'
 import CreateTriggerFlowPage from './admin/trigger-flows/create/CreateTriggerFlowPage.tsx'
 import EditTriggerFlowPage from './admin/trigger-flows/edit/EditTriggerFlowPage.tsx'
 import TriggerFlowsPage from './admin/trigger-flows/TriggerFlowsPage.tsx'
-import { repoFromQuery, requestFromQuery } from './admin/trigger-flows/triggerFlowHrefs.ts'
+import { repoFromQuery } from './admin/trigger-flows/triggerFlowHrefs.ts'
 import AddRepoPage from './admin/repos/AddRepoPage.tsx'
 import GitReposPage from './admin/repos/GitReposPage.tsx'
 import { repoNameFromQuery } from './admin/repos/repoHrefs.ts'
@@ -49,21 +49,20 @@ export const ROUTES = [
     render: ({ name }) => <EditRolePage role={{ name, kind: 'global' }} />,
   }),
   route({ path: '/admin-dashboard/trigger-flows', render: () => <TriggerFlowsPage /> }),
-  // ?role=<name>&repo=<name>&action=<action>: the request the trigger flow starts with, if any. No repo means
-  // a global role. ?repo=<name> alone: a flow with no role yet, to connect that repo's roles to.
+  // ?repo=<name>: the repo it was opened from, whose roles can be connected.
   route({
     path: '/admin-dashboard/trigger-flows/new',
-    render: (_, query) => <CreateTriggerFlowPage request={requestFromQuery(query)} repoName={repoFromQuery(query)} />,
+    render: (_, query) => <CreateTriggerFlowPage repoName={repoFromQuery(query)} />,
   }),
   // After /new, which would otherwise be read as a trigger flow's id.
   route({ path: '/admin-dashboard/trigger-flows/:id', render: ({ id }) => <EditTriggerFlowPage id={id} /> }),
   route({
-    path: '/admin-dashboard/manage-access/:repoName',
-    render: ({ repoName }) => <ManageAccessPage repoName={repoName} />,
+    path: '/admin-dashboard/manage-flows/:repoName',
+    render: ({ repoName }) => <ManageFlowsPage repoName={repoName} />,
   }),
   route({ path: '/docs', render: () => <ComingSoonPage title="Docs" /> }),
   route({ path: '/update', render: () => <ComingSoonPage title="Update" /> }),
 ] as const
 
-/** Every route's path, e.g. '/home' or '/admin-dashboard/manage-access/:repoName'. */
+/** Every route's path, e.g. '/home' or '/admin-dashboard/manage-flows/:repoName'. */
 export type RoutePath = (typeof ROUTES)[number]['path']

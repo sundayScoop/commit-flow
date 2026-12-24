@@ -2,7 +2,7 @@ import { useHttpClient } from '../../api/useHttpClient.ts'
 import DataTable, { type Column, type RowLink } from '../../components/DataTable.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
-import { manageAccessHref } from '../manage-access/manageAccessHref.ts'
+import { manageFlowsHref } from '../manage-flows/manageFlowsHref.ts'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminSearch } from '../shared/useAdminSearch.ts'
 import { validateRepoName } from './repo.ts'
@@ -15,7 +15,7 @@ const REPO_COLUMNS: readonly Column<RepoWithRoles>[] = [
   { header: 'Roles', cell: repo => repo.roles.join(' · ') || 'None' },
 ]
 
-// The Git Repos page: every repo, each opening its Manage Access page.
+// The Git Repos page: every repo, each opening its Manage Flows page.
 export default function GitReposPage() {
   const server = useHttpClient('')
   const repos = useAdminSearch<RepoWithRoles>((admin, query, page) => searchReposWithRoles(server, admin, query, page))
@@ -35,14 +35,14 @@ export default function GitReposPage() {
         action="list repos"
         forbidden={missingRoleMessage('list repos', 'view-realm')}
       >
-        {items => <DataTable rows={items} rowKey={repo => String(repo.id)} columns={REPO_COLUMNS} rowLink={manageAccessLink} />}
+        {items => <DataTable rows={items} rowKey={repo => String(repo.id)} columns={REPO_COLUMNS} rowLink={manageFlowsLink} />}
       </SearchResults>
     </main>
   )
 }
 
-function manageAccessLink({ name }: RepoWithRoles): RowLink {
-  return { href: manageAccessHref(name), label: `Manage access to ${name}` }
+function manageFlowsLink({ name }: RepoWithRoles): RowLink {
+  return { href: manageFlowsHref(name), label: `Manage flows for ${name}` }
 }
 
 // The repo's URL, as a link if a browser can open it.

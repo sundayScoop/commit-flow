@@ -5,7 +5,6 @@ import { listText } from '../../components/listText.ts'
 import SubmitButton from '../../components/SubmitButton.tsx'
 import TextField from '../../components/TextField.tsx'
 import { useForm } from '../../hooks/useForm.ts'
-import RoleTriggerFlowsSection from '../trigger-flows/RoleTriggerFlowsSection.tsx'
 import { missingRoleMessage } from '../shared/missingRoleMessage.ts'
 import { useAdminAction } from '../shared/useAdminAction.ts'
 import { useAdminLoad } from '../shared/useAdminLoad.ts'
@@ -24,7 +23,7 @@ import RolesBackLink from './RolesBackLink.tsx'
 import { changeRoleRepos, deleteRoles, getRole, type RoleWrite } from './rolesApi.ts'
 import RoleWritesMessage from './RoleWritesMessage.tsx'
 
-// The Edit Role page: change the repos a role is in, delete it, or manage its trigger flows.
+// The Edit Role page: change the repos a role is in, or delete it.
 export default function EditRolePage({ role }: { role: RoleKey }) {
   return (
     <main className="page">
@@ -54,18 +53,15 @@ function EditRole({ role }: { role: RoleKey }) {
   if (state.status === 'loaded' && state.data.length > 0) {
     const roles = state.data
     return (
-      <>
-        <EditRoleForm
-          role={role}
-          current={roles}
-          saving={save.running}
-          deleting={remove.running}
-          onSave={changes => void save.run(toRoleRepoChanges(role.name, roles, changes))}
-          onDelete={() => void remove.run(roles)}
-          result={result}
-        />
-        <RoleTriggerFlowsSection role={role.name} scopes={roles.map(({ scope }) => scope)} />
-      </>
+      <EditRoleForm
+        role={role}
+        current={roles}
+        saving={save.running}
+        deleting={remove.running}
+        onSave={changes => void save.run(toRoleRepoChanges(role.name, roles, changes))}
+        onDelete={() => void remove.run(roles)}
+        result={result}
+      />
     )
   }
   return (

@@ -10,7 +10,7 @@ export type StaticRoutePath = Exclude<RoutePath, `${string}:${string}`>
 /**
  * The URL of a page, checked when compiling: an unknown page or a missing parameter is a type error.
  *
- *   href('/admin-dashboard/manage-access/:repoName', { repoName })
+ *   href('/admin-dashboard/manage-flows/:repoName', { repoName })
  */
 export function href<Path extends RoutePath>(
   path: Path,

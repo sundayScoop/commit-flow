@@ -12,7 +12,7 @@ import type { RoleScope } from '../roles/role.ts'
 // required, in any order, and approvals in parallel are alternatives. The same role twice on a path means two people.
 //
 // The request is made by someone holding a role connected to the trigger flow (triggerRoles in triggerFlow.ts); the step
-// names that role itself when the flow was created for one. An approval is made by someone holding the step's role.
+// names a role itself only in older flows, created for one. An approval is made by someone holding the step's role.
 //
 // checkLink says whether one new link is allowed, and findProblems checks a whole flow. To add a kind of step, see
 // src/README.md.
@@ -26,11 +26,11 @@ export type RoleStepKind = 'request' | 'approval'
 export const TRIGGER_FLOW_ACTION_IDS = ['sign-commit', 'sign-release-tag'] as const
 export type TriggerFlowAction = (typeof TRIGGER_FLOW_ACTION_IDS)[number]
 
-/** What a request with no role connected can be for: one action, or both. */
+/** What a request that names no role can be for: one action, or both. */
 export const REQUEST_ACTION_IDS = ['both', ...TRIGGER_FLOW_ACTION_IDS] as const
 export type RequestAction = (typeof REQUEST_ACTION_IDS)[number]
 
-/** A request with no role connected yet. */
+/** A request that names no role, as every new one is. */
 export type UnconnectedRequest = { kind: 'request'; action: RequestAction; role?: undefined; scope?: undefined }
 
 /** One step, as the admin set it up. */
@@ -75,7 +75,7 @@ export const STEP_KINDS: Record<StepKind, StepKindInfo> = {
 type ActionInfo = {
   /** The type of trigger flow it has, e.g. for a column of types. */
   type: string
-  /** What is done, e.g. "Create Commit Signing Trigger Flow". */
+  /** What is done, e.g. "Commit Signing". */
   label: string
 }
 
@@ -83,11 +83,6 @@ export const ACTIONS: Record<RequestAction, ActionInfo> = {
   both: { type: 'Git Commit and Release Tag', label: 'Commit and Release Tag Signing' },
   'sign-commit': { type: 'Git Commit', label: 'Commit Signing' },
   'sign-release-tag': { type: 'Release Tag', label: 'Release Tag Signing' },
-}
-
-/** What an action's trigger flows are called, e.g. "Git Commit Trigger Flow". */
-export function triggerFlowKind(action: TriggerFlowAction): string {
-  return `${ACTIONS[action].type} Trigger Flow`
 }
 
 export function needsRole(kind: StepKind): kind is RoleStepKind {
@@ -168,21 +163,6 @@ export function findProblems(flow: Flow): FlowProblem[] {
     }
   }
   return problems
-}
-
-/** The fewest approvals that let the flow execute; 0 if it needs none. */
-export function approvalsNeeded(flow: Flow): number {
-  const seen = new Set<string>()
-  let reached: readonly FlowStep[] = flow.steps.filter(step => step.kind === 'request')
-  // Each round is one more step along every path. Execute is one step after the last approval.
-  for (let approvals = -1; reached.length > 0; approvals++) {
-    if (reached.some(step => step.kind === 'execute')) return approvals
-    const from = new Set(reached.map(step => step.id))
-    from.forEach(id => seen.add(id))
-    const next = new Set(flow.links.filter(link => from.has(link.from)).map(link => link.to))
-    reached = flow.steps.filter(step => next.has(step.id) && !seen.has(step.id))
-  }
-  return 0
 }
 
 /**

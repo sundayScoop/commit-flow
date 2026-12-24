@@ -10,7 +10,7 @@ export type TabItem<Id extends string> = {
 }
 
 type TabsProps<Id extends string> = {
-  /** Accessible name for the tab strip, e.g. "Access sections". */
+  /** Accessible name for the tab strip, e.g. "Flow sections". */
   label: string
   items: readonly TabItem<Id>[]
   selectedId: Id

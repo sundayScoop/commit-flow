@@ -12,7 +12,6 @@ import {
   appliesInRepo,
   compareTriggerFlows,
   requestActionOf,
-  requestOf,
   type NewTriggerFlow,
   type TriggerFlow,
   type TriggerRole,
@@ -39,7 +38,7 @@ export async function searchTriggerFlows(server: HttpClient, query: string, page
   return pageOf(matches, page)
 }
 
-/** Searches the trigger flows that apply in a repo, by role name. */
+/** Searches the trigger flows connected to a role that applies in a repo, by name. */
 export async function searchRepoTriggerFlows(
   server: HttpClient,
   repoName: string,
@@ -49,7 +48,7 @@ export async function searchRepoTriggerFlows(
   const needle = query.toLowerCase()
   const matches = (await listTriggerFlows(server, page.signal))
     .filter(triggerFlow => appliesInRepo(triggerFlow, repoName))
-    .filter(triggerFlow => requestOf(triggerFlow.flow)?.role.toLowerCase().includes(needle))
+    .filter(({ name }) => name.toLowerCase().includes(needle))
   return pageOf(matches, page)
 }
 

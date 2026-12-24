@@ -1,19 +1,19 @@
-import DataTable, { type Column, type RowLink } from '../../components/DataTable.tsx'
+import DataTable, { type Column } from '../../components/DataTable.tsx'
 import LineIcon from '../../components/LineIcon.tsx'
 import SearchBar from '../../components/SearchBar.tsx'
 import SearchResults from '../../components/SearchResults.tsx'
 import { useServerSearch } from '../shared/useServerSearch.ts'
 import ConnectedRolesCell from './ConnectedRolesCell.tsx'
-import { ACTIONS } from './flow.ts'
-import { requestActionOf, type TriggerFlow } from './triggerFlow.ts'
-import { editTriggerFlowHref, newTriggerFlowHref } from './triggerFlowHrefs.ts'
+import type { TriggerFlow } from './triggerFlow.ts'
+import { NAME_COLUMN, STATUS_COLUMN, triggerFlowLink, TYPE_COLUMN } from './triggerFlowColumns.tsx'
+import { newTriggerFlowHref } from './triggerFlowHrefs.ts'
 import { searchTriggerFlows } from './triggerFlowsApi.ts'
 
 const COLUMNS: readonly Column<TriggerFlow>[] = [
-  { header: 'Name', cell: ({ name }) => name },
+  NAME_COLUMN,
   { header: 'Roles Connected', cell: triggerFlow => <ConnectedRolesCell triggerFlow={triggerFlow} /> },
-  { header: 'Type', cell: triggerFlowType },
-  { header: 'Status', cell: ({ pending }) => (pending ? <span className="badge">Pending</span> : 'Ready') },
+  TYPE_COLUMN,
+  STATUS_COLUMN,
 ]
 
 // The Trigger Flows page: every trigger flow, each opening Edit Trigger Flow.
@@ -41,17 +41,8 @@ export default function TriggerFlowsPage() {
         action="list trigger flows"
         forbidden="Your account can't list trigger flows."
       >
-        {items => <DataTable rows={items} rowKey={({ id }) => String(id)} columns={COLUMNS} rowLink={editLink} />}
+        {items => <DataTable rows={items} rowKey={({ id }) => String(id)} columns={COLUMNS} rowLink={triggerFlowLink} />}
       </SearchResults>
     </main>
   )
-}
-
-function triggerFlowType({ flow }: TriggerFlow): string | null {
-  const action = requestActionOf(flow)
-  return action && ACTIONS[action].type
-}
-
-function editLink(triggerFlow: TriggerFlow): RowLink {
-  return { href: editTriggerFlowHref(triggerFlow), label: `${triggerFlow.pending ? 'View' : 'Edit'} ${triggerFlow.name}` }
 }

@@ -22,7 +22,7 @@ export default function StepNode({ id, data: { step, readOnly }, selected }: Nod
   )
 }
 
-// What the step is, as a sentence, or a dropdown for a request with no role connected.
+// What the step is, as a sentence, or a dropdown for a request that names no role.
 function StepDetail({ id, step, readOnly }: { id: string; step: Step; readOnly: boolean }) {
   switch (step.kind) {
     case 'request':

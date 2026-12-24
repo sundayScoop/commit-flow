@@ -4,18 +4,20 @@ import { getSetupStep } from '../api/commitflow/setup.ts'
 import type { ChangeRequest } from '../api/tidecloak/changeRequests.ts'
 import { useEnclaveSigner } from '../api/tidecloak/useEnclaveSigner.ts'
 import { useTideCloakAdmin } from '../api/tidecloak/useTideCloakAdmin.ts'
+import { errorText } from '../components/errorText.ts'
 import LoadingBar from '../components/LoadingBar.tsx'
 import { useAction } from '../hooks/useAction.ts'
 import { usePolling } from '../hooks/usePolling.ts'
 import { href } from '../routing/href.ts'
 import { approveServer, listServerApprovals, serverApprovalLabel } from './serverApprovals.ts'
+import SetupError from './SetupError.tsx'
 import StepError from './StepError.tsx'
 
 // The last step, and the first thing the new Tide admin does: they sign in with Tide and approve the server.
 export default function ApproveServerStep() {
   const { authenticated, isInitializing, initError, login } = useTideCloak()
 
-  if (initError) return <p className="message error" role="alert">Could not start TideCloak: {initError.message}</p>
+  if (initError) return <SetupError>Could not start TideCloak: {initError.message}</SetupError>
   if (isInitializing) return <LoadingBar />
   if (authenticated) return <Approve />
   return (
@@ -41,9 +43,15 @@ function Approve() {
     await load.run(undefined)
   }, { active: !approve.running, intervalMs: 3000 })
 
-  // The server collects its certificate once it's approved. That is the end of setup.
+  // The server collects its certificate once it's approved, and tries it out. That is the end of setup.
+  const [connectError, setConnectError] = useState<unknown>(null)
   usePolling(async () => {
-    if (await getSetupStep() === 'Done') window.location.replace(href('/home'))
+    try {
+      if (await getSetupStep() === 'Done') window.location.replace(href('/home'))
+      setConnectError(null)
+    } catch (error) {
+      setConnectError(error)
+    }
   }, { active: true, intervalMs: 1500 })
 
   if (approve.state.status === 'done' && requests.length === 0) {
@@ -51,6 +59,7 @@ function Approve() {
       <div className="page-form">
         <p className="message" role="status">Approved. Waiting for the server to connect...</p>
         <LoadingBar />
+        {connectError !== null && <SetupError>{errorText(connectError)}</SetupError>}
       </div>
     )
   }
@@ -70,8 +79,7 @@ function Approve() {
           </button>
         </>
       )}
-      <StepError state={load.state} />
-      <StepError state={approve.state} />
+      <StepError state={approve.state.status === 'failed' ? approve.state : load.state} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
+using Tide.Asgard.Core;
 
 namespace CommitFlow.Server.Setup;
 
@@ -9,9 +10,39 @@ internal static class SetupApi
 {
     private const string Cookie = "commitflow-setup";
 
-    /// <summary>Setup's one endpoint in the running app: is there anything left to do?</summary>
-    public static void MapSetupStatus(this WebApplication app) =>
-        app.MapGet("/api/setup", () => new SetupStatus(ServerCertificate.Exists ? SetupStep.Done : SetupStep.ApproveServer));
+    /// <summary>
+    /// Setup's one endpoint in the running app: is there anything left to do? It's done once the server has reached
+    /// TideCloak with its certificate, which is checked until it has worked once.
+    /// </summary>
+    public static void MapSetupStatus(this WebApplication app)
+    {
+        var hasConnected = false;
+
+        app.MapGet("/api/setup", async (IHttpClientFactory clients, CancellationToken cancellation) =>
+        {
+            if (!ServerCertificate.Exists) return Results.Ok(new SetupStatus(SetupStep.ApproveServer));
+            if (hasConnected) return Results.Ok(new SetupStatus(SetupStep.Done));
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            try
+            {
+                // Asgard's own mTLS client, whose base address is the realm
+                using var reply = await clients.CreateClient("Tidecloak").GetAsync("", timeout.Token);
+                reply.EnsureSuccessStatusCode();
+            }
+            catch (Exception e) when (e is HttpRequestException or AsgardException or OperationCanceledException)
+            {
+                app.Logger.LogWarning(e, "The mTLS connection to TideCloak doesn't work");
+                return Results.Problem(
+                    "The server can't connect to TideCloak over mTLS. If TideCloak has just started, give it a minute. "
+                        + "Otherwise, the server's log says why.",
+                    statusCode: StatusCodes.Status502BadGateway);
+            }
+            hasConnected = true;
+            return Results.Ok(new SetupStatus(SetupStep.Done));
+        });
+    }
 
     /// <summary>Every step of setup, for the setup page's server. All but signing in need the cookie that gives.</summary>
     public static void MapSetupApi(this WebApplication app)

@@ -3,6 +3,7 @@ import { finishSetup, getSetupStep } from '../api/commitflow/setup.ts'
 import LoadingBar from '../components/LoadingBar.tsx'
 import { useAction } from '../hooks/useAction.ts'
 import { usePolling } from '../hooks/usePolling.ts'
+import SetupError from './SetupError.tsx'
 import StepError from './StepError.tsx'
 
 // How long the server may take to start as the app before something is probably wrong.
@@ -33,8 +34,8 @@ export default function FinishStep({ onDone }: { onDone: () => void }) {
   if (finish.state.status === 'failed') {
     return (
       <div className="page-form">
-        <StepError state={finish.state} />
         <button className="btn btn-primary" onClick={() => void finish.run(undefined)}>Try again</button>
+        <StepError state={finish.state} />
       </div>
     )
   }
@@ -47,9 +48,7 @@ export default function FinishStep({ onDone }: { onDone: () => void }) {
       </p>
       <LoadingBar />
       {isOverdue && (
-        <p className="message error" role="alert">
-          The realm is ready, but the Commit Flow server hasn't started again. Its log says why.
-        </p>
+        <SetupError>The realm is ready, but the Commit Flow server hasn't started again. Its log says why.</SetupError>
       )}
     </div>
   )

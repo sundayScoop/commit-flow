@@ -1,4 +1,4 @@
-// What to know when setup doesn't go as planned. Folded away, as most people won't need it.
+// What to know when setup doesn't go as planned. Shown with an error, folded away.
 export default function SetupHelp() {
   return (
     <details className="setup-help">

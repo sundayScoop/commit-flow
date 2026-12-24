@@ -2,8 +2,6 @@ import { HttpError, type HttpClient } from '../../api/httpClient.ts'
 import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import type { WriteOutcome } from '../../api/tidecloak/changeRequests.ts'
 import { createRealmRole, deleteRealmRole, listRolesMatching, type RealmRole } from '../../api/tidecloak/roles.ts'
-import { defaultTriggerFlowFor } from '../trigger-flows/defaultTriggerFlows.ts'
-import { createTriggerFlow } from '../trigger-flows/triggerFlowsApi.ts'
 import {
   automaticRoleDescription,
   groupRoles,
@@ -22,18 +20,15 @@ import {
   type RoleScope,
 } from './role.ts'
 
-// Finding, creating and deleting roles. Screens call these, never the realm role API directly. Roles are in TideCloak
-// (`admin`); the default trigger flows some are created with are in CommitFlow.Server (`server`).
+// Finding, creating and deleting roles. Screens call these, never the realm role API directly. Roles are in
+// TideCloak.
 
 /** How creating or deleting one realm role went. Failures are returned, never thrown. */
-export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultTriggerFlow?: DefaultTriggerFlowResult } & (
+export type RoleWrite = { role: Role; action: 'create' | 'delete' } & (
   | { outcome: WriteOutcome }
   | { outcome: 'exists' }
   | { outcome: 'failed'; error: unknown }
 )
-
-/** How adding a role's default trigger flow went. */
-export type DefaultTriggerFlowResult = { outcome: 'added' } | { outcome: 'failed'; error: unknown }
 
 /**
  * Every realm role that could be one of the app's. "repo::" is in the global names too, so one search finds both
@@ -101,17 +96,15 @@ export async function listRolesActingIn(admin: HttpClient, scope: RoleScope, sig
 }
 
 /**
- * Creates a role in each place asked, with its default trigger flow if it has one. A role that exists elsewhere keeps its
- * GUID. One failure doesn't stop the others.
+ * Creates a role in each place asked. A role that exists elsewhere keeps its GUID. One failure doesn't stop the others.
  */
 export async function createRoles(
-  server: HttpClient,
   admin: HttpClient,
   { name, description, scopes }: NewRoles,
 ): Promise<RoleWrite[]> {
   const kind = scopes.every(scope => scope.kind === 'repo') ? 'repo' : 'global'
   const guid = (await getRole(admin, { name, kind }))[0]?.guid ?? crypto.randomUUID()
-  return Promise.all(scopes.map(scope => createRole(server, admin, { name, description, guid }, scope)))
+  return Promise.all(scopes.map(scope => createRole(admin, { name, description, guid }, scope)))
 }
 
 /** The realm roles behind a role; none if it doesn't exist. */
@@ -135,12 +128,11 @@ export type RoleRepoChanges = {
 
 /** Adds a role to some repositories and removes it from others. One failure doesn't stop the others. */
 export function changeRoleRepos(
-  server: HttpClient,
   admin: HttpClient,
   { name, description, guid, add, remove }: RoleRepoChanges,
 ): Promise<RoleWrite[]> {
   return Promise.all([
-    ...add.map(repoName => createRole(server, admin, { name, description, guid }, { kind: 'repo', repoName })),
+    ...add.map(repoName => createRole(admin, { name, description, guid }, { kind: 'repo', repoName })),
     ...remove.map(role => deleteRole(admin, role)),
   ])
 }
@@ -153,10 +145,8 @@ export function deleteRoles(admin: HttpClient, roles: readonly Role[]): Promise<
 // What each of a role's realm roles is made with.
 type RoleToMake = { name: string; description: string; guid: string }
 
-// Creates a role in one place. Its default trigger flow is added even if the role awaits approval, so it's ready in
-// time.
+// Creates a role in one place.
 async function createRole(
-  server: HttpClient,
   admin: HttpClient,
   { name, description, guid }: RoleToMake,
   scope: RoleScope,
@@ -167,7 +157,7 @@ async function createRole(
       name: role.realmRoleName,
       description: storedDescription(description || automaticRoleDescription(name, scope), guid),
     })
-    return { role, action: 'create', outcome, defaultTriggerFlow: await addDefaultTriggerFlow(server, role) }
+    return { role, action: 'create', outcome }
   } catch (error) {
     const exists = error instanceof HttpError && error.status === 409
     return exists ? { role, action: 'create', outcome: 'exists' } : { role, action: 'create', outcome: 'failed', error }
@@ -179,16 +169,5 @@ async function deleteRole(admin: HttpClient, role: Role): Promise<RoleWrite> {
     return { role, action: 'delete', outcome: await deleteRealmRole(admin, role.realmRoleName) }
   } catch (error) {
     return { role, action: 'delete', outcome: 'failed', error }
-  }
-}
-
-async function addDefaultTriggerFlow(server: HttpClient, role: Role): Promise<DefaultTriggerFlowResult | undefined> {
-  const triggerFlow = defaultTriggerFlowFor(role)
-  if (!triggerFlow) return undefined
-  try {
-    await createTriggerFlow(server, triggerFlow)
-    return { outcome: 'added' }
-  } catch (error) {
-    return { outcome: 'failed', error }
   }
 }

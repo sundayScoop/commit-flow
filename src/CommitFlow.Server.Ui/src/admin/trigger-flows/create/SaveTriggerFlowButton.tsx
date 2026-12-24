@@ -5,6 +5,7 @@ import { closeModal } from '../../../components/closeModal.ts'
 import Modal from '../../../components/Modal.tsx'
 import { useAction } from '../../../hooks/useAction.ts'
 import { href } from '../../../routing/href.ts'
+import GoToApprovalsLink from '../../shared/GoToApprovalsLink.tsx'
 import { createTriggerFlow, updateTriggerFlow } from '../triggerFlowsApi.ts'
 import type { NewTriggerFlow, TriggerFlow, TriggerRole } from '../triggerFlow.ts'
 import type { FlowProblem, Flow } from '../flow.ts'
@@ -23,8 +24,8 @@ type SaveTriggerFlowButtonProps = {
   onProblemsClosed: () => void
 }
 
-// Saves the flow, asking for a name if it's new, shows its change request's id if it has one, then goes to the Trigger
-// Flows page. If it can't be saved, a modal says why.
+// Saves the flow, asking for a name if it's new, shows its change request's id if it has one, with a link to Approvals,
+// then goes to the Trigger Flows page. If it can't be saved, a modal says why.
 export default function SaveTriggerFlowButton({
   flow,
   triggerRoles,
@@ -71,7 +72,11 @@ export default function SaveTriggerFlowButton({
       {changeRequestId && (
         <Modal title="Trigger flow saved" onClose={goToTriggerFlows}>
           <p className="message">It needs approval. Change request ID: <span className="tag">{changeRequestId}</span></p>
-          <OkButton />
+          <div className="modal-actions">
+            {/* Doesn't close the modal: closing it goes to the Trigger Flows page instead. */}
+            <GoToApprovalsLink />
+            <button className="btn btn-primary" type="button" onClick={e => closeModal(e.currentTarget)}>OK</button>
+          </div>
         </Modal>
       )}
       {save.state.status === 'failed' && (

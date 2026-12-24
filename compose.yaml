@@ -18,6 +18,10 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: password
+      # Both are needed for the mTLS endpoint on 8443: TideCloak only serves it when the first is set (to anything), and
+      # names it after the host in the second
+      TIDECLOAK_PRIVATE_DOMAIN_SUFFIX: client.localhost
+      KC_HOSTNAME: http://localhost:8080
     extra_hosts:
       # Where Asgard reaches TideCloak over mTLS (port 8443): base32(sha256("commitflow")).client.localhost
       - "hsvsmuo67udxx5zqpiconpuyaegugorvxs7rhcohpd7w2ezdjeea.client.localhost:127.0.0.1"

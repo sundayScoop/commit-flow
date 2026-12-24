@@ -3,7 +3,6 @@ import ApproveServerStep from './ApproveServerStep.tsx'
 import FinishStep from './FinishStep.tsx'
 import LicenseStep from './LicenseStep.tsx'
 import LinkAccountStep from './LinkAccountStep.tsx'
-import SetupHelp from './SetupHelp.tsx'
 import SignInStep from './SignInStep.tsx'
 
 // The steps as listed on the page.
@@ -32,7 +31,6 @@ export default function SetupPage({ step, onStepDone }: SetupPageProps) {
         ))}
       </ol>
       <CurrentStep step={step} onStepDone={onStepDone} />
-      <SetupHelp />
     </main>
   )
 }

@@ -60,7 +60,6 @@ they show only those created for a role.
 | `triggerFlow.ts` | What a trigger flow is, and finding the one for a request. |
 | `flow.ts` | What a flow is: its kinds of step, what connects to what, and what a complete flow needs. |
 | `triggerFlowsApi.ts` | Finding and saving trigger flows, which are in CommitFlow.Server's database. |
-| `defaultTriggerFlows.ts` | The trigger flows some roles come with. |
 | `triggerFlowHrefs.ts` | The pages' URLs. |
 | `RoleTriggerFlowCell.tsx`, `roleTriggerFlowColumns.tsx` | A role's trigger flows, in a table of roles. |
 | `RoleTriggerFlowsSection.tsx` | A role's trigger flows, on its Edit Role page. |

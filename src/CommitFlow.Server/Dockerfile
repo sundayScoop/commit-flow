@@ -1,13 +1,10 @@
-# Build from the repo root. Ork.Forseti.Sdk isn't published as a package, so its build output is passed in as "ork":
-#   docker build -f src/CommitFlow.Server/Dockerfile -t commitflow-server \
-#     --build-context ork=$HOME/project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0 .
+# Build from the repo root:
+#   docker build -f src/CommitFlow.Server/Dockerfile -t commitflow-server .
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 # The server build also builds the React app
 RUN apk add --no-cache nodejs npm
 WORKDIR /repo
-# Where CommitFlow.Core's HintPath resolves to
-COPY --from=ork Ork.Forseti.Sdk.dll /project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0/
 # Packages get their own layer, so only a change to these files installs them again
 COPY src/CommitFlow.Core/*.csproj src/CommitFlow.Core/
 COPY src/CommitFlow.Server/*.csproj src/CommitFlow.Server/

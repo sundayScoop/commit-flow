@@ -10,8 +10,6 @@ docker compose up --build
 
 Open http://localhost:5092 and follow the setup page. For development only.
 
-> **Known issue:** a fresh clone can't build yet. It needs the unpublished `ork` repo, built, at `../project/ork`.
-
 ## Architecture
 
 ```mermaid
@@ -47,7 +45,8 @@ flowchart LR
 | --- | --- |
 | `src/CommitFlow.Server` | The API, which also serves the UI. `Setup/` is first-time setup. |
 | `src/CommitFlow.Server.Ui` | The React UI. Its [README](src/CommitFlow.Server.Ui/src/README.md) explains the layers and has recipes for common changes. |
-| `src/CommitFlow.Core` | Trigger flows as Tide policies. |
+| `src/CommitFlow.Core` | Trigger flows as Tide policies: `PolicyFlow.cs` reads and encodes a flow, `CommitFlowPolicy.cs` makes the policy. |
+| `src/CommitFlow.Contract` | The contract the Tide network runs to check a signing request against its policy: see [The contract](#the-contract). |
 | `src/CommitFlow.Cli` | The `commitflow` command. |
 | `importConfigs`, `docker` | The TideCloak realm that development starts with, and its image. |
 
@@ -67,11 +66,30 @@ in the same process.
 
 The last step, approving the server's certificate, happens in the running app: `setup/ApproveServerStep.tsx` in the UI.
 
+### The contract
+
+`CommitFlowForsetiContract.cs` runs on the Tide network's nodes (orks), not in the server. Each policy names it by id.
+
+- **Any edit changes its id**, even to a comment: the id is the hash of the file. The changed contract has to be deployed
+  to the orks before policies made with the new id work. Nothing in this repo deploys it.
+- **It has to stand alone.** The orks compile that one file, so it can't use other code from this repo. They also reject
+  some C#, such as static constructors and record classes; the tests don't check for that.
+- **It reads what `CommitFlowPolicy.cs` and `PolicyFlow.cs` write.** Change them together. The bottom of `PolicyFlow.cs`
+  explains the encoding.
+
+The CLI's `ssh-keygen` command, which will ask for signatures, isn't implemented yet. The contract expects it to end the
+message with a `CF-UserKey` and a `CF-Repo` trailer, and to send the git object as the request's data and the SSH signing
+payload as its dynamic data.
+
+Building the contract and its tests needs the unpublished `ork` repo, built, at `../project/ork`. So does building the whole
+solution (`CommitFlow.slnx`). The server, the CLI and Docker don't need it.
+
 ### Checks
 
 ```sh
 dotnet test tests/CommitFlow.Server.Tests              # also builds the server and the UI
+dotnet test tests/CommitFlow.Contract.Tests            # needs the ork repo: see above
 npm run lint --prefix src/CommitFlow.Server.Ui
 ```
 
-The tests use a fake TideCloak (`FakeTideCloak.cs`), so they need nothing running.
+The server's tests use a fake TideCloak (`FakeTideCloak.cs`), so they need nothing running.

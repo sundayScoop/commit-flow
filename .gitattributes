@@ -1,0 +1,2 @@
+# The contract's id is the hash of its exact bytes, so they must be the same in every checkout, Windows included.
+src/CommitFlow.Contract/CommitFlowForsetiContract.cs text eol=lf

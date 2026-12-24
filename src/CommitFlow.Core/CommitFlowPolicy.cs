@@ -8,9 +8,13 @@ public class CommitFlowPolicy : Policy
 {
     public const int CommitFlowPolicyVersion = 1;
 
-    // TODO: the real contract and model ids.
-    private const string CommitFlowContractId = "CONTRACT TODOOO";
-    private const string CommitFlowModelId = "CustomRequest<TODOOO>";
+    // The id the orks give the contract: the SHA-512 of its exact source, in uppercase hex. Any edit to it, even a
+    // comment, makes a new contract, which must be deployed before new policies work.
+    public static readonly string CommitFlowContractId = HashContractSource();
+
+    // The kind of request the policy is for: a DynamicPayloadCustomRequest, which signs DynamicData. People approve Data,
+    // and the contract checks that DynamicData matches it.
+    public const string CommitFlowModelId = "DynamicCustom<CommitFlow>:DynamicCustom<1>";
 
     public CommitFlowPolicy(
         string keyId,
@@ -50,9 +54,14 @@ public class CommitFlowPolicy : Policy
             ["flowhash"] = SHA256.HashData(flowJson.FromUTF8ToByteArray()),
         };
         foreach (var (name, value) in approvalParams) policyParams.Add(name, value);
-        // tr.1, tr.2, ...: the roles that can start the flow.
         foreach (var (index, role) in flow.TriggerRealmRoles().Index()) policyParams.Add($"tr.{index + 1}", role);
 
         return new CommitFlowPolicy(vendorId, new PolicyParameters(policyParams));
+    }
+
+    private static string HashContractSource()
+    {
+        using var source = typeof(CommitFlowPolicy).Assembly.GetManifestResourceStream("CommitFlowForsetiContract.cs")!;
+        return Convert.ToHexString(SHA512.HashData(source));
     }
 }

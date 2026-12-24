@@ -12,10 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- From a build of the ork repo, checked out at ~/project/ork: not published as a package. -->
-    <Reference Include="Ork.Forseti.Sdk">
-      <HintPath>..\..\..\project\ork\Ork.Forseti.Sdk\bin\Debug\net10.0\Ork.Forseti.Sdk.dll</HintPath>
-    </Reference>
+    <!-- Only the source, which CommitFlowPolicy hashes to get the contract's id. The code runs on the orks, not here. -->
+    <EmbeddedResource Include="..\CommitFlow.Contract\CommitFlowForsetiContract.cs" LogicalName="CommitFlowForsetiContract.cs" />
   </ItemGroup>
 
 </Project>

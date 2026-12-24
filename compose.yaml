@@ -44,8 +44,6 @@ services:
     build:
       context: .
       dockerfile: src/CommitFlow.Server/Dockerfile
-      additional_contexts:
-        ork: ../project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0
     # localhost and the hostname above mean TideCloak in here too, so its URLs are the same as with dotnet run
     network_mode: service:tidecloak
     environment:

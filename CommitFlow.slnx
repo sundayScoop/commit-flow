@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CommitFlow.Cli/CommitFlow.Cli.csproj" />
+    <Project Path="src/CommitFlow.Contract/CommitFlow.Contract.csproj" />
     <Project Path="src/CommitFlow.Core/CommitFlow.Core.csproj" />
     <Project Path="src/CommitFlow.Server.Ui/CommitFlow.Server.Ui.esproj">
       <Build />
@@ -8,6 +9,7 @@
     <Project Path="src/CommitFlow.Server/CommitFlow.Server.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/CommitFlow.Contract.Tests/CommitFlow.Contract.Tests.csproj" />
     <Project Path="tests/CommitFlow.Server.Tests/CommitFlow.Server.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,18 @@
+<Project>
+
+  <!-- What the contract compiles against, for it and its tests. From a build of the ork repo, checked out at
+       ../project/ork: not published as packages. -->
+  <PropertyGroup>
+    <OrkSdkDir>$(MSBuildThisFileDirectory)../../../project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0/</OrkSdkDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Ork.Forseti.Sdk" HintPath="$(OrkSdkDir)Ork.Forseti.Sdk.dll" />
+    <Reference Include="Cryptide" HintPath="$(OrkSdkDir)Cryptide.dll" />
+  </ItemGroup>
+
+  <Target Name="CheckOrkSdk" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(OrkSdkDir)Ork.Forseti.Sdk.dll')">
+    <Error Text="The contract and its tests need the ork repo, built, at ../project/ork (looked in $(OrkSdkDir)). Nothing else does." />
+  </Target>
+
+</Project>

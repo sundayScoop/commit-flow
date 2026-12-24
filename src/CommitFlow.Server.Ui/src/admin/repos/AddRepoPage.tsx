@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { addRepo, type NewRepo } from '../../api/commitid/repos.ts'
+import { addRepo, type NewRepo } from '../../api/commitflow/repos.ts'
 import { HttpError } from '../../api/httpClient.ts'
 import { useHttpClient } from '../../api/useHttpClient.ts'
 import ApiErrorMessage from '../../components/ApiErrorMessage.tsx'

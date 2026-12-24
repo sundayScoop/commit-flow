@@ -4,7 +4,7 @@ import { href } from '../routing/href.ts'
 export default function LandingPage() {
   return (
     <main className="hero">
-      <h1>Commit ID</h1>
+      <h1>Commit Flow</h1>
 
       <a className="btn btn-white" href={href('/login')}>Click here to login</a>
 

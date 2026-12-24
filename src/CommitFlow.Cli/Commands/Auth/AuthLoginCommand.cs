@@ -1,12 +1,12 @@
 using System.CommandLine;
 using System.Diagnostics;
-using CommitId.Cli.Configuration;
+using CommitFlow.Cli.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CommitId.Cli.Commands.Auth;
+namespace CommitFlow.Cli.Commands.Auth;
 
 /// <summary>
-///   commitid auth login [--url https://commitid.example.com [--save-url]]
+///   commitflow auth login [--url https://commitflow.example.com [--save-url]]
 ///   1. --url given? Use it for this run (and save it if --save-url is given).
 ///      Otherwise: is a server URL saved? If not, ask for it and save it.
 ///   2. Open the browser at {server}/login.
@@ -17,7 +17,7 @@ internal sealed class AuthLoginCommand : Command
 
     private readonly Option<string> _urlOption = new("--url")
     {
-        Description = "Commit ID server URL to use instead of the saved one, e.g. https://commitid.example.com",
+        Description = "Commit Flow server URL to use instead of the saved one, e.g. https://commitflow.example.com",
         HelpName = "url",
     };
 
@@ -26,7 +26,7 @@ internal sealed class AuthLoginCommand : Command
         Description = "Save the --url value as the server URL for later runs",
     };
 
-    public AuthLoginCommand(IServiceProvider serviceProvider) : base("login", "Sign in to your Commit ID Service")
+    public AuthLoginCommand(IServiceProvider serviceProvider) : base("login", "Sign in to your Commit Flow Service")
     {
         _serviceProvider = serviceProvider;
 
@@ -36,7 +36,7 @@ internal sealed class AuthLoginCommand : Command
             var value = result.GetValueOrDefault<string>();
             if (value is not null && TryNormalizeServerUrl(value) is null)
             {
-                result.AddError($"'{value}' is not a valid server URL. Give the full URL, e.g. https://commitid.example.com");
+                result.AddError($"'{value}' is not a valid server URL. Give the full URL, e.g. https://commitflow.example.com");
             }
         });
 
@@ -45,7 +45,7 @@ internal sealed class AuthLoginCommand : Command
         {
             if (result.GetValue(_saveUrlOption) && result.GetResult(_urlOption) is null)
             {
-                result.AddError("--save-url needs --url, e.g. --url https://commitid.example.com --save-url");
+                result.AddError("--save-url needs --url, e.g. --url https://commitflow.example.com --save-url");
             }
         });
 
@@ -86,7 +86,7 @@ internal sealed class AuthLoginCommand : Command
             server = PromptForServerUrl();
             if (server is null)
             {
-                Console.Error.WriteLine("auth login: no Commit ID server URL given");
+                Console.Error.WriteLine("auth login: no Commit Flow server URL given");
                 return 1;
             }
 
@@ -117,7 +117,7 @@ internal sealed class AuthLoginCommand : Command
         while (true)
         {
             // Prompts go to stderr: stdout is kept for command output.
-            Console.Error.Write("Commit ID server URL (e.g. https://commitid.example.com): ");
+            Console.Error.Write("Commit Flow server URL (e.g. https://commitflow.example.com): ");
             var input = Console.ReadLine();
             if (input is null)
             {

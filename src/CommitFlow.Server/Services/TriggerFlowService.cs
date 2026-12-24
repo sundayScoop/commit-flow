@@ -1,8 +1,8 @@
-using CommitId.Server.Data;
-using CommitId.Server.Entities;
+using CommitFlow.Server.Data;
+using CommitFlow.Server.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace CommitId.Server.Services;
+namespace CommitFlow.Server.Services;
 
 /// <summary>Stores and reads trigger flows. Everything else goes through this, never through DataContext.</summary>
 public sealed class TriggerFlowService(DataContext db)

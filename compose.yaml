@@ -1,10 +1,10 @@
-# CommitId.Server and the TideCloak it needs, for development:
+# CommitFlow.Server and the TideCloak it needs, for development:
 #   docker compose up --build
 # App: http://localhost:5092   TideCloak: http://localhost:8080 (admin / password)
 #
 # The TideCloak realm must be named "commitflow": the hostname below is derived from it.
 
-name: commitid
+name: commitflow
 
 services:
   tidecloak:
@@ -32,7 +32,7 @@ services:
   server:
     build:
       context: .
-      dockerfile: src/CommitId.Server/Dockerfile
+      dockerfile: src/CommitFlow.Server/Dockerfile
       additional_contexts:
         ork: ../project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0
     # localhost and the hostname above mean TideCloak in here too, so its URLs are the same as with dotnet run
@@ -41,7 +41,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "5092" # 8080 is TideCloak's
     volumes:
-      - ./src/CommitId.Server/appsettings.json:/app/appsettings.json:ro # the adapter config
+      - ./src/CommitFlow.Server/appsettings.json:/app/appsettings.json:ro # the adapter config
       - server-data:/data
     depends_on:
       tidecloak:

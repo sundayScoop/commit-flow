@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using CommitId.Server.Data;
+using CommitFlow.Server.Data;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.SetupHelpers;
 
@@ -33,16 +33,16 @@ var app = builder.Build();
 app.MigrateDatabase();
 
 app.UseExceptionHandler(); // required by Asgard, which reports its errors through it
-app.UseTide_over_DPoP(builder.Configuration, "commitid-http-ui"); 
+app.UseTide_over_DPoP(builder.Configuration, "commitflow-http-ui"); 
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-// Host the React app (CommitId.Server.Ui), whose build output arrives here as static web assets.
+// Host the React app (CommitFlow.Server.Ui), whose build output arrives here as static web assets.
 app.UseDefaultFiles();                   // "/" serves index.html
 app.MapStaticAssets();                   // the built files: index.html, assets/*, silent-check-sso.html, tidecloak.json
-app.MapFallbackToFile("/index.html");    // any other page path (e.g. /login, opened by `commitid auth login`) loads the app
+app.MapFallbackToFile("/index.html");    // any other page path (e.g. /login, opened by `commitflow auth login`) loads the app
 
 app.Run();

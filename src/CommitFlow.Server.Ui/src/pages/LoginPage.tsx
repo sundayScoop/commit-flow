@@ -13,7 +13,7 @@ export default function LoginPage() {
 }
 
 // Remembers that a sign-in was tried. If it came back without a session, show the button rather than loop forever.
-const AUTO_LOGIN_KEY = 'commitid.autoLoginAttempted'
+const AUTO_LOGIN_KEY = 'commitflow.autoLoginAttempted'
 
 // Where everyone lands once signed in.
 const AFTER_LOGIN = href('/home')

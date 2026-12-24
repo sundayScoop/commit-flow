@@ -23,7 +23,7 @@ import {
 } from './role.ts'
 
 // Finding, creating and deleting roles. Screens call these, never the realm role API directly. Roles are in TideCloak
-// (`admin`); the default trigger flows some are created with are in CommitId.Server (`server`).
+// (`admin`); the default trigger flows some are created with are in CommitFlow.Server (`server`).
 
 /** How creating or deleting one realm role went. Failures are returned, never thrown. */
 export type RoleWrite = { role: Role; action: 'create' | 'delete'; defaultTriggerFlow?: DefaultTriggerFlowResult } & (

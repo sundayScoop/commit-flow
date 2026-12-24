@@ -1,5 +1,5 @@
 // The Add Repo form's rules.
-import type { NewRepo } from '../../api/commitid/repos.ts'
+import type { NewRepo } from '../../api/commitflow/repos.ts'
 import type { FieldErrors } from '../../hooks/useForm.ts'
 import { validateRepoName } from './repo.ts'
 

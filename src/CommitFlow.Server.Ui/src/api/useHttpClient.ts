@@ -3,7 +3,7 @@ import { useTideCloak } from '@tidecloak/react'
 import { createHttpClient, type HttpClient } from './httpClient.ts'
 
 /**
- * An HttpClient that sends requests as the signed-in user. Use '' for CommitId.Server.
+ * An HttpClient that sends requests as the signed-in user. Use '' for CommitFlow.Server.
  *
  * The client changes with each token refresh, so keep it out of effect dependencies.
  */

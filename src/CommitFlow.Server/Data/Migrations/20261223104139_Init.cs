@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace CommitId.Server.Data.Migrations
+namespace CommitFlow.Server.Data.Migrations
 {
     /// <inheritdoc />
     public partial class Init : Migration

@@ -5,7 +5,7 @@ import {
   putTriggerFlowData,
   type StoredTriggerFlow,
   type StoredTriggerFlowAction,
-} from '../../api/commitid/triggerFlows.ts'
+} from '../../api/commitflow/triggerFlows.ts'
 import { HttpError, type HttpClient } from '../../api/httpClient.ts'
 import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import {
@@ -22,7 +22,7 @@ import { findProblems, type Flow, type RequestAction } from './flow.ts'
 // Finding and saving trigger flows. The server returns them all, so they are searched and paged here. It keeps the
 // steps, links and connected roles as JSON (FlowData), beside the name and action.
 
-/** What the server keeps as JSON. Must match PolicyFlow in CommitId.Core, which reads it. */
+/** What the server keeps as JSON. Must match PolicyFlow in CommitFlow.Core, which reads it. */
 type FlowData = Flow & { triggerRoles: readonly TriggerRole[] }
 
 const STORED_ACTIONS: Record<RequestAction, StoredTriggerFlowAction> = {

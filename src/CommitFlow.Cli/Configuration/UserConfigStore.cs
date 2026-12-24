@@ -1,18 +1,18 @@
 using System.Text.Json;
 
-namespace CommitId.Cli.Configuration;
+namespace CommitFlow.Cli.Configuration;
 
 /// <summary>
 /// Reads and writes the user's config.json. The directory is chosen the way most CLIs do it
 /// (the same order as the GitHub CLI), first match wins:
-///   1. $COMMITID_CONFIG_DIR
-///   2. $XDG_CONFIG_HOME/commitid
-///   3. %AppData%\commitid         (Windows only)
-///   4. ~/.config/commitid
+///   1. $COMMITFLOW_CONFIG_DIR
+///   2. $XDG_CONFIG_HOME/commitflow
+///   3. %AppData%\commitflow         (Windows only)
+///   4. ~/.config/commitflow
 /// </summary>
 internal sealed class UserConfigStore
 {
-    private const string AppDirectoryName = "commitid";
+    private const string AppDirectoryName = "commitflow";
 
     public string ConfigDirectory { get; } = ResolveConfigDirectory();
 
@@ -49,7 +49,7 @@ internal sealed class UserConfigStore
 
     private static string ResolveConfigDirectory()
     {
-        if (Environment.GetEnvironmentVariable("COMMITID_CONFIG_DIR") is { Length: > 0 } overrideDir)
+        if (Environment.GetEnvironmentVariable("COMMITFLOW_CONFIG_DIR") is { Length: > 0 } overrideDir)
         {
             return overrideDir;
         }

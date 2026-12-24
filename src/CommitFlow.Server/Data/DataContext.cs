@@ -1,7 +1,7 @@
-using CommitId.Server.Entities;
+using CommitFlow.Server.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace CommitId.Server.Data;
+namespace CommitFlow.Server.Data;
 
 /// <summary>
 /// The SQLite database. Use it only inside a service class (e.g. RepoService): endpoints and other code take the

@@ -1,12 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace CommitId.Cli.Configuration;
+namespace CommitFlow.Cli.Configuration;
 
 /// <summary>Settings kept between runs, in config.json (see <see cref="UserConfigStore"/>).</summary>
 internal sealed class UserConfig
 {
-    /// <summary>Base URL of the Commit ID server, e.g. https://commitid.example.com</summary>
+    /// <summary>Base URL of the Commit Flow server, e.g. https://commitflow.example.com</summary>
     public string? Server { get; set; }
 }
 

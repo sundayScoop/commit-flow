@@ -25,7 +25,7 @@ export default function SiteLayout({ children, menuBadges = {} }: SiteLayoutProp
 
       <nav className={menuOpen ? 'side-nav is-open' : 'side-nav'} aria-label="Site">
         <div className="side-nav-top">
-          <a className="side-nav-brand" href={href('/')}>Commit ID</a>
+          <a className="side-nav-brand" href={href('/')}>Commit Flow</a>
           <button
             className="side-nav-menu-button"
             type="button"

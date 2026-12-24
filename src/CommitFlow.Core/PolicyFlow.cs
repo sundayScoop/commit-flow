@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace CommitId.Core;
+namespace CommitFlow.Core;
 
 // A policy as drawn in the UI. Matches FlowData in triggerFlowsApi.ts.
 public sealed record PolicyFlow(
@@ -16,7 +16,7 @@ public sealed record PolicyFlow(
         return flow;
     }
 
-    // The connected roles, by their names in TideCloak, e.g. "repo::commit-id::developer".
+    // The connected roles, by their names in TideCloak, e.g. "repo::commit-flow::developer".
     public IEnumerable<string> TriggerRealmRoles() => TriggerRoles.Select(role => role.Scope.RealmRole(role.Role));
 
     // How the encoding works is explained at the bottom of this file.
@@ -171,8 +171,8 @@ internal sealed partial class PolicyFlowJson : JsonSerializerContext;
 // 3. Params says which role each number is:
 //
 //      r.1 = g-repo::security
-//      r.2 = repo::commit-id::qa
-//      r.3 = repo::commit-id::lead
+//      r.2 = repo::commit-flow::qa
+//      r.3 = repo::commit-flow::lead
 //
 // To read it back, start at 0 and follow the links until one goes to 0: the numbers passed are the approvals one path
 // needs. The same role twice on a path means two different people. No approval needed is 00 00, so an empty Tree is

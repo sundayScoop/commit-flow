@@ -1,4 +1,4 @@
-import { getRepos, type Repo } from '../../api/commitid/repos.ts'
+import { getRepos, type Repo } from '../../api/commitflow/repos.ts'
 import type { HttpClient } from '../../api/httpClient.ts'
 import { pageOf, type Page, type PageRequest } from '../../api/paging.ts'
 import { isRoleWithin, rolesIn } from '../roles/role.ts'

@@ -1,15 +1,15 @@
-using CommitId.Server.Services;
+using CommitFlow.Server.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace CommitId.Server.Data;
+namespace CommitFlow.Server.Data;
 
 /// <summary>Wires up the database and its services, so Program.cs never touches DataContext.</summary>
 internal static class DatabaseSetup
 {
     public static void AddDatabase(this WebApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.GetConnectionString("CommitId")
-            ?? throw new InvalidOperationException("Connection string 'CommitId' is missing from the configuration.");
+        var connectionString = builder.Configuration.GetConnectionString("CommitFlow")
+            ?? throw new InvalidOperationException("Connection string 'CommitFlow' is missing from the configuration.");
 
         builder.Services.AddDbContext<DataContext>(options => options.UseSqlite(connectionString));
         builder.Services.AddScoped(services => new RepoService(services.GetRequiredService<DataContext>()));

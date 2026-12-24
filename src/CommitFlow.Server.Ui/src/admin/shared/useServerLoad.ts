@@ -4,7 +4,7 @@ import { useHttpClient } from '../../api/useHttpClient.ts'
 import { useLoad } from '../../hooks/useLoad.ts'
 
 /**
- * useLoad for CommitId.Server: loads one thing as soon as TideCloak has started.
+ * useLoad for CommitFlow.Server: loads one thing as soon as TideCloak has started.
  *
  *   const triggerFlows = useServerLoad(listTriggerFlows)
  */

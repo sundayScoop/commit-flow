@@ -1,6 +1,6 @@
-namespace CommitId.Server.Entities;
+namespace CommitFlow.Server.Entities;
 
-/// <summary>A Git repository Commit ID knows about.</summary>
+/// <summary>A Git repository Commit Flow knows about.</summary>
 public sealed class Repo
 {
     public int Id { get; set; }

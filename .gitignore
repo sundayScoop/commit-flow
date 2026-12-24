@@ -1,5 +1,5 @@
 ## ---------------------------------------------------------------
-## CommitId project-specific
+## CommitFlow project-specific
 ## ---------------------------------------------------------------
 
 # Private keys, certificates / local TLS material — never commit these

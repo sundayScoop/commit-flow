@@ -25,7 +25,7 @@ export type Role = {
   /** The name people see and type, e.g. "developer". */
   name: string
   scope: RoleScope
-  /** The TideCloak realm role behind it, e.g. "repo::commit-id::developer" or "g-repo::developer". */
+  /** The TideCloak realm role behind it, e.g. "repo::commit-flow::developer" or "g-repo::developer". */
   realmRoleName: string
 }
 
@@ -189,12 +189,12 @@ export function shortScopeLabel(scope: RoleScope): string {
   return scope.kind === 'global' ? 'global' : scope.repoName
 }
 
-/** A role as messages name it, e.g. "developer (commit-id)" or "developer (global)". */
+/** A role as messages name it, e.g. "developer (commit-flow)" or "developer (global)". */
 export function roleLabel({ name, scope }: Pick<Role, 'name' | 'scope'>): string {
   return `${name} (${shortScopeLabel(scope)})`
 }
 
-/** The description a role gets when it's given none, e.g. "developer in Git repository commit-id". */
+/** The description a role gets when it's given none, e.g. "developer in Git repository commit-flow". */
 export function automaticRoleDescription(name: string, scope: RoleScope): string {
   return scope.kind === 'global' ? `${name} in every Git repository` : `${name} in Git repository ${scope.repoName}`
 }

@@ -4,11 +4,11 @@ import type { Page, PageRequest } from '../../api/paging.ts'
 import { useHttpClient } from '../../api/useHttpClient.ts'
 import { usePagedSearch, type PagedSearchOptions } from '../../hooks/usePagedSearch.ts'
 
-/** Loads a page of search results from CommitId.Server. */
+/** Loads a page of search results from CommitFlow.Server. */
 export type ServerPageLoader<T> = (server: HttpClient, query: string, page: PageRequest) => Promise<Page<T>>
 
 /**
- * usePagedSearch for CommitId.Server: lists everything as soon as TideCloak has started.
+ * usePagedSearch for CommitFlow.Server: lists everything as soon as TideCloak has started.
  *
  *   const triggerFlows = useServerSearch(searchTriggerFlows)
  */

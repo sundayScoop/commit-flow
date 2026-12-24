@@ -1,15 +1,15 @@
 using System.CommandLine;
 
-namespace CommitId.Cli.Commands;
+namespace CommitFlow.Cli.Commands;
 
 /// <summary>
 /// Stands in for ssh-keygen as Git's SSH signing program (gpg.ssh.program).
 /// It accepts the arguments Git passes, but implements none of the operations: every call fails.
 ///
-///   commitid ssh-keygen -Y sign -n git -f ~/.ssh/key.pub /tmp/.git_signing_buffer_tmpXXXXXX
-///   commitid ssh-keygen -Y find-principals -f ~/.ssh/allowed_signers -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
-///   commitid ssh-keygen -Y verify -n git -f ~/.ssh/allowed_signers -I user@example.com -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
-///   commitid ssh-keygen -Y check-novalidate -n git -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
+///   commitflow ssh-keygen -Y sign -n git -f ~/.ssh/key.pub /tmp/.git_signing_buffer_tmpXXXXXX
+///   commitflow ssh-keygen -Y find-principals -f ~/.ssh/allowed_signers -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
+///   commitflow ssh-keygen -Y verify -n git -f ~/.ssh/allowed_signers -I user@example.com -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
+///   commitflow ssh-keygen -Y check-novalidate -n git -s /tmp/.git_vtag_tmpXXXXXX -Overify-time=20261215170002
 ///
 /// What Git expects from each operation:
 ///   sign              write the signature to &lt;file&gt;.sig and exit 0 (Git does not read stdout)

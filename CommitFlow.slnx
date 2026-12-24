@@ -1,10 +1,10 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/CommitId.Cli/CommitId.Cli.csproj" />
-    <Project Path="src/CommitId.Core/CommitId.Core.csproj" />
-    <Project Path="src/CommitId.Server.Ui/CommitId.Server.Ui.esproj">
+    <Project Path="src/CommitFlow.Cli/CommitFlow.Cli.csproj" />
+    <Project Path="src/CommitFlow.Core/CommitFlow.Core.csproj" />
+    <Project Path="src/CommitFlow.Server.Ui/CommitFlow.Server.Ui.esproj">
       <Build />
     </Project>
-    <Project Path="src/CommitId.Server/CommitId.Server.csproj" />
+    <Project Path="src/CommitFlow.Server/CommitFlow.Server.csproj" />
   </Folder>
 </Solution>

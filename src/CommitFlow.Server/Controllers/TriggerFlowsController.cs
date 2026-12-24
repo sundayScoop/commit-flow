@@ -1,14 +1,14 @@
 using System.Security.Claims;
 using System.Text.Json.Serialization;
-using CommitId.Core;
-using CommitId.Server.Entities;
-using CommitId.Server.Services;
+using CommitFlow.Core;
+using CommitFlow.Server.Entities;
+using CommitFlow.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Tide.Asgard.AspNetCore.Authentication;
 using Tide.Asgard.AspNetCore.Authentication.TokenExchange;
 
-namespace CommitId.Server.Controllers;
+namespace CommitFlow.Server.Controllers;
 
 [ApiController]
 [Authorize]
@@ -41,10 +41,10 @@ public sealed class TriggerFlowsController(
         var triggerFlow = await triggerFlows.AddAsync(
             request.Name, request.Action, request.Data, userId, cancellationToken);
 
-        var tidePolicy = CommitIdPolicy.From(asgardService.GetSettings().VendorId, request.Data);
+        var tidePolicy = CommitFlowPolicy.From(asgardService.GetSettings().VendorId, request.Data);
         policyProvider.SetAuthentication(await asgardService.ExchangeContextTokenForApplicationToken());
         var changeRequestId = await policyProvider.AddPolicyWithChangeRequest(
-            CommitIdPolicy.PublicIdentifier(triggerFlow.Id), tidePolicy.ToBytes());
+            CommitFlowPolicy.PublicIdentifier(triggerFlow.Id), tidePolicy.ToBytes());
 
         return CreatedAtAction(nameof(Get), new { id = triggerFlow.Id }, new AddTriggerFlowResponse(triggerFlow, changeRequestId));
     }

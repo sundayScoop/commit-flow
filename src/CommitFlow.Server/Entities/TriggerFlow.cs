@@ -1,4 +1,4 @@
-namespace CommitId.Server.Entities;
+namespace CommitFlow.Server.Entities;
 
 /// <summary>What has to happen before someone holding a connected role may carry out an action.</summary>
 public sealed class TriggerFlow
@@ -9,7 +9,7 @@ public sealed class TriggerFlow
 
     public required TriggerFlowAction Action { get; set; }
 
-    /// <summary>The steps, links and connected roles, as JSON (PolicyFlow in CommitId.Core reads it).</summary>
+    /// <summary>The steps, links and connected roles, as JSON (PolicyFlow in CommitFlow.Core reads it).</summary>
     public required string Data { get; set; }
 
     public required TriggerFlowStatus Status { get; set; }

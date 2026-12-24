@@ -1,7 +1,7 @@
 {
-  "clientId": "commitid-http-server",
-  "name": "Commit ID server",
-  "description": "Confidential client for the CommitId.Server Asgard backend. Authenticates with its Tide-issued certificate (tide-mtls) and exchanges callers' tokens.",
+  "clientId": "commitflow-http-server",
+  "name": "Commit Flow server",
+  "description": "Confidential client for the CommitFlow.Server Asgard backend. Authenticates with its Tide-issued certificate (tide-mtls) and exchanges callers' tokens.",
   "enabled": true,
   "protocol": "openid-connect",
   "publicClient": false,

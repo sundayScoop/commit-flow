@@ -13,7 +13,7 @@
        `dotnet pack` builds the top-level package, `dotnet pack -r <rid>` builds each platform's package. -->
   <PropertyGroup>
     <PackAsTool>true</PackAsTool>
-    <ToolCommandName>commitid</ToolCommandName>
+    <ToolCommandName>commitflow</ToolCommandName>
     <ToolPackageRuntimeIdentifiers>linux-x64;linux-arm64;osx-arm64;win-x64</ToolPackageRuntimeIdentifiers>
     <PackageOutputPath>$(MSBuildThisFileDirectory)../../nupkg</PackageOutputPath>
   </PropertyGroup>
@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CommitId.Core\CommitId.Core.csproj" />
+    <ProjectReference Include="..\CommitFlow.Core\CommitFlow.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

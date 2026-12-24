@@ -1,6 +1,6 @@
 import { encodedPath, type HttpClient } from '../httpClient.ts'
 
-// Trigger flows in CommitId.Server's database. `server` is the client from useHttpClient('').
+// Trigger flows in CommitFlow.Server's database. `server` is the client from useHttpClient('').
 
 export type StoredTriggerFlow = {
   id: number

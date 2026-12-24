@@ -1,9 +1,9 @@
-using CommitId.Server.Entities;
-using CommitId.Server.Services;
+using CommitFlow.Server.Entities;
+using CommitFlow.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CommitId.Server.Controllers;
+namespace CommitFlow.Server.Controllers;
 
 [ApiController]
 [Authorize]

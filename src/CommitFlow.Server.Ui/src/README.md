@@ -4,13 +4,13 @@ Each layer depends only on the layers above it in this list.
 
 | Folder | What goes there | Rule |
 | --- | --- | --- |
-| `api/` | The HTTP client, paging types, and one module per server resource (`api/tidecloak/users.ts`, `roles.ts`, ...; CommitId.Server's in `api/commitid/`). | No React except hooks. Functions take the client as their first argument. |
+| `api/` | The HTTP client, paging types, and one module per server resource (`api/tidecloak/users.ts`, `roles.ts`, ...; CommitFlow.Server's in `api/commitflow/`). | No React except hooks. Functions take the client as their first argument. |
 | `hooks/` | Reusable state logic with no markup: `usePagedSearch`, `useLoad`, `useAction`, `useForm`, `useLocationHash`, `useOutsidePress`. | No feature-specific code. |
 | `components/` | Reusable UI: `SectionTabs`, `Tabs`, `DataTable`, `TextField`, `SelectField`, `RadioCards`, `MultiSelectField`, `RadioListField`, `ConfirmModal`, `SubmitButton`, `SearchBar`, `SearchResults`, `Modal`, ... | Knows nothing about repos, users or TideCloak. |
 | `routing/` | Matching the URL to a page (`Router.tsx`, `route.ts`) and `href()` for links. | Generic: the pages are listed in `routes.tsx`, and `App.tsx` hands the router the side menu. `href()` reads only the type of `routes.tsx`, to check links. |
 | `layout/` | The frame around signed-in pages: the side menu (`SiteLayout.tsx`) and its links (`navigation.ts`). A link can carry a badge: they are wired in `App.tsx` (`MENU_BADGES`), so the menu stays free of features. | |
 | `pages/` | Pages that belong to no feature: landing, login, home, "coming soon", not found. | |
-| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad` and `useAdminAction` for TideCloak, `useServerSearch` and `useServerLoad` for CommitId.Server, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
+| `admin/shared/` | What every admin screen uses: `useAdminSearch`, `useAdminLoad` and `useAdminAction` for TideCloak, `useServerSearch` and `useServerLoad` for CommitFlow.Server, `WriteOutcomeMessage`, `ConfirmWriteButton`, `missingRoleMessage`, the "Go to Approvals" link. | |
 | `admin/<section>/` | One folder per admin screen: a page of its own — Git Repos (`repos/GitReposPage.tsx`), Users (`users/UsersPage.tsx`), Approvals (`approvals/ApprovalsPage.tsx`), Trigger Flows (`trigger-flows/TriggerFlowsPage.tsx`) — or Manage Access (`manage-access/`): its domain rules, its API calls, and its views. | Rules (validation, naming) in plain `.ts` files, apart from the views. |
 | `admin/manage-access/` | The Manage Access page: the page's tabs in `ManageAccessPage.tsx`. Its Roles and Trigger Flows tabs are the lists from `roles/` and `trigger-flows/`; a tab only this page has would get a folder here. | Same as above. |
 | `admin/roles/` | Roles, within one repo or global: see [Roles](#roles). | Same as above. `role.ts` owns every role name: building, reading and labelling them. |
@@ -40,7 +40,7 @@ realm roles share a GUID, kept at the end of their descriptions (`<<GUID>>`); a 
 
 A trigger flow says what has to happen before an action (signing a git commit or a release tag) is carried
 out. It has a name, given when it is first saved, a flow made of steps, and the roles connected to it. The server keeps
-the flow and the roles as one JSON document (`FlowData` in `triggerFlowsApi.ts`), which `PolicyFlow.cs` in CommitId.Core
+the flow and the roles as one JSON document (`FlowData` in `triggerFlowsApi.ts`), which `PolicyFlow.cs` in CommitFlow.Core
 reads to make the Tide policy: change the two together.
 
 There are two ways to create one:
@@ -57,7 +57,7 @@ they show only those created for a role.
 | --- | --- |
 | `triggerFlow.ts` | What a trigger flow is, and finding the one for a request. |
 | `flow.ts` | What a flow is: its kinds of step, what connects to what, and what a complete flow needs. |
-| `triggerFlowsApi.ts` | Finding and saving trigger flows, which are in CommitId.Server's database. |
+| `triggerFlowsApi.ts` | Finding and saving trigger flows, which are in CommitFlow.Server's database. |
 | `defaultTriggerFlows.ts` | The trigger flows some roles come with. |
 | `triggerFlowHrefs.ts` | The pages' URLs. |
 | `RoleTriggerFlowCell.tsx`, `roleTriggerFlowColumns.tsx` | A role's trigger flows, in a table of roles. |
@@ -124,7 +124,7 @@ or `href(...) + '#id'`. On the page itself it switches tab in place.
 
 ```tsx
 const users = useAdminSearch(searchUsers)          // any (admin, query, page) => Promise<Page<T>>
-// or, from CommitId.Server: useServerSearch(searchTriggerFlows)
+// or, from CommitFlow.Server: useServerSearch(searchTriggerFlows)
 <SearchBar label="Search users" onSearch={users.search} busy={users.loading} />
 <SearchResults search={users} empty={...} action="list users" forbidden={missingRoleMessage('view users', 'view-users')}>
   {items => <DataTable rows={items} rowKey={r => r.id} columns={COLUMNS} actions={row => ...} />}
@@ -167,7 +167,7 @@ its `SubmitButton` and a message saying how it went (`WriteOutcomeMessage` for a
 ### Calling a server
 
 Always go through the shared client: `useTideCloakAdmin()` for TideCloak's admin API (or `useAdminSearch` /
-`useAdminAction`, which pass it in), and `useHttpClient('')` for CommitId.Server (or `useServerSearch` /
+`useAdminAction`, which pass it in), and `useHttpClient('')` for CommitFlow.Server (or `useServerSearch` /
 `useServerLoad`). Never call `fetch` directly.
 Access tokens are DPoP-bound, and only TideCloak's `fetch`, which the client wraps, can send them; see the top of
 `api/httpClient.ts` for why.

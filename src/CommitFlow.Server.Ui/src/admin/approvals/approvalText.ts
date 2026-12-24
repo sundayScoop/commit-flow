@@ -7,7 +7,7 @@ import type { Outcome } from './useApprovals.ts'
 
 // How the Approvals page words change requests and their outcomes.
 
-// A request in words, e.g. "Create role: developer (commit-id)".
+// A request in words, e.g. "Create role: developer (commit-flow)".
 export function describe(approval: Approval): string {
   const action = actionLabel(approval.changeRequest.actionType)
   const who = subject(approval)

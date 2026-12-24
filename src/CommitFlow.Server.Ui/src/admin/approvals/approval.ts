@@ -92,8 +92,8 @@ const ROLE_ENTITY_TYPES: ReadonlySet<string> = new Set(['ROLE', 'USER'])
 // Creating and deleting user accounts. DELETE_USER is a guess at the name.
 const USER_ACCOUNT_ACTIONS: ReadonlySet<string> = new Set(['CREATE_USER', 'DELETE_USER'])
 
-// What TideCloak knows a trigger flow by. Must match CommitIdPolicy.PublicIdentifier in CommitId.Core.
-const TRIGGER_FLOW_IDENTIFIER = /^sundayScoop\/CommitIdPolicy\.ID:(\d+)$/
+// What TideCloak knows a trigger flow by. Must match CommitFlowPolicy.PublicIdentifier in CommitFlow.Core.
+const TRIGGER_FLOW_IDENTIFIER = /^sundayScoop\/CommitFlowPolicy\.ID:(\d+)$/
 
 /** The request as the page shows it, or null when the page leaves it out. */
 export function toApproval(changeRequest: ChangeRequest, known: KnownRoles): Approval | null {

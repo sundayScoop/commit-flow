@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-namespace CommitId.Server.Data;
+namespace CommitFlow.Server.Data;
 
 internal static class DbErrors
 {

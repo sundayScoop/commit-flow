@@ -38,7 +38,7 @@ export type HttpClient = {
 }
 
 export type HttpClientConfig = {
-  /** Prefix for every path, e.g. "http://localhost:8080/admin/realms/commitid". No trailing slash. */
+  /** Prefix for every path, e.g. "http://localhost:8080/admin/realms/commitflow". No trailing slash. */
   baseUrl: string
   /** TideCloak's DPoP-aware fetch (useTideCloak().fetch). */
   fetch: (url: string, init: RequestInit) => Promise<Response>

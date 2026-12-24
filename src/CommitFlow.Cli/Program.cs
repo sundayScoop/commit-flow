@@ -1,7 +1,7 @@
 ﻿using System.CommandLine;
-using CommitId.Cli.Commands;
-using CommitId.Cli.Commands.Auth;
-using CommitId.Cli.Configuration;
+using CommitFlow.Cli.Commands;
+using CommitFlow.Cli.Commands.Auth;
+using CommitFlow.Cli.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;

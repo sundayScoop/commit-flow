@@ -1,11 +1,11 @@
 using System.CommandLine;
 
-namespace CommitId.Cli.Commands.Auth;
+namespace CommitFlow.Cli.Commands.Auth;
 
 
 internal sealed class AuthCommand : Command
 {
-    public AuthCommand(IServiceProvider serviceProvider) : base("auth", "Authenticate to your Commit ID Service")
+    public AuthCommand(IServiceProvider serviceProvider) : base("auth", "Authenticate to your Commit Flow Service")
     {
         Subcommands.Add(new AuthLoginCommand(serviceProvider));
     }

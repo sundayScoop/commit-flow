@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-public class CommitIDContract : IAccessPolicy
+public class CommitFlowContract : IAccessPolicy
 {
     private const int ContractVersion = 1;
 

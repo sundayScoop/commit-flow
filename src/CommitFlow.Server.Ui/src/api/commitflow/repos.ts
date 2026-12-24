@@ -1,6 +1,6 @@
 import type { HttpClient } from '../httpClient.ts'
 
-// Git repositories in CommitId.Server's database. `server` is the client from useHttpClient('').
+// Git repositories in CommitFlow.Server's database. `server` is the client from useHttpClient('').
 
 export type Repo = {
   id: number

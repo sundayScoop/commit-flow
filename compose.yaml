@@ -1,0 +1,53 @@
+# CommitId.Server and the TideCloak it needs, for development:
+#   docker compose up --build
+# App: http://localhost:5092   TideCloak: http://localhost:8080 (admin / password)
+#
+# The TideCloak realm must be named "commitflow": the hostname below is derived from it.
+
+name: commitid
+
+services:
+  tidecloak:
+    image: tideorg/tidecloak-dev:latest
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: password
+    extra_hosts:
+      # Where Asgard reaches TideCloak over mTLS (port 8443): base32(sha256("commitflow")).client.localhost
+      - "hsvsmuo67udxx5zqpiconpuyaegugorvxs7rhcohpd7w2ezdjeea.client.localhost:127.0.0.1"
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+      - "5092:5092" # the server, which shares this container's network
+    volumes:
+      - tidecloak-data:/opt/keycloak/data
+    healthcheck:
+      # The image has no curl or wget
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 90s
+
+  server:
+    build:
+      context: .
+      dockerfile: src/CommitId.Server/Dockerfile
+      additional_contexts:
+        ork: ../project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0
+    # localhost and the hostname above mean TideCloak in here too, so its URLs are the same as with dotnet run
+    network_mode: service:tidecloak
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "5092" # 8080 is TideCloak's
+    volumes:
+      - ./src/CommitId.Server/appsettings.json:/app/appsettings.json:ro # the adapter config
+      - server-data:/data
+    depends_on:
+      tidecloak:
+        condition: service_healthy
+        restart: true
+
+volumes:
+  tidecloak-data:
+  server-data: # the SQLite database and the server's enrolled Tide identity

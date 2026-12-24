@@ -20,6 +20,8 @@ type TriggerFlowEditorPageProps = {
   initialFlow: Flow
   /** The trigger flow being edited; none when creating one. */
   triggerFlow?: TriggerFlow
+  /** Connect Roles finds only this repo's own roles; every role if not given. */
+  repoName?: string | null
 }
 
 // The page for drawing and saving a trigger flow, shared by Create Trigger Flow and Edit Trigger Flow.
@@ -36,7 +38,7 @@ export default function TriggerFlowEditorPage(props: TriggerFlowEditorPageProps)
 const NO_ROLE_PROBLEM: FlowProblem = { message: 'Connect at least one role first: use Connect Roles, beside Save.' }
 
 // Lays out the heading, Add a step and the diagram.
-function TriggerFlowEditor({ title, initialFlow, triggerFlow }: TriggerFlowEditorPageProps) {
+function TriggerFlowEditor({ title, initialFlow, triggerFlow, repoName }: TriggerFlowEditorPageProps) {
   // A pending trigger flow is only shown: what's being approved mustn't change.
   const readOnly = triggerFlow?.pending ?? false
   const editor = useFlowEditor(initialFlow, readOnly)
@@ -67,6 +69,7 @@ function TriggerFlowEditor({ title, initialFlow, triggerFlow }: TriggerFlowEdito
                 <ConnectRolesButton
                   connected={connectedRoles}
                   onChange={setConnectedRoles}
+                  repoName={repoName}
                   shining={pointToConnect}
                   onShineEnd={() => setPointToConnect(false)}
                 />

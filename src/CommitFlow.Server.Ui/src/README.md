@@ -47,7 +47,8 @@ There are two ways to create one:
 
 - **For a role**, from Create Trigger Flow beside it in a table of roles. The role is in the request step, and is the
   one role connected.
-- **With no role yet**, from Create Flow on the Trigger Flows page. Roles are connected with Connect Roles, and are only
+- **With no role yet**, from Create Flow on the Trigger Flows page, or on a repo's Trigger Flows tab, where Connect Roles
+  finds only that repo's own roles (`?repo=`). Roles are connected with Connect Roles, and are only
   in `triggerRoles`, not in the request step.
 
 The Trigger Flows page lists every one. The tables of roles and a repo's Trigger Flows tab go by the request step, so

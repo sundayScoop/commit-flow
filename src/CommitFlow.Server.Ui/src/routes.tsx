@@ -3,7 +3,7 @@ import ManageAccessPage from './admin/manage-access/ManageAccessPage.tsx'
 import CreateTriggerFlowPage from './admin/trigger-flows/create/CreateTriggerFlowPage.tsx'
 import EditTriggerFlowPage from './admin/trigger-flows/edit/EditTriggerFlowPage.tsx'
 import TriggerFlowsPage from './admin/trigger-flows/TriggerFlowsPage.tsx'
-import { requestFromQuery } from './admin/trigger-flows/triggerFlowHrefs.ts'
+import { repoFromQuery, requestFromQuery } from './admin/trigger-flows/triggerFlowHrefs.ts'
 import AddRepoPage from './admin/repos/AddRepoPage.tsx'
 import GitReposPage from './admin/repos/GitReposPage.tsx'
 import { repoNameFromQuery } from './admin/repos/repoHrefs.ts'
@@ -48,10 +48,10 @@ export const ROUTES = [
   }),
   route({ path: '/admin-dashboard/trigger-flows', render: () => <TriggerFlowsPage /> }),
   // ?role=<name>&repo=<name>&action=<action>: the request the trigger flow starts with, if any. No repo means
-  // a global role.
+  // a global role. ?repo=<name> alone: a flow with no role yet, to connect that repo's roles to.
   route({
     path: '/admin-dashboard/trigger-flows/new',
-    render: (_, query) => <CreateTriggerFlowPage request={requestFromQuery(query)} />,
+    render: (_, query) => <CreateTriggerFlowPage request={requestFromQuery(query)} repoName={repoFromQuery(query)} />,
   }),
   // After /new, which would otherwise be read as a trigger flow's id.
   route({ path: '/admin-dashboard/trigger-flows/:id', render: ({ id }) => <EditTriggerFlowPage id={id} /> }),

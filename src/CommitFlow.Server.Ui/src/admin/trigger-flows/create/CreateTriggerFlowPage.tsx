@@ -6,10 +6,12 @@ import TriggerFlowEditorPage from './TriggerFlowEditorPage.tsx'
 type CreateTriggerFlowPageProps = {
   /** The request the flow starts with; null for one with no role connected yet. */
   request: TriggerFlowRequest | null
+  /** The repo whose roles can be connected; null for every role. */
+  repoName: string | null
 }
 
 // The Create Trigger Flow page.
-export default function CreateTriggerFlowPage({ request }: CreateTriggerFlowPageProps) {
+export default function CreateTriggerFlowPage({ request, repoName }: CreateTriggerFlowPageProps) {
   // Once: the steps' ids are new each time.
   const [initialFlow] = useState(() => flowStartingWith(request))
   const title = request ? (
@@ -18,5 +20,5 @@ export default function CreateTriggerFlowPage({ request }: CreateTriggerFlowPage
       <span className="heading-highlight">{request.role}</span>
     </>
   ) : 'Create Trigger Flow'
-  return <TriggerFlowEditorPage title={title} initialFlow={initialFlow} />
+  return <TriggerFlowEditorPage title={title} initialFlow={initialFlow} repoName={repoName} />
 }

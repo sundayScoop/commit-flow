@@ -8,8 +8,13 @@ RUN apk add --no-cache nodejs npm
 WORKDIR /repo
 # Where CommitFlow.Core's HintPath resolves to
 COPY --from=ork Ork.Forseti.Sdk.dll /project/ork/Ork.Forseti.Sdk/bin/Debug/net10.0/
+# Packages get their own layer, so only a change to these files installs them again
+COPY src/CommitFlow.Core/*.csproj src/CommitFlow.Core/
+COPY src/CommitFlow.Server/*.csproj src/CommitFlow.Server/
+COPY src/CommitFlow.Server.Ui/*.esproj src/CommitFlow.Server.Ui/package*.json src/CommitFlow.Server.Ui/
+RUN dotnet restore src/CommitFlow.Server && npm ci --prefix src/CommitFlow.Server.Ui
 COPY src src
-RUN dotnet publish src/CommitFlow.Server -c Release -o /app -p:UseAppHost=false
+RUN dotnet publish src/CommitFlow.Server -c Release -o /app --no-restore -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
 COPY --from=build /app /app

@@ -9,8 +9,8 @@ export type ManageAccessTabProps = { repoName: string }
 
 // The page's tabs, in order; the first opens by default.
 const TABS = [
-  { id: 'roles', label: 'Roles', Component: RepoRoleList, Badge: RepoRoleCount },
   { id: 'trigger-flows', label: 'Trigger Flows', Component: TriggerFlowList, Badge: TriggerFlowCount },
+  { id: 'roles', label: 'Roles', Component: RepoRoleList, Badge: RepoRoleCount },
 ] as const satisfies readonly Section<ManageAccessTabProps>[]
 
 export type ManageAccessTabId = (typeof TABS)[number]['id']

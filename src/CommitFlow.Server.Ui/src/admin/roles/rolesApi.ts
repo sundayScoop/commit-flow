@@ -50,12 +50,22 @@ export async function searchRepoRoles(
   query: string,
   page: PageRequest,
 ): Promise<Page<RoleGroup>> {
+  return pageOf(groupRoles(await repoRolesStartingWith(admin, repoName, query, page.signal)), page)
+}
+
+/** searchRoles for a repo's own roles only, by the start of their name. */
+export async function searchRolesWithin(
+  admin: HttpClient,
+  repoName: string,
+  query: string,
+  page: PageRequest,
+): Promise<Page<Role>> {
   return pageOf(await repoRolesStartingWith(admin, repoName, query, page.signal), page)
 }
 
 /** Every role a repo has of its own. */
-export function listRepoRoles(admin: HttpClient, repoName: string, signal?: AbortSignal): Promise<RoleGroup[]> {
-  return repoRolesStartingWith(admin, repoName, '', signal)
+export async function listRepoRoles(admin: HttpClient, repoName: string, signal?: AbortSignal): Promise<RoleGroup[]> {
+  return groupRoles(await repoRolesStartingWith(admin, repoName, '', signal))
 }
 
 // A repo's own roles whose name starts with `query`.
@@ -64,11 +74,10 @@ async function repoRolesStartingWith(
   repoName: string,
   query: string,
   signal?: AbortSignal,
-): Promise<RoleGroup[]> {
+): Promise<Role[]> {
   const prefix = query.toLowerCase()
-  const roles = rolesIn(await listRolesMatching(admin, roleRealmName(query, { kind: 'repo', repoName }), signal))
+  return rolesIn(await listRolesMatching(admin, roleRealmName(query, { kind: 'repo', repoName }), signal))
     .filter(role => isRoleWithin(role, repoName) && role.name.toLowerCase().startsWith(prefix))
-  return groupRoles(roles)
 }
 
 /** Searches every role, one entry per place it applies, by the start of its name or its repo's. */

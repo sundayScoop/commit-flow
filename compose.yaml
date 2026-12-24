@@ -1,6 +1,8 @@
 # CommitFlow.Server and the TideCloak it needs, for development:
 #   docker compose up --build
 # App: http://localhost:5092   TideCloak: http://localhost:8080 (admin / password)
+# The commitflow realm is imported from importConfigs/commitflow-realm.json, with its own admin (admin / pass):
+#   http://localhost:8080/admin/commitflow/console/
 #
 # The TideCloak realm must be named "commitflow": the hostname below is derived from it.
 
@@ -8,7 +10,9 @@ name: commitflow
 
 services:
   tidecloak:
-    image: tideorg/tidecloak-dev:latest
+    build:
+      context: .
+      dockerfile: docker/tidecloak/Dockerfile
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: password
@@ -20,7 +24,7 @@ services:
       - "8443:8443"
       - "5092:5092" # the server, which shares this container's network
     volumes:
-      - tidecloak-data:/opt/keycloak/data
+      - tidecloak-db:/opt/keycloak/data/h2 # only the database: all of data/ would hide the baked-in realm
     healthcheck:
       # The image has no curl or wget
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
@@ -49,5 +53,5 @@ services:
         restart: true
 
 volumes:
-  tidecloak-data:
+  tidecloak-db:
   server-data: # the SQLite database and the server's enrolled Tide identity

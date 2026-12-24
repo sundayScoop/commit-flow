@@ -10,6 +10,8 @@ type ConnectRolesButtonProps = {
   /** The roles connected so far. */
   connected: readonly Role[]
   onChange: (connected: readonly Role[]) => void
+  /** Find only this repo's own roles; every role if not given. */
+  repoName?: string | null
   /** Draw the eye to the button with a shine across it. */
   shining: boolean
   /** The shine is over, or the button was pressed. */
@@ -17,7 +19,7 @@ type ConnectRolesButtonProps = {
 }
 
 // Opens a modal to find roles and connect them to the trigger flow being drawn.
-export default function ConnectRolesButton({ connected, onChange, shining, onShineEnd }: ConnectRolesButtonProps) {
+export default function ConnectRolesButton({ connected, onChange, repoName, shining, onShineEnd }: ConnectRolesButtonProps) {
   const [open, setOpen] = useState(false)
 
   function click() {
@@ -55,7 +57,7 @@ export default function ConnectRolesButton({ connected, onChange, shining, onShi
       </button>
       {open && (
         <Modal title="Connect roles" onClose={() => setOpen(false)}>
-          <RoleSearch action={action} createInNewTab />
+          <RoleSearch action={action} createInNewTab repoName={repoName} />
           <div className="modal-actions">
             <button className="btn btn-primary" type="button" onClick={e => closeModal(e.currentTarget)}>Close</button>
           </div>
